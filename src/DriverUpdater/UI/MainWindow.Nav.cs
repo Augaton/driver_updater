@@ -11,6 +11,7 @@ namespace DriverUpdater.UI;
 public partial class MainWindow
 {
     readonly Dictionary<TabItem, TreeViewItem> navItems = [];
+    readonly Dictionary<TabItem, Border> navBadges = [];
     DispatcherTimer? navDelay;
 
     void BuildNav()
@@ -38,19 +39,45 @@ public partial class MainWindow
                 branch = group;
                 continue;
             }
-            var label = new StackPanel { Orientation = Orientation.Horizontal };
-            label.Children.Add(new TextBlock
+            // The icon, the name, and on the right the number of updates waiting (hidden while there is none).
+            var label = new DockPanel { LastChildFill = true };
+            var icon = new TextBlock
             {
                 Text = tab.Tag as string ?? "", FontFamily = (System.Windows.Media.FontFamily)FindResource("Icons"),
                 FontSize = 16, Width = 18, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center,
-            });
+            };
+            var count = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            count.SetResourceReference(TextBlock.ForegroundProperty, "Void");
+            var badge = new Border
+            {
+                Child = count, CornerRadius = new CornerRadius(9), MinWidth = 18, Padding = new Thickness(6, 1, 6, 1),
+                VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed,
+            };
+            badge.SetResourceReference(Border.BackgroundProperty, "Accent");
+            DockPanel.SetDock(icon, Dock.Left);
+            DockPanel.SetDock(badge, Dock.Right);
+            label.Children.Add(icon);
+            label.Children.Add(badge);
             label.Children.Add(new TextBlock { Text = (string)tab.Header, VerticalAlignment = VerticalAlignment.Center });
+            navBadges[tab] = badge;
             var item = new TreeViewItem { Header = label, Tag = tab, Style = (Style)FindResource("NavPage") };
             System.Windows.Automation.AutomationProperties.SetName(item, (string)tab.Header);
             branch.Items.Add(item);
             navItems[tab] = item;
         }
         if (Tabs.SelectedItem is TabItem selected && navItems.TryGetValue(selected, out var current)) current.IsSelected = true;
+    }
+
+    /// <summary>The updates waiting, on the menu: Windows Update's drivers and the software.</summary>
+    void ShowNavBadges()
+    {
+        foreach (var (tab, count) in new[] { (DriversTab, drivers.Count), (SoftwareTab, software.Count) })
+        {
+            if (!navBadges.TryGetValue(tab, out var badge)) continue;
+            ((TextBlock)badge.Child).Text = count.ToString();
+            badge.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            System.Windows.Automation.AutomationProperties.SetName(navItems[tab], count > 0 ? L.F("{0} ({1})", (string)tab.Header, count) : (string)tab.Header);
+        }
     }
 
     // A page chosen in the menu opens; a branch title only opens or closes its branch. Going

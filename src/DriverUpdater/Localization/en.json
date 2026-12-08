@@ -1056,5 +1056,6 @@
  "Remplacer vos paramètres par ceux de ce fichier ?\n\nLes pilotes de fabricants masqués du fichier s'ajoutent aux vôtres.": "Replace your settings with those in this file?\n\nThe hidden maker drivers in the file are added to yours.",
  "{0} disque(s) à surveiller": "{0} disk(s) to watch",
  "{0} : {1}, usure {2}": "{0}: {1}, wear {2}",
- "Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.": "It may still work: back up what matters before it fails."
+ "Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.": "It may still work: back up what matters before it fails.",
+ "{0} ({1})": "{0} ({1})"
 }

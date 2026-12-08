@@ -3,13 +3,15 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.14.1 — 8 décembre 2026
 
 - Interface : un style `CardHeading` (titre de carte) et un style `SubHeading` remplacent 17 titres dont la
   taille était écrite à la main. Aucun changement visible : mêmes tailles, un seul endroit à modifier.
 - Accueil : le nombre de pilotes à mettre à jour devient le message principal, avec les chiffres de l'analyse
   dessous ; les quatre autres contrôles (logiciels, démarrage, sécurité, disques) passent de la bande du bas
   à une liste à droite. Non vu à l'écran : la mise en page est écrite d'après la maquette, sans lancer l'appli.
+- Menu : le nombre de mises à jour en attente s'affiche à droite de « Windows Update » et de « Mises à jour » ;
+  les titres de groupe passent à 12 px. La ligne de la page ouverte (fond et trait bleu) existait déjà.
 - Disques : un encadré au-dessus du tableau nomme les disques à surveiller (état, usure).
 
 ## 0.14.0 — 8 décembre 2026

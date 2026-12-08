@@ -128,7 +128,7 @@
                       <DockPanel>
                         <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource Icons}"
                                    FontSize="10" VerticalAlignment="Center" />
-                        <ContentPresenter TextElement.FontSize="11" TextElement.FontWeight="SemiBold" />
+                        <ContentPresenter TextElement.FontSize="12" TextElement.FontWeight="SemiBold" />
                       </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>

@@ -322,6 +322,7 @@ public partial class MainWindow : Window
             button.IsEnabled = !busy;
         StoreDeleteButton.IsEnabled = !busy && storeChoices.Any(c => c.Selected);
         UpdateAllButton.IsEnabled = !busy && report.Any(r => r.Selected && r.CanInstall);
+        ShowNavBadges();
         GpuInstallButton.IsEnabled = !busy && gpuRows.Any(r => r.Newer is not null);
         ComponentsInstallButton.IsEnabled = !busy && componentRows.Any(r => r.CanInstall);
         InstallCatalogButton.IsEnabled = HideCatalogButton.IsEnabled = !busy && catalogDrivers.Count > 0;

@@ -711,4 +711,34 @@ public sealed class SmokeTests
         Assert.False(WindowsUpdateDrivers.IsFlagged(Update("Advanced Micro Devices - Display - 32.0.16.2124", @"PCI\VEN_1002&DEV_744C")));
         Assert.False(WindowsUpdateDrivers.IsFlagged(Update("Realtek - Net - 10.70.0.0", @"PCI\VEN_10EC&DEV_8168")));
     }
+
+    [Fact]
+    public void The_recycle_bin_query_uses_the_packed_20_byte_layout_the_shell_expects() =>
+        Assert.Equal(20, System.Runtime.InteropServices.Marshal.SizeOf<RecycleBin.QueryInfo>());
+
+    [Fact]
+    public void Reads_only_a_real_backup_folder_and_refuses_anything_else_without_throwing()
+    {
+        var root = Directory.CreateTempSubdirectory("DriverUpdaterBackup").FullName;
+        try
+        {
+            Assert.Null(DriverBackup.Read(root)); // empty
+            Directory.CreateDirectory(Path.Combine(root, "Documents"));
+            File.WriteAllText(Path.Combine(root, "Documents", "a.inf"), "");
+            Assert.Null(DriverBackup.Read(root)); // a subfolder not named like a store package
+
+            Directory.Delete(Path.Combine(root, "Documents"), recursive: true);
+            Directory.CreateDirectory(Path.Combine(root, "oem12.inf"));
+            File.WriteAllText(Path.Combine(root, "oem12.inf", "driver.inf"), "");
+            Assert.Equal(["driver.inf"], DriverBackup.Read(root));
+
+            File.WriteAllText(Path.Combine(root, "stray.inf"), "");
+            Assert.Null(DriverBackup.Read(root)); // an INF of its own at the top
+            Assert.Null(DriverBackup.Read(Path.Combine(root, "missing"))); // no such folder
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
 }

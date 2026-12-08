@@ -196,4 +196,18 @@ public sealed class BootGainTests
         Assert.Single((fine with { SecureBoot = SecureBootCertificates.NotUpdated }).Problems);
         Assert.Single((fine with { SecureBoot = SecureBootCertificates.Error }).Problems);
     }
+
+    [Fact]
+    public void The_repair_verdict_names_both_tools_when_both_fail()
+    {
+        static RepairReport Report(int code) => new(code, "");
+        var both = new RepairPass(Report(unchecked((int)0x800F081F)), Report(1)).Verdict;
+        Assert.Contains("DISM", both);
+        Assert.Contains("SFC", both);
+        Assert.DoesNotContain("SFC a vérifié", both); // SFC did not succeed: nothing may say it did
+
+        Assert.Contains("SFC a vérifié", new RepairPass(Report(5), Report(0)).Verdict); // only DISM failed
+        Assert.Contains("DISM a réparé", new RepairPass(Report(0), Report(1)).Verdict); // only SFC failed
+        Assert.Equal("Terminé.", new RepairPass(Report(0), Report(0)).Verdict);
+    }
 }

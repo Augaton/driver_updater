@@ -90,11 +90,20 @@ public static class DriverBackup
     {
         var top = new DirectoryInfo(folder);
         if (!top.Exists) return null;
-        var subfolders = top.GetDirectories();
-        // A backup holds plain folders: a link inside is not followed, it refuses the folder.
-        if (subfolders.Any(d => d.Attributes.HasFlag(FileAttributes.ReparsePoint))) return null;
-        return BackupLayout.Drivers(subfolders.Select(d => (d.Name, (IReadOnlyList<string>)InfsIn(d))).ToList(),
-            top.EnumerateFiles("*.inf").Count());
+        try
+        {
+            var subfolders = top.GetDirectories();
+            // A backup holds plain folders: a link inside is not followed, it refuses the folder.
+            if (subfolders.Any(d => d.Attributes.HasFlag(FileAttributes.ReparsePoint))) return null;
+            // Cheap checks first: a drive or a profile folder is refused here, before any INF search
+            // walks Program Files and Windows (BackupLayout.Drivers decides the same way afterwards).
+            if (top.EnumerateFiles("*.inf").Any() || subfolders.Length == 0 || subfolders.Any(d => !BackupLayout.IsPackageName(d.Name))) return null;
+            return BackupLayout.Drivers(subfolders.Select(d => (d.Name, (IReadOnlyList<string>)InfsIn(d))).ToList(), topLevelInfs: 0);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null; // unreadable: not a backup this app can restore
+        }
     }
 
     static List<string> InfsIn(DirectoryInfo folder) =>
@@ -111,7 +120,8 @@ public static class DriverBackup
         var copy = DriverCatalog.ProtectedFolder();
         try
         {
-            foreach (var driver in new DirectoryInfo(folder).EnumerateDirectories().Where(d => BackupLayout.IsPackageName(d.Name)))
+            foreach (var driver in new DirectoryInfo(folder).EnumerateDirectories()
+                         .Where(d => BackupLayout.IsPackageName(d.Name) && !d.Attributes.HasFlag(FileAttributes.ReparsePoint)))
                 CopyFiles(driver, Directory.CreateDirectory(Path.Combine(copy.FullName, driver.Name)));
             int code = await PnpUtilAsync("/add-driver", Path.Combine(copy.FullName, "*.inf"), "/subdirs", "/install");
             return code switch

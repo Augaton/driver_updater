@@ -144,8 +144,20 @@ public partial class MainWindow : Window
         }
     }
 
-    void OnOpenLink(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo((string)((Button)sender).Tag) { UseShellExecute = true });
+    void OnOpenLink(object sender, RoutedEventArgs e) => OpenShell((string)((Button)sender).Tag);
+
+    /// <summary>Opens a page or a Windows setting; a refusal (blocked by policy, no handler) is said in the status bar, not thrown.</summary>
+    void OpenShell(string target)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            SetStatus(L.T("Impossible d'ouvrir : ") + Errors.Describe(e));
+        }
+    }
 
     void OnOpenSetting(object sender, RoutedEventArgs e)
     {
@@ -154,7 +166,12 @@ public partial class MainWindow : Window
         // drop a fake rstrui.exe.
         if (!target.StartsWith("ms-settings:", StringComparison.Ordinal) && !target.StartsWith("windowsdefender:", StringComparison.Ordinal))
             target = Path.Combine(Environment.SystemDirectory, target);
-        Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        OpenShell(target);
+    }
+
+    void RedrawGauges()
+    {
+        foreach (var gauge in new[] { CpuGauge, MemoryGauge, DiskGauge, GpuGauge }) gauge.InvalidateVisual();
     }
 
     /// <summary>
@@ -162,11 +179,6 @@ public partial class MainWindow : Window
     /// sits level with the check box or state beside it. Columns with a style of their own build
     /// on the same one in the XAML. All the tables are in the logical tree, shown or not.
     /// </summary>
-    void RedrawGauges()
-    {
-        foreach (var gauge in new[] { CpuGauge, MemoryGauge, DiskGauge, GpuGauge }) gauge.InvalidateVisual();
-    }
-
     static void CenterTableText(DependencyObject node)
     {
         if (node is DataGrid grid)

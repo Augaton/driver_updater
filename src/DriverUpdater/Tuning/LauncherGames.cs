@@ -35,7 +35,8 @@ public static class LauncherGames
         {
             games.AddRange(source());
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or SecurityException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or SecurityException
+                                      or ArgumentException or NotSupportedException)
         {
         }
     }
@@ -46,11 +47,21 @@ public static class LauncherGames
         var manifests = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "Epic", "EpicGamesLauncher", "Data", "Manifests");
         if (!Directory.Exists(manifests)) return [];
-        return Directory.EnumerateFiles(manifests, "*.item")
-            .Select(file => GameTips.EpicManifest(File.ReadAllText(file)))
-            .OfType<(string Name, string Folder)>()
-            .Select(game => new LauncherGame("Epic Games", game.Name, game.Folder))
-            .ToList();
+        var list = new List<LauncherGame>();
+        foreach (var file in Directory.EnumerateFiles(manifests, "*.item"))
+        {
+            // One manifest half written (Epic mid-install) or odd must not drop every Epic game.
+            try
+            {
+                if (GameTips.EpicManifest(File.ReadAllText(file)) is not (string Name, string Folder) game) continue;
+                // Written with forward slashes at times ("D:/Games/X"): Windows matches a program's exact path string.
+                list.Add(new LauncherGame("Epic Games", game.Name, Path.GetFullPath(game.Folder.Replace('/', '\\'))));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException)
+            {
+            }
+        }
+        return list;
     }
 
     // A key per game; one that "depends on" another is that game's add-on.

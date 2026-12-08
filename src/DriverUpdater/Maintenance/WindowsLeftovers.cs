@@ -85,9 +85,10 @@ public static class RecycleBin
 
     const uint NoConfirmation = 1, NoProgressUi = 2, NoSound = 4;
 
-    // SHQUERYRBINFO (shellapi.h), natural alignment on 64-bit Windows.
-    [StructLayout(LayoutKind.Sequential)]
-    struct QueryInfo
+    // SHQUERYRBINFO (shellapi.h) is packed: a 4-byte size, then two 8-byte counts at offsets 4 and 12,
+    // 20 bytes in all. Natural alignment would make it 24 and send the shell a size it refuses.
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    internal struct QueryInfo
     {
         public int Size;
         public long Bytes, Items;

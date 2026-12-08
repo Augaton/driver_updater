@@ -17,7 +17,9 @@ public sealed record RepairPass(RepairReport Image, RepairReport Files)
     /// can still repair from what is on the PC.
     /// </summary>
     public string Verdict =>
-        Image.ExitCode is not (0 or RestartNeeded)
+        Image.ExitCode is not (0 or RestartNeeded) && Files.ExitCode is not (0 or RestartNeeded)
+            ? L.F("DISM (code {0}) et SFC (code {1}) ont échoué : voir le résumé.", Code(Image.ExitCode), Code(Files.ExitCode))
+        : Image.ExitCode is not (0 or RestartNeeded)
             ? L.F("SFC a vérifié les fichiers, mais DISM n'a pas pu réparer l'image de Windows (code {0}) : voir le résumé.", Code(Image.ExitCode))
         : Files.ExitCode is not (0 or RestartNeeded)
             ? L.F("DISM a réparé l'image de Windows ; SFC s'est terminé avec le code {0} : voir le résumé.", Code(Files.ExitCode))

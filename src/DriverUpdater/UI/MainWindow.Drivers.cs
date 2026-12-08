@@ -27,7 +27,7 @@ public partial class MainWindow
     {
         if (sender is not Button { DataContext: ProblemDevice problem }) return;
         if (problem.Action == ProblemAction.DeviceManager)
-            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "devmgmt.msc")) { UseShellExecute = true });
+            OpenShell(Path.Combine(Environment.SystemDirectory, "devmgmt.msc"));
         else
             await FindDriverFor([problem.Device], L.F("Recherche d'un pilote pour {0}…", problem.Device.Name));
     }

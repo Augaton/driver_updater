@@ -3,6 +3,24 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Corrections trouvées en relisant le code des versions précédentes :
+
+- Nettoyage : la corbeille n'était peut-être jamais comptée (structure du shell mal alignée) :
+  « Vider la corbeille » restait grisé.
+- Sauvegarde : choisir un dossier qui n'en est pas une (un disque, son profil) est refusé tout de
+  suite au lieu de parcourir tout le disque, et ne plante plus. Un lien déposé dans la sauvegarde
+  n'est plus suivi à la copie.
+- Mises à jour : « Réafficher » garde en liste les logiciels dont l'épinglage n'a pas pu être retiré,
+  au lieu de les oublier.
+- Jeux Epic : chemins écrits avec des « / » normalisés (le réglage de carte dédiée n'était pas vu
+  par Windows), et un fichier d'installation illisible n'écarte plus tous les jeux Epic.
+- Réparer Windows : le verdict nomme DISM et SFC quand les deux échouent, au lieu de dire que SFC a
+  vérifié les fichiers.
+- Un lien ou un réglage Windows qui refuse de s'ouvrir (stratégie, pas de gestionnaire) est dit dans
+  la barre d'état au lieu de planter.
+
 ## 0.13.1 — 8 décembre 2026
 
 Corrections trouvées en relisant le code des dernières versions :

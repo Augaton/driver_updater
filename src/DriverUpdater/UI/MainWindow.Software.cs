@@ -96,15 +96,19 @@ public partial class MainWindow
         await RunBusy(L.T("Retrait des épinglages…"), async () =>
         {
             var failed = new List<string>();
+            var stillPinned = new HashSet<string>();
             foreach (var id in ids)
-                if (await WinGet.UnpinAsync(id) is not 0 and var code) failed.Add(WingetResults.Failure(id, code));
-            // Forgotten either way: a pin that fails to go is most often one removed elsewhere already.
-            Settings.SoftwarePinned = new HashSet<string>();
+                if (await WinGet.UnpinAsync(id) is not 0 and var code)
+                {
+                    failed.Add(WingetResults.Failure(id, code));
+                    stillPinned.Add(id); // kept: forgotten, it could never be taken back from here (winget missing, a timeout…)
+                }
+            Settings.SoftwarePinned = stillPinned;
             Journal.Add(Journal.Software, L.F("{0} logiciel(s) de nouveau proposé(s) par winget.", ids.Count - failed.Count));
             ShowPinned();
             upgrades = null; // the next look asks winget again
             return L.F("{0} logiciel(s) de nouveau proposé(s) : « Rechercher » les montre.", ids.Count - failed.Count)
-                   + (failed.Count > 0 ? L.F(" Échec : {0}.", string.Join(", ", failed)) : "");
+                   + (failed.Count > 0 ? L.F(" Échec : {0}.", string.Join(", ", failed)) + L.T(" Ils restent dans la liste : réessayez, ou retirez l'épinglage à la main avec « winget pin remove --id … ».") : "");
         });
     }
 

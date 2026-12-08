@@ -3,7 +3,7 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.13.3 — 8 décembre 2026
 
 - Installation des pilotes du fabricant par l'assistant administrateur : une erreur imprévue sur un pilote
   est comptée comme l'échec de ce pilote, au lieu de perdre le compte rendu des pilotes déjà installés.

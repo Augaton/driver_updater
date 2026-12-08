@@ -89,6 +89,13 @@ comme Windows.
   fréquence ou branché sur la carte mère, mémoire sans XMP/EXPO ou en une seule barrette, Ryzen X3D
   sans son pilote, jeux sur un disque dur (Steam, Epic, GOG, Ubisoft), Secure Boot et TPM 2.0
   pour les anti-triche, microcode des Core Intel de 13e et 14e génération.
+- **Pilote graphique** : le service de NVIDIA (`NVDisplay.Container.exe`) ou d'AMD
+  (`atieclxx.exe`) qui réécrit son journal en continu et use le SSD, mesuré sur 5 secondes
+  (alerte au-dessus de 100 Ko/s, quelle que soit la version) ; un pilote NVIDIA corrigé ou retiré
+  depuis (621.14, 621.24, 595.59), signalé et jamais proposé en mise à jour ; un pilote dont la
+  version a baissé depuis le dernier contrôle (Windows Update en remet parfois un ancien),
+  signalé 30 jours ; les GeForce GTX 750, 900 et 10, sans nouveau pilote de jeu depuis
+  octobre 2025, dit sans alerte.
 - **Composants de jeu** (Visual C++, DirectX 9, XNA, OpenAL, PhysX) installés via winget, et
   **conseils par jeu** pour les jeux Steam installés.
 

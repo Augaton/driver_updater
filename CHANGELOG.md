@@ -3,6 +3,13 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## 0.12.3 — 8 décembre 2026
+
+- Windows 10 avec une GeForce RTX : l'appli dit que NVIDIA n'a plus livré de pilote de jeu pour
+  Windows 10 depuis octobre 2026 (correctifs de sécurité seulement, jusqu'en octobre 2029).
+- La vérification hebdomadaire prévient aussi, une fois, qu'un pilote NVIDIA installé est un
+  de ceux que NVIDIA a corrigés ou retirés (621.14, 621.24, 595.59), sans ouvrir l'appli.
+
 ## 0.12.2 — 8 décembre 2026
 
 - Écritures en boucle sur le SSD chez AMD : le conseil donne la version d'Adrenalin de chaque

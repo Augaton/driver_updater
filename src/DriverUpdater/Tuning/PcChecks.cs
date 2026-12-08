@@ -209,6 +209,7 @@ public static class PcChecks
             {
                 if (NvidiaModel.DeviceId(card["PNPDeviceID"] as string ?? "") is null) continue;
                 yield return HardwareRules.LegacyGeforce(card["Name"] as string ?? "");
+                yield return HardwareRules.Windows10Geforce(card["Name"] as string ?? "", Environment.OSVersion.Version.Build);
                 var version = NvidiaModel.NvidiaVersion(card["DriverVersion"] as string ?? "");
                 if (NvidiaModel.KnownIssue(version) is not { } issue) continue;
                 yield return new(card["Name"] as string ?? "NVIDIA", L.F("Pilote {0} : {1}", version!, issue), true,

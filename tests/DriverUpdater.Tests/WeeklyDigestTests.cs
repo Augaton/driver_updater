@@ -43,4 +43,17 @@ public sealed class WeeklyDigestTests
         Assert.Equal((true, false),
             (WeeklyDigest.Compute([], None, "618.10", "617.42", [], None).HasNew,
              WeeklyDigest.Compute([], None, "618.10", "618.10", [], None).HasNew));
+
+    [Fact]
+    public void A_flagged_installed_driver_is_told_once_then_again_only_when_it_changes()
+    {
+        var first = WeeklyDigest.Compute([], None, null, null, [], None, flagged: "621.24", notifiedFlagged: null);
+        Assert.True(first.HasNew);
+        Assert.Equal(WeeklyPage.Nvidia, first.Page);
+        Assert.Equal("pilote NVIDIA 621.24 installé, à remplacer", first.Message);
+
+        Assert.False(WeeklyDigest.Compute([], None, null, null, [], None, "621.24", "621.24").HasNew); // already told
+        Assert.True(WeeklyDigest.Compute([], None, null, null, [], None, "621.14", "621.24").HasNew);  // another bad one
+        Assert.False(WeeklyDigest.Compute([], None, null, null, [], None, null, "621.24").HasNew);     // replaced: nothing to say
+    }
 }

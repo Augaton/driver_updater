@@ -18,7 +18,7 @@ public static class WeeklyCheck
     public const string TaskName = "Driver Updater weekly check"; // also in installer\DriverUpdater.iss
 
     const string StateKey = @"Software\Driver Updater"; // under HKEY_CURRENT_USER
-    const string NotifiedValue = "NotifiedUpdates", NotifiedNvidiaValue = "NotifiedNvidia", NotifiedSoftwareValue = "NotifiedSoftware";
+    const string NotifiedValue = "NotifiedUpdates", NotifiedNvidiaValue = "NotifiedNvidia", NotifiedFlaggedValue = "NotifiedFlagged", NotifiedSoftwareValue = "NotifiedSoftware";
 
     const int TaskCreateOrUpdate = 6, TaskLogonInteractiveToken = 3;
     // Matched on HResult, not on the exception type: late-bound COM turns this code into a
@@ -132,11 +132,15 @@ public static class WeeklyCheck
             {
             }
             NvidiaRelease? nvidia = null;
+            string? flagged = null; // the installed NVIDIA driver, when NVIDIA fixed or withdrew it since
             if (Settings.WeeklyNvidia)
             {
                 try
                 {
                     var displays = (await Task.Run(DriverInventory.Scan)).Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)).ToList();
+                    await KnownIssues.LoadAsync(); // the list beyond the built-in one; offline, the built-in stands
+                    flagged = displays.Select(d => NvidiaModel.NvidiaVersion(d.Version))
+                        .FirstOrDefault(v => v is not null && NvidiaModel.KnownIssue(v) is not null);
                     var releases = await NvidiaDrivers.LatestAsync(displays, Tuning.Machine.HasBattery);
                     nvidia = displays.Where(d => releases.TryGetValue(d.DeviceId, out var r) && NvidiaModel.IsNewer(r, d))
                         .Select(d => releases[d.DeviceId]).FirstOrDefault();
@@ -161,10 +165,11 @@ public static class WeeklyCheck
             var driverIds = (drivers ?? []).Where(u => !u.Optional).Select(u => u.UpdateId).ToHashSet();
             var softwareIds = (software ?? []).Select(s => $"{s.Id}@{s.Available}").ToHashSet();
             var news = WeeklyDigest.Compute(driverIds, Notified(NotifiedValue), nvidia?.Version, NotifiedNvidia(),
-                softwareIds, Notified(NotifiedSoftwareValue));
+                softwareIds, Notified(NotifiedSoftwareValue), flagged, NotifiedFlagged());
             if (drivers is not null) Save(NotifiedValue, driverIds);
             if (software is not null) Save(NotifiedSoftwareValue, softwareIds);
             if (nvidia is not null) SaveNvidia(nvidia.Version);
+            SaveFlagged(flagged); // cleared once the driver is replaced: a later bad one is told about again
             if (news.HasNew)
             {
                 Notify(app, news, drivers ?? [], software ?? []);
@@ -188,6 +193,19 @@ public static class WeeklyCheck
     {
         using var key = Registry.CurrentUser.OpenSubKey(StateKey);
         return key?.GetValue(NotifiedNvidiaValue) as string;
+    }
+
+    static string? NotifiedFlagged()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(StateKey);
+        return key?.GetValue(NotifiedFlaggedValue) as string;
+    }
+
+    static void SaveFlagged(string? version)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(StateKey);
+        if (version is null) key.DeleteValue(NotifiedFlaggedValue, throwOnMissingValue: false);
+        else key.SetValue(NotifiedFlaggedValue, version, RegistryValueKind.String);
     }
 
     static void Save(string name, IEnumerable<string> ids)

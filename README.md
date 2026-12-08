@@ -95,7 +95,9 @@ comme Windows.
   depuis (621.14, 621.24, 595.59), signalé et jamais proposé en mise à jour, quelle que soit la source (NVIDIA, catalogue, Windows Update : si c'était la seule mise à jour, le pilote compte comme à jour) ; un pilote dont la
   version a baissé depuis le dernier contrôle (Windows Update en remet parfois un ancien),
   signalé 30 jours ; les GeForce GTX 750, 900 et 10, sans nouveau pilote de jeu depuis
-  octobre 2025, dit sans alerte.
+  octobre 2025, et les GeForce RTX sous Windows 10, sans nouveau pilote de jeu depuis octobre 2026,
+  disent sans alerte. La vérification hebdomadaire prévient aussi, une fois, d'un pilote NVIDIA
+  installé qui figure sur cette liste.
 - **Composants de jeu** (Visual C++, DirectX 9, XNA, OpenAL, PhysX) installés via winget, et
   **conseils par jeu** pour les jeux Steam installés.
 

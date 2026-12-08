@@ -206,6 +206,20 @@ public static partial class HardwareRules
                 L.T("NVIDIA a arrêté les pilotes Game Ready pour les GeForce GTX 750, 900 et 10 (Maxwell, Pascal) : la carte fonctionne comme avant, mais ne recevra plus d'optimisations pour les nouveaux jeux, seulement des correctifs de sécurité (jusqu'en octobre 2028). Rien à faire ; une carte plus récente est la seule façon d'avoir les prochains pilotes."))
             : null;
 
+    /// <summary>
+    /// A GeForce RTX on Windows 10: NVIDIA's last Game Ready driver for it came out in October 2026,
+    /// then only security updates (until October 2029). Games run as before.
+    /// </summary>
+    /// <param name="windowsBuild">Windows 11 starts at build 22000.</param>
+    public static PcCheck? Windows10Geforce(string cardName, int windowsBuild) =>
+        windowsBuild < 22000 && Rtx().IsMatch(cardName)
+            ? new(cardName, L.T("Windows 10 : plus de nouveau pilote de jeu depuis octobre 2026"), false,
+                L.T("NVIDIA a livré son dernier pilote Game Ready pour Windows 10 en octobre 2026 ; depuis, ce sont des correctifs de sécurité (jusqu'en octobre 2029). Les jeux tournent comme avant, mais sans les optimisations des nouveaux jeux : seul Windows 11 donne les prochains pilotes. Rien à faire ici ; l'appli n'a rien de plus récent à proposer si NVIDIA n'en fournit plus pour Windows 10."))
+            : null;
+
+    [GeneratedRegex(@"\bRTX\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Rtx();
+
     [GeneratedRegex(@"\bGTX\s?(750|9[5-8]\d|10[5-8]0)|\bGT\s?1030|\bTITAN\s(X|Xp|V)\b", RegexOptions.IgnoreCase)]
     private static partial Regex LegacyCard();
 }

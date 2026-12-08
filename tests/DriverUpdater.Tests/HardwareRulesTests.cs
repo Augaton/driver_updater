@@ -144,6 +144,20 @@ public sealed class HardwareRulesTests
     }
 
     [Theory]
+    [InlineData("NVIDIA GeForce RTX 4070", 19045, true)]  // Windows 10
+    [InlineData("NVIDIA GeForce RTX 2060", 19045, true)]
+    [InlineData("NVIDIA GeForce RTX 4070", 22000, false)] // Windows 11
+    [InlineData("NVIDIA GeForce RTX 4070", 26100, false)]
+    [InlineData("NVIDIA GeForce GTX 1660", 19045, false)] // not an RTX: another notice, or none
+    [InlineData("AMD Radeon RX 7800 XT", 19045, false)]   // AMD keeps Windows 10
+    public void Says_why_an_rtx_on_windows_10_gets_no_new_game_driver(string card, int build, bool said)
+    {
+        var check = HardwareRules.Windows10Geforce(card, build);
+        Assert.Equal(said, check is not null);
+        if (check is not null) Assert.False(check.NeedsAttention);
+    }
+
+    [Theory]
     [InlineData("NVIDIA GeForce GTX 1060 6GB", true)]
     [InlineData("NVIDIA GeForce GTX 1080 Ti", true)]
     [InlineData("NVIDIA GeForce GTX 970", true)]

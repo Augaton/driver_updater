@@ -7,7 +7,7 @@ public sealed record Antivirus(string Name, bool Enabled, bool UpToDate);
 /// 24 June 2026, Windows Production PCA 2011 on 19 October 2026). Without them the PC starts as
 /// before but no longer receives security fixes for the early boot process.
 /// </summary>
-public enum SecureBootCertificates { Updated, Error, NotUpdated, Unknown }
+public enum SecureBootCertificates { Updated, Error, NotUpdated, InProgress, Unknown }
 
 public static class SecureBootRules
 {
@@ -20,7 +20,10 @@ public static class SecureBootRules
     public static SecureBootCertificates? Certificates(bool secureBootOn, object? status, bool errorPresent) =>
         !secureBootOn ? null
         : errorPresent ? SecureBootCertificates.Error
-        : status is string text ? (text.Equals("Updated", StringComparison.OrdinalIgnoreCase) ? SecureBootCertificates.Updated : SecureBootCertificates.NotUpdated)
+        : status is string text ? (text.Equals("Updated", StringComparison.OrdinalIgnoreCase) ? SecureBootCertificates.Updated
+            // Windows is doing the work: not a problem to report (it would only worry a PC that is mid-way).
+            : text.Equals("InProgress", StringComparison.OrdinalIgnoreCase) ? SecureBootCertificates.InProgress
+            : SecureBootCertificates.NotUpdated)
         : SecureBootCertificates.Unknown;
 }
 

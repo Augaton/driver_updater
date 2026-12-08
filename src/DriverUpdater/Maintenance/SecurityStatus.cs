@@ -27,7 +27,10 @@ public static class SecurityStatus
         {
             using var boot = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot");
             using var servicing = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing");
-            return SecureBootRules.Certificates(Tuning.Machine.SecureBootOn(), boot?.GetValue("UEFICA2023Status"),
+            // Microsoft's page names the Control\SecureBoot key for the status and …\Servicing for the error; the
+            // status is read from both, Servicing first, so a PC that keeps it on either side is read right.
+            return SecureBootRules.Certificates(Tuning.Machine.SecureBootOn(),
+                servicing?.GetValue("UEFICA2023Status") ?? boot?.GetValue("UEFICA2023Status"),
                 servicing?.GetValue("UEFICA2023Error") is not null);
         }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException)

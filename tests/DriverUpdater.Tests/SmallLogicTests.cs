@@ -176,8 +176,8 @@ public sealed class BootGainTests
     [Theory]
     [InlineData(true, "Updated", false, SecureBootCertificates.Updated)]
     [InlineData(true, "updated", false, SecureBootCertificates.Updated)]
-    [InlineData(true, "InProgress", false, SecureBootCertificates.NotUpdated)]
     [InlineData(true, "NotStarted", false, SecureBootCertificates.NotUpdated)]
+    [InlineData(true, "InProgress", false, SecureBootCertificates.InProgress)]  // Windows is at it: neither done nor a problem
     [InlineData(true, "Updated", true, SecureBootCertificates.Error)]  // an error value wins
     [InlineData(true, null, false, SecureBootCertificates.Unknown)]    // absent: says nothing
     [InlineData(true, 1, false, SecureBootCertificates.Unknown)]       // not a text: not read
@@ -191,6 +191,7 @@ public sealed class BootGainTests
         var fine = new SecurityState([new("Microsoft Defender", true, true)], FirewallOn: true, PendingUpdates: 0);
         Assert.Empty((fine with { SecureBoot = SecureBootCertificates.Updated }).Problems);
         Assert.Empty((fine with { SecureBoot = SecureBootCertificates.Unknown }).Problems); // unknown is not an accusation
+        Assert.Empty((fine with { SecureBoot = SecureBootCertificates.InProgress }).Problems); // Windows is doing the work
         Assert.Empty((fine with { SecureBoot = null }).Problems);
         Assert.Single((fine with { SecureBoot = SecureBootCertificates.NotUpdated }).Problems);
         Assert.Single((fine with { SecureBoot = SecureBootCertificates.Error }).Problems);

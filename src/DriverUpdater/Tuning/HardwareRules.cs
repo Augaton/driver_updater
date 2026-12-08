@@ -186,13 +186,14 @@ public static partial class HardwareRules
         string title = L.F("Écritures du pilote {0}", maker);
         if (rate < IdleWriteLimit)
             return new(title, L.F("Faibles : {0} par seconde", Bytes.Format((long)rate)), false, L.T("Rien à faire."));
-        string finding = L.F("{0} par seconde, soit environ {1} par heure", Bytes.Format((long)rate), Bytes.Format((long)(rate * 3600)));
+        // Windows' counter also counts what a process exchanges with others (pipes, devices): the wording stays conditional.
+        string finding = L.F("{0} par seconde d'après Windows, soit environ {1} par heure à ce rythme", Bytes.Format((long)rate), Bytes.Format((long)(rate * 3600)));
         return maker == "NVIDIA"
             ? new(title, finding, true,
-                L.T("Le service du pilote réécrit son journal en continu et use le SSD. NVIDIA a corrigé ce défaut dans le 621.40, pas chez tout le monde : installez le dernier pilote ; si les écritures continuent, revenez au précédent (Inventaire → Revenir au pilote précédent)."),
+                L.T("Si le PC était au repos pendant la mesure, le service du pilote réécrit son journal en continu et use le SSD (le compteur de Windows compte aussi les échanges internes : un jeu ou une capture en cours peut le faire monter). NVIDIA a corrigé ce défaut dans le 621.40, pas chez tout le monde : installez le dernier pilote ; si les écritures continuent, revenez au précédent (Inventaire → Revenir au pilote précédent)."),
                 L.T("Carte graphique"), "tab:GpuTab")
             : new(title, finding, true,
-                L.T("Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé, d'après la presse, dans Adrenalin 26.11.1 pour les RX 7000 et 9000, 26.11.2 pour les RX 5000 et 6000 (Windows 10), 26.12.1 pour les RX 400, RX 500 et Vega : installez la version de votre carte ou une plus récente."),
+                L.T("Si le PC était au repos pendant la mesure, le service du pilote écrit en continu et use le SSD (le compteur de Windows compte aussi les échanges internes : un jeu ou une capture en cours peut le faire monter). AMD l'a corrigé, d'après la presse, dans Adrenalin 26.11.1 pour les RX 7000 et 9000, 26.11.2 pour les RX 5000 et 6000 (Windows 10), 26.12.1 pour les RX 400, RX 500 et Vega : installez la version de votre carte ou une plus récente."),
                 L.T("Pilotes AMD"), L.T("https://www.amd.com/fr/support/download/drivers.html"));
     }
 
@@ -217,7 +218,7 @@ public static partial class HardwareRules
                 L.T("NVIDIA a livré son dernier pilote Game Ready pour Windows 10 en octobre 2026 ; depuis, ce sont des correctifs de sécurité (jusqu'en octobre 2029). Les jeux tournent comme avant, mais sans les optimisations des nouveaux jeux : seul Windows 11 donne les prochains pilotes. Rien à faire ici ; l'appli n'a rien de plus récent à proposer si NVIDIA n'en fournit plus pour Windows 10."))
             : null;
 
-    [GeneratedRegex(@"\bRTX\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\bGeForce\s+RTX\b", RegexOptions.IgnoreCase)]
     private static partial Regex Rtx();
 
     [GeneratedRegex(@"\bGTX\s?(750|9[5-8]\d|10[5-8]0)|\bGT\s?1030|\bTITAN\s(X|Xp|V)\b", RegexOptions.IgnoreCase)]

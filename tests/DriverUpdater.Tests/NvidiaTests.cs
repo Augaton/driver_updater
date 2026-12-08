@@ -147,6 +147,16 @@ public sealed class NvidiaTests
     }
 
     [Fact]
+    public void A_fall_back_to_microsofts_basic_display_driver_is_a_broken_card_not_a_downgrade()
+    {
+        var now = new DateTime(2026, 12, 8);
+        var memory = new GpuDriverMemory("RTX 4070", "10.0.26100.1150", "32.0.16.2124", now.AddDays(-1));
+        Assert.Null(memory.Downgrade(now, Shown));
+        // ...and the other way round: the card coming back from it is no downgrade either.
+        Assert.Null(new GpuDriverMemory("RTX 4070", "32.0.16.2124", "10.0.26100.1150", now.AddDays(-1)).Downgrade(now, Shown));
+    }
+
+    [Fact]
     public void A_downgrade_stops_being_reported_after_thirty_days()
     {
         var changed = new DateTime(2026, 10, 1);

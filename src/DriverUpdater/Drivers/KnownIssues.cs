@@ -18,6 +18,10 @@ public static partial class KnownIssues
 
     static IReadOnlyDictionary<string, (string Fr, string En)> remote = new Dictionary<string, (string, string)>();
     static bool loaded;
+    static Task? loading;
+    static DateTime failedAt = DateTime.MinValue;
+    static readonly object gate = new();
+    static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(5);
 
     /// <summary>The reason a version is flagged in the downloaded list, in the app's language; null if it is not there.</summary>
     public static string? Reason(string version) =>
@@ -27,9 +31,22 @@ public static partial class KnownIssues
     /// Downloads the list once per run; a failure (offline, GitHub down, a bad file) leaves the
     /// built-in list alone, and the next call tries again. Never throws, never holds up an analysis for long.
     /// </summary>
-    public static async Task LoadAsync()
+    public static Task LoadAsync()
     {
-        if (!loaded) loaded = await Fetch().ConfigureAwait(false);
+        lock (gate)
+        {
+            if (loaded) return Task.CompletedTask;
+            if (loading is { IsCompleted: false }) return loading; // one download for every caller at once
+            // Offline or GitHub out of reach: not waited for again at every analysis.
+            if (DateTime.UtcNow - failedAt < RetryAfter) return Task.CompletedTask;
+            return loading = Download();
+        }
+    }
+
+    static async Task Download()
+    {
+        if (await Fetch().ConfigureAwait(false)) loaded = true;
+        else failedAt = DateTime.UtcNow;
     }
 
     static async Task<bool> Fetch()

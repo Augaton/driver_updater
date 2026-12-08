@@ -133,11 +133,13 @@ public static class WeeklyCheck
             }
             NvidiaRelease? nvidia = null;
             string? flagged = null; // the installed NVIDIA driver, when NVIDIA fixed or withdrew it since
+            bool scanned = false;   // the inventory was read: only then does "no flagged driver" mean something
             if (Settings.WeeklyNvidia)
             {
                 try
                 {
                     var displays = (await Task.Run(DriverInventory.Scan)).Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)).ToList();
+                    scanned = true;
                     await KnownIssues.LoadAsync(); // the list beyond the built-in one; offline, the built-in stands
                     flagged = displays.Select(d => NvidiaModel.NvidiaVersion(d.Version))
                         .FirstOrDefault(v => v is not null && NvidiaModel.KnownIssue(v) is not null);
@@ -169,7 +171,7 @@ public static class WeeklyCheck
             if (drivers is not null) Save(NotifiedValue, driverIds);
             if (software is not null) Save(NotifiedSoftwareValue, softwareIds);
             if (nvidia is not null) SaveNvidia(nvidia.Version);
-            SaveFlagged(flagged); // cleared once the driver is replaced: a later bad one is told about again
+            if (scanned) SaveFlagged(flagged); // cleared once the driver is replaced: a later bad one is told about again
             if (news.HasNew)
             {
                 Notify(app, news, drivers ?? [], software ?? []);

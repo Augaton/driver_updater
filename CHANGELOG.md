@@ -3,6 +3,22 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Corrections trouvées en relisant le code des dernières versions :
+
+- Certificats Secure Boot : l'état est lu aux deux endroits où Windows peut le garder, et
+  « en cours » n'est plus présenté comme un problème.
+- Écritures du pilote : le message est conditionnel (le compteur de Windows compte aussi les
+  échanges internes), et la mesure ne retarde plus la page.
+- Performances : le plus gros écrivain est un processus, plus la somme des `svchost` ou `chrome`.
+- Pilote graphique « rétrogradé » : un retour à l'affichage de base de Microsoft après une
+  installation ratée n'est plus pris pour un ancien pilote remis. Les RTX professionnelles (A2000,
+  Quadro) ne reçoivent plus la remarque sur Windows 10.
+- Vérification hebdomadaire : un échec passager de l'inventaire n'efface plus le souvenir d'un
+  pilote déjà signalé. La liste des versions à éviter est téléchargée une fois pour tous, et un
+  échec n'est plus retenté à chaque analyse.
+
 ## 0.13.0 — 8 décembre 2026
 
 - Sécurité : l'état des certificats Secure Boot de 2023, que Microsoft remplace depuis

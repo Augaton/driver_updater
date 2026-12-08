@@ -20,6 +20,7 @@ public static class NvidiaDrivers
     /// </summary>
     public static async Task<Dictionary<string, NvidiaRelease>> LatestAsync(IEnumerable<DeviceDriver> devices, bool laptop)
     {
+        await KnownIssues.LoadAsync().ConfigureAwait(false); // flagged releases are dropped below: the downloaded list counts too
         var found = new Dictionary<string, NvidiaRelease>(StringComparer.OrdinalIgnoreCase);
         foreach (var device in devices.Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)))
             if (CardId(device) is { } id && await LatestForAsync(id, laptop, Settings.NvidiaStudio).ConfigureAwait(false) is { } release)

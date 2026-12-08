@@ -93,10 +93,10 @@ public static partial class PerfAnalyzer
             plan,
             powerSaver,
             disks.Count > 1 ? busiest?.Name : null);
-        // The busiest writer overall, not only among the apps shown (those are ranked by processor).
-        var writer = perProcess.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Group: g, Bytes: g.Sum(p => p.Write))).OrderByDescending(w => w.Bytes).FirstOrDefault();
-        (string, double)? topWriter = writer.Group is null ? null : (FriendlyName(writer.Group.Key, writer.Group.Select(p => p.Pid), names), writer.Bytes);
+        // The busiest single process overall, not only among the apps shown (those are ranked by processor).
+        // Per process, not per name: thirty svchost.exe at 100 Ko/s each are not one program writing 3 Mo/s.
+        var writer = perProcess.OrderByDescending(p => p.Write).FirstOrDefault();
+        (string, double)? topWriter = writer.Name is null ? null : (FriendlyName(writer.Name, [writer.Pid], names), writer.Write);
         return new PerfReport(system, apps, PerfVerdict.Findings(system, apps, topWriter));
     }
 

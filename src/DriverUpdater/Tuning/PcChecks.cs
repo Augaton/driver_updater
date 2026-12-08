@@ -18,6 +18,13 @@ public static class PcChecks
     public static List<PcCheck> Run()
     {
         var checks = new List<PcCheck>();
+        // The write count waits 5 seconds: it runs while the others are read.
+        var writes = Task.Run(() =>
+        {
+            var found = new List<PcCheck>();
+            Add(found, DriverWrites);
+            return found;
+        });
         bool laptop = Machine.HasBattery;
         Add(checks, () => Screens(laptop));
         Add(checks, () => Memory(laptop));
@@ -32,7 +39,7 @@ public static class PcChecks
         Add(checks, SystemDisk);
         Add(checks, InstalledNvidiaDriver);
         Add(checks, GpuDowngrades);
-        Add(checks, DriverWrites);
+        checks.AddRange(writes.Result);
         return checks;
     }
 

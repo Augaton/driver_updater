@@ -7,6 +7,9 @@ version en tête des notes de la Release.
 
 - Installation des pilotes du fabricant par l'assistant administrateur : une erreur imprévue sur un pilote
   est comptée comme l'échec de ce pilote, au lieu de perdre le compte rendu des pilotes déjà installés.
+- Actions administrateur : la protection du dossier de l'application vérifie tous les dossiers au-dessus,
+  pas seulement le dossier parent (un dossier supérieur modifiable permettait de remplacer l'ensemble).
+  Non testé sous Windows : une copie installée dans Program Files doit rester autorisée.
 
 ## 0.13.2 — 8 décembre 2026
 

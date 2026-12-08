@@ -59,7 +59,7 @@ public static class Elevation
         const FileSystemRights Writes = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.WriteAttributes
             | FileSystemRights.WriteExtendedAttributes | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles
             | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership | GenericAll | GenericWrite;
-        // In the parent, what lets someone rename the app's folder away and put their own in its place.
+        // In each folder above, what lets someone rename the app's folder away and put their own in its place.
         const FileSystemRights Swaps = FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.ChangePermissions
             | FileSystemRights.TakeOwnership | GenericAll;
 
@@ -75,7 +75,11 @@ public static class Elevation
         try
         {
             var app = new DirectoryInfo(AppContext.BaseDirectory);
-            return OnlyTrusted(app, Writes) && (app.Parent is null || OnlyTrusted(app.Parent, Swaps));
+            if (!OnlyTrusted(app, Writes)) return false;
+            // Every folder above: whoever may swap any of them for their own replaces the app's folder with it.
+            for (var up = app.Parent; up is not null; up = up.Parent)
+                if (!OnlyTrusted(up, Swaps)) return false;
+            return true;
         }
         catch (Exception e) when (e is UnauthorizedAccessException or IOException or InvalidOperationException)
         {

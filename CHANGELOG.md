@@ -3,7 +3,7 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.13.1 — 8 décembre 2026
 
 Corrections trouvées en relisant le code des dernières versions :
 

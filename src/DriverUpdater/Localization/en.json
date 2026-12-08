@@ -1053,5 +1053,8 @@
  "Paramètres importés.": "Settings imported.",
  "Sauvegarde des paramètres": "Settings backup",
  "Un petit fichier avec la langue, le type de pilote NVIDIA, la vérification hebdomadaire et les pilotes de fabricants masqués : pour retrouver vos choix sur un autre PC ou après une réinstallation.": "A small file with the language, the NVIDIA driver kind, the weekly check and the hidden maker drivers: to get your choices back on another PC or after a reinstall.",
- "Remplacer vos paramètres par ceux de ce fichier ?\n\nLes pilotes de fabricants masqués du fichier s'ajoutent aux vôtres.": "Replace your settings with those in this file?\n\nThe hidden maker drivers in the file are added to yours."
+ "Remplacer vos paramètres par ceux de ce fichier ?\n\nLes pilotes de fabricants masqués du fichier s'ajoutent aux vôtres.": "Replace your settings with those in this file?\n\nThe hidden maker drivers in the file are added to yours.",
+ "{0} disque(s) à surveiller": "{0} disk(s) to watch",
+ "{0} : {1}, usure {2}": "{0}: {1}, wear {2}",
+ "Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.": "It may still work: back up what matters before it fails."
 }

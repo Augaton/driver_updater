@@ -7,6 +7,10 @@ version en tête des notes de la Release.
 
 - Interface : un style `CardHeading` (titre de carte) et un style `SubHeading` remplacent 17 titres dont la
   taille était écrite à la main. Aucun changement visible : mêmes tailles, un seul endroit à modifier.
+- Accueil : le nombre de pilotes à mettre à jour devient le message principal, avec les chiffres de l'analyse
+  dessous ; les quatre autres contrôles (logiciels, démarrage, sécurité, disques) passent de la bande du bas
+  à une liste à droite. Non vu à l'écran : la mise en page est écrite d'après la maquette, sans lancer l'appli.
+- Disques : un encadré au-dessus du tableau nomme les disques à surveiller (état, usure).
 
 ## 0.14.0 — 8 décembre 2026
 

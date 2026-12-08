@@ -82,7 +82,6 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
-              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- The PC, and the one action of the page. -->
@@ -100,25 +99,112 @@
               </StackPanel>
             </DockPanel>
 
-            <!-- The report in figures. The states keep their colors in the table below. -->
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,14">
-              <StackPanel Margin="0,0,40,0">
-                <TextBlock x:Name="ReportTotal" Text="—" FontFamily="{StaticResource Display}" FontSize="26" />
-                <TextBlock Text="analysés" Style="{StaticResource Muted}" />
-              </StackPanel>
-              <StackPanel Margin="0,0,40,0">
-                <TextBlock x:Name="ReportOk" Text="—" FontFamily="{StaticResource Display}" FontSize="26" />
-                <TextBlock Text="à jour" Style="{StaticResource Muted}" />
-              </StackPanel>
-              <StackPanel Margin="0,0,40,0">
-                <TextBlock x:Name="ReportUpdates" Text="—" FontFamily="{StaticResource Display}" FontSize="26" />
-                <TextBlock Text="à mettre à jour" Style="{StaticResource Muted}" />
-              </StackPanel>
-              <StackPanel>
-                <TextBlock x:Name="ReportIssues" Text="—" FontFamily="{StaticResource Display}" FontSize="26" />
-                <TextBlock Text="sans pilote ou en erreur" Style="{StaticResource Muted}" />
-              </StackPanel>
-            </StackPanel>
+            <!-- The report in one sentence, and the rest of the PC checked by the same scan: a row per page. -->
+            <Grid Grid.Row="1" Margin="0,0,0,12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="4*" />
+              </Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Card}" Margin="0" Padding="22,18">
+                <StackPanel VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="ReportUpdates" Text="—" FontFamily="{StaticResource Display}" FontSize="32" VerticalAlignment="Bottom" />
+                    <TextBlock Text="à mettre à jour" FontFamily="{StaticResource Display}" FontSize="20" VerticalAlignment="Bottom"
+                               Margin="10,0,0,4" />
+                  </StackPanel>
+                  <WrapPanel Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                      <TextBlock x:Name="ReportTotal" Text="—" FontWeight="SemiBold" />
+                      <TextBlock Text="analysés" Style="{StaticResource Muted}" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                      <TextBlock x:Name="ReportOk" Text="—" FontWeight="SemiBold" />
+                      <TextBlock Text="à jour" Style="{StaticResource Muted}" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="ReportIssues" Text="—" FontWeight="SemiBold" />
+                      <TextBlock Text="sans pilote ou en erreur" Style="{StaticResource Muted}" Margin="6,0,0,0" />
+                    </StackPanel>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0" Padding="0,4">
+                <StackPanel VerticalAlignment="Center">
+                <Button Style="{StaticResource StatusCell}" Tag="SoftwareTab" Click="OnTile" AutomationProperties.Name="Logiciels à mettre à jour">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="Logiciels" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock x:Name="TileSoftwareValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock x:Name="TileSoftwareText" Text="à mettre à jour" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
+                <Button Style="{StaticResource StatusCell}" Tag="StartupTab" Click="OnTile" AutomationProperties.Name="Programmes au démarrage">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="Démarrage" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock x:Name="TileStartupValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock x:Name="TileStartupText" Text="programmes lancés avec Windows" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
+                <Button Style="{StaticResource StatusCell}" Tag="SecurityTab" Click="OnTile" AutomationProperties.Name="Sécurité">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="Sécurité" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock x:Name="TileSecurityValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock x:Name="TileSecurityText" Text="antivirus, pare-feu, Windows" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
+                <Button Style="{StaticResource StatusCell}" Tag="DisksTab" Click="OnTile" AutomationProperties.Name="Disques">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE95E;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="Disques" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock x:Name="TileDisksValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock x:Name="TileDisksText" Text="état de santé" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                </StackPanel>
+              </Border>
+            </Grid>
 
             <!-- The report itself: one line per device, updates first and ticked. -->
             <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
@@ -186,68 +272,6 @@
                              TextAlignment="Center" Margin="24" Text="Le rapport apparaîtra ici." />
                 </Grid>
               </DockPanel>
-            </Border>
-
-            <!-- The rest of the PC, checked by the same scan: one strip, a cell per page. -->
-            <Border Grid.Row="3" Style="{StaticResource Card}" Padding="4">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Style="{StaticResource StatusCell}" Tag="SoftwareTab" Click="OnTile" AutomationProperties.Name="Logiciels à mettre à jour">
-                  <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="20"
-                               Foreground="{DynamicResource InkMuted}" VerticalAlignment="Top" Margin="0,2,14,0" />
-                    <StackPanel>
-                      <TextBlock Text="Logiciels" Style="{StaticResource Caption}" />
-                      <TextBlock x:Name="TileSoftwareValue" Text="—" FontFamily="{StaticResource Display}" FontSize="20" Margin="0,2,0,0" />
-                      <TextBlock x:Name="TileSoftwareText" Text="à mettre à jour" Style="{StaticResource Muted}" />
-                    </StackPanel>
-                  </DockPanel>
-                </Button>
-                <Rectangle Grid.Column="1" Width="1" Fill="{DynamicResource Edge}" Margin="0,12" />
-                <Button Grid.Column="2" Style="{StaticResource StatusCell}" Tag="StartupTab" Click="OnTile" AutomationProperties.Name="Programmes au démarrage">
-                  <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE7E8;" FontFamily="{StaticResource Icons}" FontSize="20"
-                               Foreground="{DynamicResource InkMuted}" VerticalAlignment="Top" Margin="0,2,14,0" />
-                    <StackPanel>
-                      <TextBlock Text="Démarrage" Style="{StaticResource Caption}" />
-                      <TextBlock x:Name="TileStartupValue" Text="—" FontFamily="{StaticResource Display}" FontSize="20" Margin="0,2,0,0" />
-                      <TextBlock x:Name="TileStartupText" Text="programmes lancés avec Windows" Style="{StaticResource Muted}" />
-                    </StackPanel>
-                  </DockPanel>
-                </Button>
-                <Rectangle Grid.Column="3" Width="1" Fill="{DynamicResource Edge}" Margin="0,12" />
-                <Button Grid.Column="4" Style="{StaticResource StatusCell}" Tag="SecurityTab" Click="OnTile" AutomationProperties.Name="Sécurité">
-                  <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" FontFamily="{StaticResource Icons}" FontSize="20"
-                               Foreground="{DynamicResource InkMuted}" VerticalAlignment="Top" Margin="0,2,14,0" />
-                    <StackPanel>
-                      <TextBlock Text="Sécurité" Style="{StaticResource Caption}" />
-                      <TextBlock x:Name="TileSecurityValue" Text="—" FontFamily="{StaticResource Display}" FontSize="20" Margin="0,2,0,0" />
-                      <TextBlock x:Name="TileSecurityText" Text="antivirus, pare-feu, Windows" Style="{StaticResource Muted}" />
-                    </StackPanel>
-                  </DockPanel>
-                </Button>
-                <Rectangle Grid.Column="5" Width="1" Fill="{DynamicResource Edge}" Margin="0,12" />
-                <Button Grid.Column="6" Style="{StaticResource StatusCell}" Tag="DisksTab" Click="OnTile" AutomationProperties.Name="Disques">
-                  <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE95E;" FontFamily="{StaticResource Icons}" FontSize="20"
-                               Foreground="{DynamicResource InkMuted}" VerticalAlignment="Top" Margin="0,2,14,0" />
-                    <StackPanel>
-                      <TextBlock Text="Disques" Style="{StaticResource Caption}" />
-                      <TextBlock x:Name="TileDisksValue" Text="—" FontFamily="{StaticResource Display}" FontSize="20" Margin="0,2,0,0" />
-                      <TextBlock x:Name="TileDisksText" Text="état de santé" Style="{StaticResource Muted}" />
-                    </StackPanel>
-                  </DockPanel>
-                </Button>
-              </Grid>
             </Border>
           </Grid>
         </ScrollViewer>
@@ -1074,6 +1098,12 @@
                         Click="OnHealthDetails" />
               </StackPanel>
             </local:PageHeader>
+            <Border x:Name="DiskAlert" Style="{StaticResource Card}" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock x:Name="DiskAlertTitle" FontWeight="SemiBold" Foreground="{DynamicResource Caution}" TextWrapping="Wrap" />
+                <TextBlock x:Name="DiskAlertText" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="Disques" Style="{StaticResource CardHeading}" />

@@ -47,7 +47,17 @@ public partial class MainWindow
     {
         try
         {
-            DiskGrid.ItemsSource = await Task.Run(SystemInfo.Disks);
+            var disks = await Task.Run(SystemInfo.Disks);
+            DiskGrid.ItemsSource = disks;
+            // What needs doing first, above the table: the table alone leaves "Avertissement" to be noticed.
+            var worrying = disks.Where(d => d.Worrying).ToList();
+            DiskAlert.Visibility = worrying.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (worrying.Count > 0)
+            {
+                DiskAlertTitle.Text = L.F("{0} disque(s) à surveiller", worrying.Count);
+                DiskAlertText.Text = string.Join(", ", worrying.Select(d => L.F("{0} : {1}, usure {2}", d.Name, d.Health, d.Wear))) + ". " +
+                    L.T("Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.");
+            }
         }
         catch (Exception e)
         {

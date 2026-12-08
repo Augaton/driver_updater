@@ -3,6 +3,11 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+- Interface : un style `CardHeading` (titre de carte) et un style `SubHeading` remplacent 17 titres dont la
+  taille était écrite à la main. Aucun changement visible : mêmes tailles, un seul endroit à modifier.
+
 ## 0.14.0 — 8 décembre 2026
 
 - Disques : un SSD qui se dit « bon » mais a usé 80 % de son endurance est maintenant signalé à surveiller.

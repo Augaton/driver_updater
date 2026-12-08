@@ -39,6 +39,14 @@
       <Setter Property="Margin" Value="0,0,0,4" />
     </Style>
 
+    <!-- The title of a card, and of a block inside one. -->
+    <Style x:Key="CardHeading" TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+      <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style x:Key="SubHeading" TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+
     <!-- The name of a figure (a meter, a dashboard cell), above or below it. -->
     <Style x:Key="Caption" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12" />

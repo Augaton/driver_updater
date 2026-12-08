@@ -633,7 +633,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="À vérifier sur votre matériel" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="À vérifier sur votre matériel" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Ce qu'aucun réglage ne corrige d'ici, mais qui coûte le plus en jeu." />
                 <ItemsControl x:Name="CheckList" ItemTemplate="{StaticResource CheckRowTemplate}" Margin="0,10,0,0" />
                 <Expander x:Name="CheckOkExpander" Visibility="Collapsed" Margin="0,2,0,0">
@@ -644,7 +644,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Performances en jeu" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Performances en jeu" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Ce qui fait gagner des images ou de la latence, mesuré ou documenté par Microsoft, NVIDIA et AMD. Le compteur en haut ne compte qu'eux." />
                 <ItemsControl x:Name="TweakListGame" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
               </StackPanel>
@@ -652,7 +652,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Confort de jeu" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Confort de jeu" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Pratique en jeu, sans gain d'images : c'est dit tel quel." />
                 <ItemsControl x:Name="TweakListComfort" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
               </StackPanel>
@@ -660,7 +660,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Dans les réglages de Windows" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Dans les réglages de Windows" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Le « Game Boost » des boosters arrête des programmes pour libérer de la mémoire : le Mode jeu de Windows le fait déjà, proprement, à chaque partie. Pour voir ce qui consomme vraiment : Performances." />
                 <WrapPanel Margin="0,10,0,0">
@@ -893,7 +893,7 @@
 
           <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0" x:Name="BootCard" Visibility="Collapsed">
             <StackPanel>
-              <TextBlock Text="Démarrages de Windows (30 derniers jours)" Style="{StaticResource Heading}" FontSize="14" />
+              <TextBlock Text="Démarrages de Windows (30 derniers jours)" Style="{StaticResource SubHeading}" />
               <TextBlock x:Name="BootSummary" TextWrapping="Wrap" />
               <Grid x:Name="BootChart" Margin="0,12,0,4" Visibility="Collapsed"
                     AutomationProperties.Name="Durée des derniers démarrages, en secondes">
@@ -1076,7 +1076,7 @@
             </local:PageHeader>
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Disques" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Disques" Style="{StaticResource CardHeading}" />
                 <DataGrid x:Name="DiskGrid" Margin="0,8,0,0" AutomationProperties.Name="Disques"
                           AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
@@ -1094,7 +1094,7 @@
             </Border>
             <Border x:Name="BatteryCard" Style="{StaticResource Card}" Visibility="Collapsed">
               <StackPanel>
-                <TextBlock Text="Batterie" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Batterie" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Capacité restante comparée à une batterie neuve. Sous 80 %, l'autonomie baisse nettement ; sous 60 %, pensez à la remplacer." />
                 <DataGrid x:Name="BatteryGrid" Margin="0,8,0,0" AutomationProperties.Name="Batteries"
@@ -1126,7 +1126,7 @@
             </local:PageHeader>
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Fichiers temporaires" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Fichiers temporaires" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Fichiers de plus de 2 jours dans votre dossier temporaire. Les fichiers en cours d'utilisation sont laissés en place. Le dossier temporaire de Windows (C:\Windows\Temp) demande l'autorisation administrateur." />
                 <WrapPanel Margin="0,10,0,0">
@@ -1142,7 +1142,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Composants de Windows" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Composants de Windows" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Windows garde les anciennes versions de ses composants après chaque mise à jour. Le nettoyage de Microsoft (DISM) les supprime et libère souvent plusieurs Go ; les mises à jour déjà installées ne pourront plus être désinstallées. Comptez 10 à 30 minutes." />
                 <TextBlock Style="{StaticResource AdminNote}" />
@@ -1155,7 +1155,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Ce que Windows laisse grossir" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Ce que Windows laisse grossir" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="La corbeille ; les vidages de plantage, dont ceux de moins de 30 jours restent (ils expliquent un plantage récent) ; le cache de l'Optimisation de distribution, des mises à jour déjà installées gardées pour les partager, que Windows refait au besoin." />
                 <DockPanel Margin="0,10,0,0">
@@ -1172,7 +1172,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Espace réservé par Windows" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Espace réservé par Windows" Style="{StaticResource CardHeading}" />
                 <ItemsControl x:Name="TweakListSpace" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
               </StackPanel>
             </Border>
@@ -1267,7 +1267,7 @@
               <DockPanel>
                 <Button x:Name="RecycleButton" DockPanel.Dock="Right" Content="Mettre à la corbeille" Style="{DynamicResource AccentButtonStyle}"
                         Click="OnRecycleLeftovers" VerticalAlignment="Top" />
-                <TextBlock x:Name="LeftoverHeading" Style="{StaticResource Heading}" FontSize="14" TextWrapping="Wrap" />
+                <TextBlock x:Name="LeftoverHeading" Style="{StaticResource SubHeading}" TextWrapping="Wrap" />
               </DockPanel>
               <TextBlock Style="{StaticResource Muted}"
                          Text="Cochés d'office : le dossier d'installation déclaré. Les autres portent seulement le même nom : vérifiez avant de cocher. Dossiers de Program Files et ProgramData : autorisation administrateur." />
@@ -1352,7 +1352,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Vérification hebdomadaire" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Vérification hebdomadaire" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Chaque mercredi, l'application cherche en silence, sans droits administrateur, et ne vous prévient que s'il y a du nouveau." />
                 <CheckBox x:Name="WeeklyCheckBox" Content="Vérifier chaque semaine les pilotes de Windows Update et me prévenir"
@@ -1365,7 +1365,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Pilote NVIDIA" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Pilote NVIDIA" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Souvent la même version : le Studio est testé plus longtemps avec les logiciels de création. Pour jouer, Game Ready." />
                 <RadioButton x:Name="GameReadyRadio" GroupName="Nvidia" Content="Game Ready : pour jouer, prêt le jour des grandes sorties"
@@ -1377,7 +1377,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Langue" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Langue" Style="{StaticResource CardHeading}" />
                 <ComboBox x:Name="LanguageBox" Width="280" HorizontalAlignment="Left" Margin="0,8,0,0"
                           SelectionChanged="OnLanguageChanged" AutomationProperties.Name="Langue">
                   <ComboBoxItem Tag="auto" Content="Automatique (langue de Windows)" />
@@ -1393,7 +1393,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Sauvegarde des paramètres" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="Sauvegarde des paramètres" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Un petit fichier avec la langue, le type de pilote NVIDIA, la vérification hebdomadaire et les pilotes de fabricants masqués : pour retrouver vos choix sur un autre PC ou après une réinstallation." />
                 <WrapPanel Margin="0,10,0,0">
@@ -1405,7 +1405,7 @@
 
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="À propos" Style="{StaticResource Heading}" FontSize="17" />
+                <TextBlock Text="À propos" Style="{StaticResource CardHeading}" />
                 <TextBlock x:Name="AboutText" Style="{StaticResource Muted}" />
                 <WrapPanel Margin="0,10,0,0">
                   <Button Content="Page du projet" Tag="https://github.com/Augaton/driver_updater" Click="OnOpenLink" Margin="0,0,8,8" />

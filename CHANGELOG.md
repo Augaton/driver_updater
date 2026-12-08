@@ -3,7 +3,7 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.14.0 — 8 décembre 2026
 
 - Disques : un SSD qui se dit « bon » mais a usé 80 % de son endurance est maintenant signalé à surveiller.
 - Pilotes réseau, son, Bluetooth et stockage : si la version baisse (mise à jour de Windows, programme),

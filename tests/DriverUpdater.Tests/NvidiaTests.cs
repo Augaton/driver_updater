@@ -122,4 +122,36 @@ public sealed class NvidiaTests
         Assert.Null(NvidiaModel.KnownIssue(NvidiaModel.NvidiaVersion("32.0.16.2140")));
         Assert.Null(NvidiaModel.KnownIssue(NvidiaModel.NvidiaVersion("10.0.26100.1150"))); // Microsoft's own display driver
     }
+
+    static string Shown(string version) => NvidiaModel.NvidiaVersion(version) ?? version;
+
+    [Fact]
+    public void Says_when_a_graphics_driver_went_down_and_stays_quiet_otherwise()
+    {
+        var now = new DateTime(2026, 12, 8);
+        var first = GpuDriverMemory.Remember(null, "RTX 4070", "32.0.16.2124", now.AddDays(-40));
+        Assert.Null(first.Downgrade(now, Shown)); // first look: nothing to compare with
+
+        var same = GpuDriverMemory.Remember(first, "RTX 4070", "32.0.16.2124", now.AddDays(-10));
+        Assert.Equal(first.Changed, same.Changed); // unchanged driver keeps its date
+
+        var up = GpuDriverMemory.Remember(same, "RTX 4070", "32.0.16.2147", now.AddDays(-5));
+        Assert.Null(up.Downgrade(now, Shown)); // newer: fine
+
+        var down = GpuDriverMemory.Remember(up, "RTX 4070", "32.0.15.9501", now.AddDays(-2));
+        var check = down.Downgrade(now, Shown)!;
+        Assert.True(check.NeedsAttention);
+        Assert.Contains("621.47", check.Finding);
+        Assert.Contains("595.01", check.Finding);
+        Assert.Equal("tab:GpuTab", check.Action);
+    }
+
+    [Fact]
+    public void A_downgrade_stops_being_reported_after_thirty_days()
+    {
+        var changed = new DateTime(2026, 10, 1);
+        var memory = new GpuDriverMemory("RTX 4070", "32.0.16.2124", "32.0.16.2147", changed);
+        Assert.NotNull(memory.Downgrade(changed.AddDays(29), Shown));
+        Assert.Null(memory.Downgrade(changed.AddDays(31), Shown));
+    }
 }

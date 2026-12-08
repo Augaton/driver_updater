@@ -31,6 +31,7 @@ public static class PcChecks
         Add(checks, () => LaptopGraphics(laptop));
         Add(checks, SystemDisk);
         Add(checks, InstalledNvidiaDriver);
+        Add(checks, GpuDowngrades);
         Add(checks, DriverWrites);
         return checks;
     }
@@ -110,7 +111,7 @@ public static class PcChecks
         return missing.Count == 0
             ? new(cpu, L.T("Pilote du cache 3D, Game Bar et Mode jeu en place"), false, L.T("Les jeux restent sur la partie munie du cache 3D."))
             : new(cpu, string.Join(", ", missing), true,
-                L.T("Sans eux, les jeux s'étalent sur les deux parties du processeur et perdent des images. Installez le dernier pilote chipset AMD (il contient le pilote du cache 3D), gardez la Xbox Game Bar et le Mode jeu."),
+                L.T("Sans eux, les jeux s'étalent sur les deux parties du processeur et perdent des images. Installez le dernier pilote chipset AMD (il contient le pilote du cache 3D), gardez la Xbox Game Bar et le Mode jeu. Le pilote du cache 3D ne s'installe qu'avec le processeur X3D en place, et une mise à jour du chipset peut le faire disparaître : si le problème persiste, réinstallez le pilote chipset."),
                 L.T("Pilotes AMD"), L.T("https://www.amd.com/fr/support/download/drivers.html"));
     }
 
@@ -214,6 +215,27 @@ public static class PcChecks
                     L.T("Installez le pilote le plus récent depuis la page Carte graphique ; s'il n'y en a pas d'autre, revenez à la version précédente (Inventaire → Revenir au pilote précédent)."),
                     L.T("Carte graphique"), "tab:GpuTab");
             }
+    }
+
+    // Remembers each graphics card's driver between runs, to say when it went down.
+    static IEnumerable<PcCheck?> GpuDowngrades()
+    {
+        var known = Settings.GpuDrivers;
+        var now = DateTime.Now;
+        using var searcher = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController");
+        using var results = searcher.Get();
+        var found = new List<PcCheck?>();
+        foreach (ManagementBaseObject card in results)
+            using (card)
+            {
+                if (card["PNPDeviceID"] as string is not { Length: > 0 } id || card["DriverVersion"] as string is not { Length: > 0 } version) continue;
+                known.TryGetValue(id, out var old);
+                var memory = GpuDriverMemory.Remember(old, card["Name"] as string ?? id, version, now);
+                known[id] = memory;
+                found.Add(memory.Downgrade(now, v => NvidiaModel.NvidiaVersion(v) ?? v));
+            }
+        Settings.GpuDrivers = known;
+        return found;
     }
 
     /// <summary>Seconds over which the driver services' writes are counted.</summary>

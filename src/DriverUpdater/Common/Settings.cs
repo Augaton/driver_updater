@@ -69,6 +69,24 @@ public static class Settings
         }
     }
 
+    /// <summary>The graphics drivers last seen, by device: tells when Windows Update put an older one back.</summary>
+    public static Dictionary<string, GpuDriverMemory> GpuDrivers
+    {
+        get
+        {
+            try
+            {
+                return Read("GpuDrivers") is string json
+                    ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GpuDriverMemory>>(json) ?? [] : [];
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return []; // unreadable: start over rather than report a wrong downgrade
+            }
+        }
+        set => Write("GpuDrivers", System.Text.Json.JsonSerializer.Serialize(value));
+    }
+
     /// <summary>Where the window was left: it opens there again.</summary>
     public static WindowPlacement? Window
     {

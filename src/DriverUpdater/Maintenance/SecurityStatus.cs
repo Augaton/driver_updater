@@ -17,7 +17,23 @@ public static class SecurityStatus
         var firewall = Firewall();
         // A suite's firewall only matters when Windows' own is not on.
         return new SecurityState(Antiviruses(), firewall, askWindowsUpdate ? PendingWindowsUpdates() : null,
-            firewall == true ? [] : OtherFirewalls(), RestartPending());
+            firewall == true ? [] : OtherFirewalls(), RestartPending(), SecureBoot());
+    }
+
+    /// <summary>Whether the 2023 Secure Boot certificates are in place; null if Secure Boot is off or unreadable.</summary>
+    static SecureBootCertificates? SecureBoot()
+    {
+        try
+        {
+            using var boot = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot");
+            using var servicing = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing");
+            return SecureBootRules.Certificates(Tuning.Machine.SecureBootOn(), boot?.GetValue("UEFICA2023Status"),
+                servicing?.GetValue("UEFICA2023Error") is not null);
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException)
+        {
+            return null; // unreadable: said nothing rather than guessed
+        }
     }
 
     /// <summary>

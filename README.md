@@ -110,7 +110,10 @@ comme Windows.
   avec le temps que chacun fait perdre d'après les mesures de Windows, et le temps gagné ensuite.
 - **Performances** : ce qui consomme vraiment, mesuré, y compris pendant une partie, et le programme qui écrit le plus sur le disque (signalé au-dessus de 2 Mo/s en moyenne,
   avec la réserve que Windows y compte aussi le réseau).
-- **Confidentialité**, **sécurité** (antivirus, pare-feu, mises à jour, redémarrage en attente),
+- **Confidentialité** (dont Recall : plus d'instantanés d'écran sur un PC Copilot+, un réglage que
+  Microsoft documente pour Pro, Entreprise et Éducation), **sécurité** (antivirus, pare-feu, mises à
+  jour, redémarrage en attente, certificats Secure Boot de 2023 que Microsoft doit avoir installés
+  depuis l'expiration de ceux de 2011),
   **points de restauration**, **disques et batterie**, **nettoyage** (temporaires, composants de
   Windows, corbeille, vidages de plantage, cache des mises à jour) et **réparation** de Windows
   (DISM puis SFC).

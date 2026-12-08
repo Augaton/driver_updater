@@ -2,13 +2,35 @@ namespace DriverUpdater.Maintenance;
 
 public sealed record Antivirus(string Name, bool Enabled, bool UpToDate);
 
+/// <summary>
+/// The 2023 Secure Boot certificates that replace Microsoft's 2011 ones (KEK CA 2011 expired
+/// 24 June 2026, Windows Production PCA 2011 on 19 October 2026). Without them the PC starts as
+/// before but no longer receives security fixes for the early boot process.
+/// </summary>
+public enum SecureBootCertificates { Updated, Error, NotUpdated, Unknown }
+
+public static class SecureBootRules
+{
+    /// <summary>
+    /// From Microsoft's own check: <c>UEFICA2023Status</c> under HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot
+    /// reads "Updated" on success, and a <c>UEFICA2023Error</c> value (under …\SecureBoot\Servicing)
+    /// means an error occurred. Null when Secure Boot is off: the certificates are not in play.
+    /// An absent status says nothing: Windows may not have started the update, or may be too old for it.
+    /// </summary>
+    public static SecureBootCertificates? Certificates(bool secureBootOn, object? status, bool errorPresent) =>
+        !secureBootOn ? null
+        : errorPresent ? SecureBootCertificates.Error
+        : status is string text ? (text.Equals("Updated", StringComparison.OrdinalIgnoreCase) ? SecureBootCertificates.Updated : SecureBootCertificates.NotUpdated)
+        : SecureBootCertificates.Unknown;
+}
+
 /// <param name="PendingUpdates">Windows updates (not drivers) waiting, or null if Windows Update could not be asked.</param>
 /// <param name="OtherFirewalls">
 /// Firewalls of security suites (Norton, ESET…) that are on: Windows' own steps aside for them.
 /// </param>
 /// <param name="RestartPending">Windows waits for a restart to finish installing updates.</param>
 public sealed record SecurityState(IReadOnlyList<Antivirus> Antiviruses, bool? FirewallOn, int? PendingUpdates,
-    IReadOnlyList<string>? OtherFirewalls = null, bool RestartPending = false)
+    IReadOnlyList<string>? OtherFirewalls = null, bool RestartPending = false, SecureBootCertificates? SecureBoot = null)
 {
     /// <summary>Some firewall guards the PC: Windows' own, or a suite's in its place.</summary>
     public bool? Firewalled => OtherFirewalls is { Count: > 0 } ? true : FirewallOn;
@@ -24,6 +46,7 @@ public sealed record SecurityState(IReadOnlyList<Antivirus> Antiviruses, bool? F
             if (Firewalled == false) problems.Add(L.T("Pare-feu Windows désactivé"));
             if (PendingUpdates > 0) problems.Add(L.F("{0} mise(s) à jour de Windows en attente", PendingUpdates));
             if (RestartPending) problems.Add(L.T("Redémarrage en attente pour finir des mises à jour"));
+            if (SecureBoot is SecureBootCertificates.Error or SecureBootCertificates.NotUpdated) problems.Add(L.T("Certificats Secure Boot de 2023 pas en place"));
             return problems;
         }
     }

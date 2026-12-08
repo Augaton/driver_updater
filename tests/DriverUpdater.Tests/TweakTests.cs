@@ -159,4 +159,23 @@ public sealed class EpicManifestTests
     [Fact]
     public void A_manifest_without_a_folder_is_no_game() =>
         Assert.Null(GameTips.EpicManifest("""{ "DisplayName": "Fortnite" }"""));
+
+    [Fact]
+    public void Recall_snapshots_off_sets_microsofts_policy_and_undoes_it_exactly()
+    {
+        var recall = TweakCatalog.Find("recall-snapshots-off")!;
+        var registry = new FakeRegistry();
+        var before = new Dictionary<(Hive, string, string), object>(registry.Values);
+
+        Assert.False(TweakEngine.IsApplied(recall, registry));
+        TweakEngine.Apply(recall, registry);
+
+        // The policy Microsoft documents (WindowsAI/DisableAIDataAnalysis), for the user: no administrator needed.
+        Assert.Equal(1, registry.Get(Hive.CurrentUser, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis"));
+        Assert.False(recall.NeedsAdmin);
+        Assert.Equal(26100, recall.MinBuild);        // Windows 11 24H2
+        Assert.False(recall.InOneClick);             // losing Recall's snapshots is the user's choice
+        Assert.True(TweakEngine.Undo(recall, registry));
+        Assert.Equal(before, registry.Values);
+    }
 }

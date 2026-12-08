@@ -172,4 +172,27 @@ public sealed class BootGainTests
     [Fact]
     public void Says_nothing_without_a_boot_on_each_side() =>
         Assert.Null(BootGain.Since([Boot(1, 50), Boot(2, 40)], new DateTime(2026, 10, 3)));
+
+    [Theory]
+    [InlineData(true, "Updated", false, SecureBootCertificates.Updated)]
+    [InlineData(true, "updated", false, SecureBootCertificates.Updated)]
+    [InlineData(true, "InProgress", false, SecureBootCertificates.NotUpdated)]
+    [InlineData(true, "NotStarted", false, SecureBootCertificates.NotUpdated)]
+    [InlineData(true, "Updated", true, SecureBootCertificates.Error)]  // an error value wins
+    [InlineData(true, null, false, SecureBootCertificates.Unknown)]    // absent: says nothing
+    [InlineData(true, 1, false, SecureBootCertificates.Unknown)]       // not a text: not read
+    [InlineData(false, "NotStarted", true, null)]                      // Secure Boot off: not in play
+    public void Reads_the_secure_boot_certificate_state_as_microsoft_checks_it(bool secureBootOn, object? status, bool error, SecureBootCertificates? expected) =>
+        Assert.Equal(expected, SecureBootRules.Certificates(secureBootOn, status, error));
+
+    [Fact]
+    public void Only_a_missing_secure_boot_certificate_update_is_a_problem()
+    {
+        var fine = new SecurityState([new("Microsoft Defender", true, true)], FirewallOn: true, PendingUpdates: 0);
+        Assert.Empty((fine with { SecureBoot = SecureBootCertificates.Updated }).Problems);
+        Assert.Empty((fine with { SecureBoot = SecureBootCertificates.Unknown }).Problems); // unknown is not an accusation
+        Assert.Empty((fine with { SecureBoot = null }).Problems);
+        Assert.Single((fine with { SecureBoot = SecureBootCertificates.NotUpdated }).Problems);
+        Assert.Single((fine with { SecureBoot = SecureBootCertificates.Error }).Problems);
+    }
 }

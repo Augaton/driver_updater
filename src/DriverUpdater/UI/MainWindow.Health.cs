@@ -133,6 +133,21 @@ public partial class MainWindow
         if (state.RestartPending)
             rows.Add(new(L.T("Redémarrage en attente"), L.T("Windows attend un redémarrage pour finir d'installer des mises à jour : elles ne protègent qu'après."),
                          SecurityLevel.ToDo, L.T("Windows Update"), Updates));
+        // Microsoft's 2011 Secure Boot certificates have expired: the PC needs the 2023 ones to keep getting boot-level fixes.
+        if (state.SecureBoot is { } certificates)
+            rows.Add(certificates switch
+            {
+                SecureBootCertificates.Updated => new(L.T("Certificats Secure Boot"), L.T("Ceux de 2023 sont en place."), SecurityLevel.Good, L.T("Windows Update"), Updates),
+                SecureBootCertificates.Error => new(L.T("Certificats Secure Boot"),
+                    L.T("Windows a rencontré une erreur en installant ceux de 2023. Installez les mises à jour de Windows et le dernier BIOS de votre carte mère ou de votre PC ; ne désactivez pas Secure Boot, cela peut effacer les certificats."),
+                    SecurityLevel.ToDo, L.T("Windows Update"), Updates),
+                SecureBootCertificates.NotUpdated => new(L.T("Certificats Secure Boot"),
+                    L.T("Ceux de 2023 ne sont pas encore installés : le PC démarre comme avant, mais ne reçoit plus les correctifs de sécurité du démarrage. Windows Update s'en charge ; installez aussi le dernier BIOS du fabricant, et ne désactivez pas Secure Boot."),
+                    SecurityLevel.ToDo, L.T("Windows Update"), Updates),
+                _ => new(L.T("Certificats Secure Boot"),
+                    L.T("État illisible : Windows n'a pas commencé leur mise à jour, ou cette version de Windows est trop ancienne pour la faire. Laissez Windows Update installer ses mises à jour."),
+                    SecurityLevel.Neutral, L.T("Windows Update"), Updates),
+            });
         SecurityMessage.Visibility = Visibility.Collapsed;
         SecurityList.ItemsSource = rows;
     }

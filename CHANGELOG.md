@@ -3,6 +3,25 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## 0.12.1 — 8 décembre 2026
+
+**Pilotes graphiques**
+
+- Écritures en boucle sur le SSD (le bug de novembre 2026 chez NVIDIA, `NVDisplay.Container.exe`,
+  et chez AMD, `atieclxx.exe`) : mesurées sur 5 secondes dans les contrôles du matériel, quelle
+  que soit la version du pilote.
+- Un pilote NVIDIA que NVIDIA a corrigé ou retiré depuis (621.14, 621.24, 595.59) est signalé
+  s'il est installé, et n'est plus proposé, ni par NVIDIA, ni par le catalogue, ni par Windows
+  Update. La liste se complète sans nouvelle version, par `data/known-issues.json`.
+- Un pilote graphique dont la version a baissé depuis le dernier contrôle (Windows Update en
+  remet parfois un ancien) est signalé pendant 30 jours.
+- Les GeForce GTX 750, 900 et 10 : dit qu'elles n'ont plus de nouveau pilote de jeu depuis octobre 2025.
+- Ryzen X3D : le conseil rappelle que le pilote du cache 3D ne s'installe qu'avec le processeur en place.
+
+**Performances**
+
+- Le programme qui écrit le plus sur le disque est nommé au-dessus de 2 Mo/s en moyenne.
+
 ## 0.12.0 — 28 novembre 2026
 
 **Interface**

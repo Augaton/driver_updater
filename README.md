@@ -197,6 +197,13 @@ le point de restauration reste là.
 **Réseau** : l'appli ne contacte que Windows Update, le catalogue Microsoft Update, NVIDIA pour
 ses cartes, les sources de winget, et GitHub pour ses propres mises à jour. Aucune télémétrie.
 
+La liste des pilotes NVIDIA à éviter (`data/known-issues.json`) est lue sur GitHub à chaque
+analyse, pour qu'une version défectueuse de plus soit connue sans nouvelle version de l'appli :
+une requête sans identifiant ni version de l'appli. Elle ne peut que rendre l'appli plus
+prudente (signaler, ne plus proposer), jamais lui faire installer quoi que ce soit ; un fichier
+qui ne ressemble pas exactement à ce qui est attendu est ignoré en entier, et la liste intégrée
+reste toujours en vigueur. Hors ligne, rien ne change.
+
 ## Questions fréquentes
 
 <details>

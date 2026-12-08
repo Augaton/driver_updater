@@ -154,4 +154,47 @@ public sealed class NvidiaTests
         Assert.NotNull(memory.Downgrade(changed.AddDays(29), Shown));
         Assert.Null(memory.Downgrade(changed.AddDays(31), Shown));
     }
+
+    static string RepositoryList()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            if (Path.Combine(dir.FullName, "data", "known-issues.json") is var file && File.Exists(file)) return File.ReadAllText(file);
+        throw new FileNotFoundException("data/known-issues.json not found above the test folder.");
+    }
+
+    [Fact]
+    public void The_list_committed_to_the_repository_parses_with_the_apps_own_parser()
+    {
+        // A bad edit of the file breaks the build here, not the users' analyses.
+        var list = KnownIssues.Parse(RepositoryList())!;
+        Assert.NotNull(list);
+        Assert.Contains("621.24", list.Keys);
+        foreach (var version in new[] { "621.14", "621.24", "595.59" })
+            Assert.NotNull(NvidiaModel.KnownIssue(version)); // the built-in list is never narrower than the file
+    }
+
+    [Theory]
+    [InlineData("""{"nvidia": []}""", true)]
+    [InlineData("""{"nvidia": [{"version": "621.24", "fr": "a", "en": "b"}]}""", true)]
+    [InlineData("""{"nvidia": [{"version": "621.2", "fr": "a", "en": "b"}]}""", false)]           // not NVIDIA's numbering
+    [InlineData("""{"nvidia": [{"version": "../../etc", "fr": "a", "en": "b"}]}""", false)]
+    [InlineData("""{"nvidia": [{"version": "621.24", "fr": "", "en": "b"}]}""", false)]           // empty text
+    [InlineData("""{"nvidia": [{"version": "621.24", "fr": "a\nb", "en": "b"}]}""", false)]       // control character
+    [InlineData("""{"nvidia": [{"version": "621.24", "fr": "a", "en": "b"}, {"version": "621.24", "fr": "a", "en": "b"}]}""", false)]
+    [InlineData("""{"nvidia": [{"version": "621.24", "fr": "a", "en": "b", "url": "https://evil.example/x.exe"}]}""", true)] // extra fields are ignored, never used
+    [InlineData("""{"nvidia": [{"version": 62124, "fr": "a", "en": "b"}]}""", false)]
+    [InlineData("""{"nvidia": null}""", false)]
+    [InlineData("[]", false)]
+    [InlineData("null", false)]
+    [InlineData("<html>", false)]
+    public void Reads_the_remote_list_strictly_or_not_at_all(string json, bool accepted) =>
+        Assert.Equal(accepted, KnownIssues.Parse(json) is not null);
+
+    [Fact]
+    public void A_list_with_too_many_entries_or_a_long_text_is_refused()
+    {
+        string Entry(int i) => $$"""{"version": "{{600 + i % 400}}.{{i % 100:00}}", "fr": "a", "en": "b"}""";
+        Assert.Null(KnownIssues.Parse("""{"nvidia": [""" + string.Join(",", Enumerable.Range(0, 101).Select(Entry)) + "]}"));
+        Assert.Null(KnownIssues.Parse($$"""{"nvidia": [{"version": "621.24", "fr": "{{new string('a', 161)}}", "en": "b"}]}"""));
+    }
 }

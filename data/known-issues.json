@@ -1,0 +1,19 @@
+{
+  "nvidia": [
+    {
+      "version": "621.14",
+      "fr": "écrit en continu sur le SSD (NVIDIA l'a corrigé dans une version ultérieure)",
+      "en": "writes to the SSD non-stop (NVIDIA fixed it in a later version)"
+    },
+    {
+      "version": "621.24",
+      "fr": "écrit en continu sur le SSD (NVIDIA l'a corrigé dans une version ultérieure)",
+      "en": "writes to the SSD non-stop (NVIDIA fixed it in a later version)"
+    },
+    {
+      "version": "595.59",
+      "fr": "retiré par NVIDIA : écrans noirs, plantages et ventilateurs",
+      "en": "withdrawn by NVIDIA: black screens, crashes and fan problems"
+    }
+  ]
+}

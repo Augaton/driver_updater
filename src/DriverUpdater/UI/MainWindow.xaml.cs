@@ -37,7 +37,7 @@ public partial class MainWindow : Window
             ShowLastScan();
             // The inventory too: new devices are spotted by comparing with it. All of it off the
             // window's thread, so the window answers from the first moment.
-            await Task.WhenAll(LoadWeeklyCheck(), StartDeviceWatch(), LoadHardware(), LoadInventory(), CheckForUpdate(), CheckLocalTiles());
+            await Task.WhenAll(LoadWeeklyCheck(), StartDeviceWatch(), LoadHardware(), LoadInventory(), CheckForUpdate(), CheckLocalTiles(), KnownIssues.LoadAsync());
         };
     }
 

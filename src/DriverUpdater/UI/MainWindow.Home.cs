@@ -30,6 +30,7 @@ public partial class MainWindow
             try
             {
                 ShowFigures("…");
+                await KnownIssues.LoadAsync(); // at most 5 seconds; the built-in list stands if it fails
                 // This analysis only: what an earlier one found must not stand in for a source out of reach
                 // now. Kept aside until the report is built, so a stopped analysis leaves the last one whole.
                 List<(string HardwareId, DriverOffer Offer)> fromWindowsUpdate = [];

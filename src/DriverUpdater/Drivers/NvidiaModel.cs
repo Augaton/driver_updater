@@ -127,7 +127,10 @@ public static class NvidiaModel
     {
         "621.14" or "621.24" => L.T("écrit en continu sur le SSD (NVIDIA l'a corrigé dans une version ultérieure)"),
         "595.59" => L.T("retiré par NVIDIA : écrans noirs, plantages et ventilateurs"),
-        _ => null,
+        null => null,
+        // Beyond the built-in ones: the list downloaded from this repository, when the window loaded it.
+        // The administrator helper never does, so what it installs is held to the built-in list only.
+        _ => KnownIssues.Reason(nvidiaVersion),
     };
 
     /// <summary>

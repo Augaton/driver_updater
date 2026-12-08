@@ -127,7 +127,7 @@ public sealed class HardwareRulesTests
 
         var nvidia = HardwareRules.DriverWrites("NVIDIA", 8.5 * 1024 * 1024)!; // about 30 GB an hour, as reported
         Assert.True(nvidia.NeedsAttention);
-        Assert.Contains("8,5 Mo", nvidia.Finding);
+        Assert.Contains(Bytes.Format((long)(8.5 * 1024 * 1024)), nvidia.Finding); // the text follows the machine's culture
         Assert.Equal("tab:GpuTab", nvidia.Action);
 
         var amd = HardwareRules.DriverWrites("AMD", 400 * 1024)!;

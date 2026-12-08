@@ -167,7 +167,31 @@ public sealed class DriverReportTests
         Assert.Equal(["D", "B", "C", "A"], rows.Select(r => r.Device.Name));
         Assert.Equal([Verdict.Update, Verdict.NoDriver, Verdict.Problem, Verdict.UpToDate], rows.Select(r => r.Verdict));
     }
+
+    [Fact]
+    public void Never_offers_an_nvidia_driver_nvidia_fixed_or_withdrew_whatever_the_source()
+    {
+        var gpu = Device(@"PCI\VEN_10DE&DEV_2504", "32.0.15.9501");
+        var bad = Offer(DriverOffer.Catalog, "32.0.16.2124"); // NVIDIA 621.24: the SSD write loop
+        var good = Offer(DriverOffer.WindowsUpdate, "32.0.16.2140");
+
+        var only = Assert.Single(DriverReport.Build([gpu], [], new Dictionary<string, DriverOffer> { [gpu.HardwareIds[0]] = bad }));
+        Assert.Equal((Verdict.UpToDate, null), (only.Verdict, only.Offer)); // dropped, not "unchecked": the device is as current as can be offered
+
+        var both = Assert.Single(DriverReport.Build([gpu], [(@"PCI\VEN_10DE&DEV_2504", good)], new Dictionary<string, DriverOffer> { [gpu.HardwareIds[0]] = bad }));
+        Assert.Equal(good.UpdateId, both.Offer!.UpdateId); // the other source still wins
+    }
+
+    [Fact]
+    public void Another_makers_driver_with_the_same_numbers_is_not_nvidia_s()
+    {
+        var radeon = Device(@"PCI\VEN_1002&DEV_744C", "31.0.21.1");
+        var row = Assert.Single(DriverReport.Build([radeon], [], new Dictionary<string, DriverOffer>
+            { [radeon.HardwareIds[0]] = Offer(DriverOffer.Catalog, "32.0.16.2124") }));
+        Assert.Equal(Verdict.Update, row.Verdict);
+    }
 }
+
 
 public sealed class GameComponentTests
 {

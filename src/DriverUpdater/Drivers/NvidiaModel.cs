@@ -130,6 +130,15 @@ public static class NvidiaModel
         _ => null,
     };
 
+    /// <summary>
+    /// <see cref="KnownIssue(string?)"/> for a device and a driver version in Windows' numbering,
+    /// from any source (NVIDIA, the catalog, Windows Update). Only NVIDIA cards are looked at:
+    /// another maker's "32.0.16.2124" is not NVIDIA's 621.24.
+    /// </summary>
+    public static string? KnownIssue(IEnumerable<string> hardwareIds, Version? windowsVersion) =>
+        windowsVersion is not null && hardwareIds.Any(id => DeviceId(id) is not null)
+            ? KnownIssue(NvidiaVersion(windowsVersion.ToString())) : null;
+
     /// <summary>The report's ID for a release: what an install from the graphics card page takes out of it.</summary>
     public static string OfferId(string version) => "nvidia:" + version;
 

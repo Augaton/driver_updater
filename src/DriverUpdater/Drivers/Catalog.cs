@@ -116,6 +116,8 @@ public static partial class Catalog
 
         var versions = found
             .Where(e => !hidden.Contains(e.UpdateId) && (keptUpTo is null || e.Version > keptUpTo))
+            // Not an NVIDIA driver NVIDIA fixed or withdrew since (see NvidiaModel.KnownIssue).
+            .Where(e => NvidiaModel.KnownIssue(device.HardwareIds, e.Version) is null)
             // Over Windows' generic driver, only one made for this PC: one for a cousin of the
             // chip would not even be picked by Windows.
             .Where(e => genericOnly.Contains(e.UpdateId) ? installed is null || e.Version > installed : device.WouldUpdate(e.Version, e.Date))

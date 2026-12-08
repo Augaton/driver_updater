@@ -701,4 +701,14 @@ public sealed class SmokeTests
         Assert.NotNull(state.FirewallOn);
         Assert.Null(state.PendingUpdates);
     }
+
+    [Fact]
+    public void Windows_update_listing_skips_a_flagged_nvidia_driver_only()
+    {
+        DriverUpdate Update(string title, string hardwareId) => new() { Com = new object(), Title = title, UpdateId = "x", HardwareId = hardwareId };
+        Assert.True(WindowsUpdateDrivers.IsFlagged(Update("NVIDIA - Display - 32.0.16.2124", @"PCI\VEN_10DE&DEV_2504")));
+        Assert.False(WindowsUpdateDrivers.IsFlagged(Update("NVIDIA - Display - 32.0.16.2140", @"PCI\VEN_10DE&DEV_2504")));
+        Assert.False(WindowsUpdateDrivers.IsFlagged(Update("Advanced Micro Devices - Display - 32.0.16.2124", @"PCI\VEN_1002&DEV_744C")));
+        Assert.False(WindowsUpdateDrivers.IsFlagged(Update("Realtek - Net - 10.70.0.0", @"PCI\VEN_10EC&DEV_8168")));
+    }
 }

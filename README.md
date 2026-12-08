@@ -92,7 +92,7 @@ comme Windows.
 - **Pilote graphique** : le service de NVIDIA (`NVDisplay.Container.exe`) ou d'AMD
   (`atieclxx.exe`) qui réécrit son journal en continu et use le SSD, mesuré sur 5 secondes
   (alerte au-dessus de 100 Ko/s, quelle que soit la version) ; un pilote NVIDIA corrigé ou retiré
-  depuis (621.14, 621.24, 595.59), signalé et jamais proposé en mise à jour ; un pilote dont la
+  depuis (621.14, 621.24, 595.59), signalé et jamais proposé en mise à jour, quelle que soit la source (NVIDIA, catalogue, Windows Update : si c'était la seule mise à jour, le pilote compte comme à jour) ; un pilote dont la
   version a baissé depuis le dernier contrôle (Windows Update en remet parfois un ancien),
   signalé 30 jours ; les GeForce GTX 750, 900 et 10, sans nouveau pilote de jeu depuis
   octobre 2025, dit sans alerte.

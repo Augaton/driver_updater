@@ -99,7 +99,10 @@ public static class DriverReport
 
             // Highest version wins; on a tie, Windows Update, which Microsoft targeted at this PC,
             // then the catalog: both install from here.
+            // An NVIDIA driver NVIDIA fixed or withdrew since is never offered, whatever its source;
+            // if it was the only newer one, the device counts as up to date.
             var best = offers
+                .Where(o => NvidiaModel.KnownIssue(device.HardwareIds, o.Version) is null)
                 .Where(o => device.WouldUpdate(o.Version, o.Date))
                 .OrderByDescending(o => o.Version)
                 .ThenBy(o => o.Source switch { DriverOffer.WindowsUpdate => 0, DriverOffer.Catalog => 1, _ => 2 })

@@ -47,7 +47,13 @@ public static class WindowsUpdateDrivers
         return session;
     });
 
-    public static List<DriverUpdate> Search() => Find("IsInstalled=0 and Type='Driver' and IsHidden=0");
+    /// <summary>The driver updates Windows Update offers, minus NVIDIA drivers NVIDIA fixed or withdrew since.</summary>
+    public static List<DriverUpdate> Search() =>
+        Find("IsInstalled=0 and Type='Driver' and IsHidden=0").Where(u => !IsFlagged(u)).ToList();
+
+    /// <summary>An update for an NVIDIA card whose version, read from its title, is a known-bad one.</summary>
+    public static bool IsFlagged(DriverUpdate update) =>
+        update.HardwareId is { } id && NvidiaModel.KnownIssue([id], Catalog.VersionOf("", update.Title)) is not null;
 
     /// <summary>A search still stuck is left to finish on its own after this long.</summary>
     public static readonly TimeSpan Limit = TimeSpan.FromMinutes(10);

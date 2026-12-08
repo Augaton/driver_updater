@@ -122,7 +122,23 @@ public sealed class CatalogTests
         Assert.False(Catalog.Fits(arm, 26100));
         Assert.False(Catalog.Fits(old, 26100));
     }
+
+    [Fact]
+    public void Newer_drops_an_nvidia_driver_nvidia_fixed_or_withdrew()
+    {
+        var gpu = new DeviceDriver
+        {
+            DeviceId = @"PCI\VEN_10DE&DEV_2504\1", Name = "RTX", Class = "Display", Provider = "NVIDIA", Version = "32.0.15.9501",
+            Date = new DateTime(2024, 1, 1), Signed = true, Problem = 0, InfName = "oem1.inf", HardwareIds = [@"PCI\VEN_10DE&DEV_2504&SUBSYS_1"],
+        };
+        var found = new[] { Entry("bad", "32.0.16.2124"), Entry("fine", "32.0.16.2140") };
+
+        Assert.Equal(["fine"], Catalog.Newer(gpu, found, [], None, None).Versions.Select(v => v.UpdateId));
+        // The same numbers on a network card are not NVIDIA's: nothing is dropped.
+        Assert.Equal(["fine", "bad"], Catalog.Newer(Nic, found, [], None, None).Versions.Select(v => v.UpdateId));
+    }
 }
+
 
 public sealed class InfClassTests
 {

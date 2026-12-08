@@ -128,6 +128,8 @@ comme Windows.
 **Toujours là**
 
 - **Journal** de tout ce que l'appli a changé, avec « Annuler » quand c'est possible.
+- **Sauvegarde des paramètres** : exporter et importer la langue, le type de pilote NVIDIA, la vérification
+  hebdomadaire et les pilotes de fabricants masqués, pour les retrouver sur un autre PC.
 - **Vérification hebdomadaire** silencieuse, sans droits administrateur, qui prévient seulement
   s'il y a du nouveau.
 - **Mises à jour de l'appli** signalées par un bandeau et installées d'un clic.

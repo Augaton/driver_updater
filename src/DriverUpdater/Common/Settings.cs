@@ -87,6 +87,24 @@ public static class Settings
         set => Write("GpuDrivers", System.Text.Json.JsonSerializer.Serialize(value));
     }
 
+    /// <summary>The network, sound, Bluetooth and storage drivers last seen, by device: tells when one went down.</summary>
+    public static Dictionary<string, GpuDriverMemory> DeviceDrivers
+    {
+        get
+        {
+            try
+            {
+                return Read("DeviceDrivers") is string json
+                    ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GpuDriverMemory>>(json) ?? [] : [];
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return [];
+            }
+        }
+        set => Write("DeviceDrivers", System.Text.Json.JsonSerializer.Serialize(value));
+    }
+
     /// <summary>Where the window was left: it opens there again.</summary>
     public static WindowPlacement? Window
     {

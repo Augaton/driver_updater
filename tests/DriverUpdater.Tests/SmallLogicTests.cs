@@ -211,3 +211,40 @@ public sealed class BootGainTests
         Assert.Equal("Terminé.", new RepairPass(Report(0), Report(0)).Verdict);
     }
 }
+
+public sealed class DiskRulesTests
+{
+    [Theory]
+    [InlineData(DiskHealth.Good, 79, DiskHealth.Good)]
+    [InlineData(DiskHealth.Good, 80, DiskHealth.Warning)]
+    [InlineData(DiskHealth.Good, null, DiskHealth.Good)]
+    [InlineData(DiskHealth.Failing, 10, DiskHealth.Failing)]
+    [InlineData(DiskHealth.Unknown, 95, DiskHealth.Unknown)]
+    public void A_worn_ssd_is_flagged_even_when_it_calls_itself_healthy(DiskHealth reported, int? wear, DiskHealth expected) =>
+        Assert.Equal(expected, DiskRules.Judge(reported, wear));
+}
+
+public sealed class SettingsBackupTests
+{
+    static readonly string Id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
+
+    [Fact]
+    public void Round_trips()
+    {
+        var backup = new DriverUpdater.Common.SettingsBackup("fr", true, false, true, [Id]);
+        Assert.Equal(backup.CatalogHidden, DriverUpdater.Common.SettingsBackup.Parse(backup.ToJson())!.CatalogHidden);
+        var back = DriverUpdater.Common.SettingsBackup.Parse(backup.ToJson())!;
+        Assert.Equal(("fr", true, false, true), (back.Language, back.NvidiaStudio, back.WeeklyNvidia, back.WeeklySoftware));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[]")]
+    [InlineData("{\"format\":2,\"language\":\"fr\",\"nvidiaStudio\":true,\"weeklyNvidia\":true,\"weeklySoftware\":true,\"catalogHidden\":[]}")]
+    [InlineData("{\"format\":1,\"language\":\"de\",\"nvidiaStudio\":true,\"weeklyNvidia\":true,\"weeklySoftware\":true,\"catalogHidden\":[]}")]
+    [InlineData("{\"format\":1,\"language\":\"fr\",\"nvidiaStudio\":\"yes\",\"weeklyNvidia\":true,\"weeklySoftware\":true,\"catalogHidden\":[]}")]
+    [InlineData("{\"format\":1,\"language\":\"fr\",\"nvidiaStudio\":true,\"weeklyNvidia\":true,\"weeklySoftware\":true,\"catalogHidden\":[\"not a guid\"]}")]
+    [InlineData("{\"format\":1,\"language\":\"fr\",\"nvidiaStudio\":true,\"weeklyNvidia\":true,\"weeklySoftware\":true}")]
+    public void Refuses_anything_unexpected_whole(string json) =>
+        Assert.Null(DriverUpdater.Common.SettingsBackup.Parse(json));
+}

@@ -5,6 +5,12 @@ version en tête des notes de la Release.
 
 ## Prochaine version
 
+- Disques : un SSD qui se dit « bon » mais a usé 80 % de son endurance est maintenant signalé à surveiller.
+- Pilotes réseau, son, Bluetooth et stockage : si la version baisse (mise à jour de Windows, programme),
+  la page Réglages de jeu le signale pendant 30 jours, comme pour la carte graphique.
+- Paramètres : « Exporter » et « Importer » sauvent la langue, le type de pilote NVIDIA, la vérification
+  hebdomadaire et les pilotes de fabricants masqués. Le fichier est vérifié en entier avant tout usage.
+  Non essayé sous Windows : les boîtes de dialogue et la lecture des pilotes réels.
 - Installateur NVIDIA refusé : le message n'affirme plus « pas signé par NVIDIA » quand la vérification
   de révocation a simplement échoué hors ligne.
 

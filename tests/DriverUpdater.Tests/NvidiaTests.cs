@@ -147,6 +147,19 @@ public sealed class NvidiaTests
     }
 
     [Fact]
+    public void Says_when_a_network_or_sound_driver_went_down()
+    {
+        var now = new DateTime(2026, 12, 8);
+        var first = GpuDriverMemory.Remember(null, "Realtek PCIe GbE", "10.65.1.2", now.AddDays(-10));
+        Assert.Null(first.DeviceDowngrade(now));
+        var down = GpuDriverMemory.Remember(first, "Realtek PCIe GbE", "10.50.3.1", now.AddDays(-1));
+        var check = down.DeviceDowngrade(now)!;
+        Assert.Contains("10.65.1.2", check.Finding);
+        Assert.Equal("tab:InventoryTab", check.Action);
+        Assert.Null(down.DeviceDowngrade(now.AddDays(40)));
+    }
+
+    [Fact]
     public void A_fall_back_to_microsofts_basic_display_driver_is_a_broken_card_not_a_downgrade()
     {
         var now = new DateTime(2026, 12, 8);

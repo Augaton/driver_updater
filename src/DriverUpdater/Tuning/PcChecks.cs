@@ -39,6 +39,7 @@ public static class PcChecks
         Add(checks, SystemDisk);
         Add(checks, InstalledNvidiaDriver);
         Add(checks, GpuDowngrades);
+        Add(checks, DeviceDowngrades);
         checks.AddRange(writes.Result);
         return checks;
     }
@@ -243,6 +244,29 @@ public static class PcChecks
                 found.Add(memory.Downgrade(now, v => NvidiaModel.NvidiaVersion(v) ?? v));
             }
         Settings.GpuDrivers = known;
+        return found;
+    }
+
+    // The same for what a bad driver costs most when it goes back: network, sound, Bluetooth, storage.
+    static IEnumerable<PcCheck?> DeviceDowngrades()
+    {
+        var known = Settings.DeviceDrivers;
+        var now = DateTime.Now;
+        using var searcher = new ManagementObjectSearcher(
+            "SELECT DeviceID, DeviceName, DriverVersion FROM Win32_PnPSignedDriver " +
+            "WHERE DeviceClass='NET' OR DeviceClass='MEDIA' OR DeviceClass='BLUETOOTH' OR DeviceClass='HDC' OR DeviceClass='SCSIADAPTER'");
+        using var results = searcher.Get();
+        var found = new List<PcCheck?>();
+        foreach (ManagementBaseObject device in results)
+            using (device)
+            {
+                if (device["DeviceID"] as string is not { Length: > 0 } id || device["DriverVersion"] as string is not { Length: > 0 } version) continue;
+                known.TryGetValue(id, out var old);
+                var memory = GpuDriverMemory.Remember(old, device["DeviceName"] as string ?? id, version, now);
+                known[id] = memory;
+                found.Add(memory.DeviceDowngrade(now));
+            }
+        Settings.DeviceDrivers = known;
         return found;
     }
 

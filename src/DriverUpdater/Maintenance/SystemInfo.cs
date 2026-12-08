@@ -10,9 +10,6 @@ public sealed record ProblemDevice(DeviceDriver Device, string Meaning, ProblemA
     public bool HasAction => Action != ProblemAction.None;
     public string ActionText => Action == ProblemAction.FindDriver ? L.T("Chercher un pilote") : L.T("Gestionnaire de périphériques");
 }
-/// <summary>What Windows reports of a disk's health (MSFT_PhysicalDisk.HealthStatus).</summary>
-public enum DiskHealth { Good, Warning, Failing, Unknown }
-
 public sealed record Disk(string Name, string Type, string Size, DiskHealth State, string Wear, string Temperature)
 {
     public string Health => State switch
@@ -68,13 +65,13 @@ public static class SystemInfo
                     disk["FriendlyName"] as string ?? L.T("Disque"),
                     Convert.ToInt32(disk["MediaType"]) switch { 3 => "HDD", 4 => "SSD", 5 => "SCM", _ => L.T("Inconnu") },
                     Bytes.Format(Convert.ToInt64(disk["Size"])),
-                    Convert.ToInt32(disk["HealthStatus"]) switch
+                    DiskRules.Judge(Convert.ToInt32(disk["HealthStatus"]) switch
                     {
                         0 => DiskHealth.Good,
                         1 => DiskHealth.Warning,
                         2 => DiskHealth.Failing,
                         _ => DiskHealth.Unknown,
-                    },
+                    }, wear),
                     wear is { } w ? $"{w} %" : "—",
                     temperature is > 0 and var t ? $"{t} °C" : "—"));
             }

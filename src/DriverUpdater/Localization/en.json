@@ -1044,5 +1044,14 @@
  "Windows installe ceux de 2023 : laissez-le finir, et redémarrez si Windows le demande.": "Windows is installing the 2023 ones: let it finish, and restart if Windows asks.",
  "Impossible d'ouvrir : ": "Cannot open: ",
  " Ils restent dans la liste : réessayez, ou retirez l'épinglage à la main avec « winget pin remove --id … ».": " They stay in the list: try again, or remove the pin by hand with “winget pin remove --id …”.",
- "DISM (code {0}) et SFC (code {1}) ont échoué : voir le résumé.": "DISM (code {0}) and SFC (code {1}) failed: see the summary."
+ "DISM (code {0}) et SFC (code {1}) ont échoué : voir le résumé.": "DISM (code {0}) and SFC (code {1}) failed: see the summary.",
+ "Un pilote plus ancien a remplacé celui-ci sans que l'appli y soit pour rien : une mise à jour de Windows, ou un programme. Si ce n'est pas voulu, cherchez le plus récent (Inventaire), ou réinstallez celui de votre sauvegarde. Si vous êtes revenu en arrière exprès, ignorez ce message : il disparaît au bout de 30 jours.": "An older driver replaced this one, and not through this app: a Windows update, or a program. If that was not intended, look for the newest (Inventory), or reinstall the one from your backup. If you went back on purpose, ignore this message: it disappears after 30 days.",
+ "Ce fichier n'est pas une sauvegarde de paramètres de Driver Updater.": "This file is not a Driver Updater settings backup.",
+ "Exporter…": "Export…",
+ "Importer…": "Import…",
+ "Paramètres exportés.": "Settings exported.",
+ "Paramètres importés.": "Settings imported.",
+ "Sauvegarde des paramètres": "Settings backup",
+ "Un petit fichier avec la langue, le type de pilote NVIDIA, la vérification hebdomadaire et les pilotes de fabricants masqués : pour retrouver vos choix sur un autre PC ou après une réinstallation.": "A small file with the language, the NVIDIA driver kind, the weekly check and the hidden maker drivers: to get your choices back on another PC or after a reinstall.",
+ "Remplacer vos paramètres par ceux de ce fichier ?\n\nLes pilotes de fabricants masqués du fichier s'ajoutent aux vôtres.": "Replace your settings with those in this file?\n\nThe hidden maker drivers in the file are added to yours."
 }

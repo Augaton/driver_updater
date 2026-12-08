@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -52,6 +53,60 @@ public partial class MainWindow
         bool changes = L.Resolve(language, CultureInfo.CurrentUICulture) != L.Language;
         RestartButton.Visibility = changes ? Visibility.Visible : Visibility.Collapsed;
         SetStatus(L.T("Langue enregistrée : elle s'appliquera au prochain démarrage."));
+    }
+
+    const string BackupFilter = "Driver Updater (*.json)|*.json";
+
+    void OnExportSettings(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = BackupFilter, FileName = "driver-updater-parametres.json" };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, new SettingsBackup(Settings.Language, Settings.NvidiaStudio, Settings.WeeklyNvidia,
+                Settings.WeeklySoftware, Settings.CatalogHidden.Order().ToList()).ToJson());
+            SetStatus(L.T("Paramètres exportés."));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(L.T("Erreur : ") + Errors.Describe(ex));
+        }
+    }
+
+    void OnImportSettings(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = BackupFilter };
+        if (dialog.ShowDialog(this) != true) return;
+        SettingsBackup? backup;
+        try
+        {
+            // A settings file is a few kilobytes: anything bigger is not one.
+            backup = new FileInfo(dialog.FileName).Length > 1 << 20 ? null : SettingsBackup.Parse(File.ReadAllText(dialog.FileName));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(L.T("Erreur : ") + Errors.Describe(ex));
+            return;
+        }
+        if (backup is null)
+        {
+            SetStatus(L.T("Ce fichier n'est pas une sauvegarde de paramètres de Driver Updater."));
+            return;
+        }
+        if (Ask(L.T("Remplacer vos paramètres par ceux de ce fichier ?\n\nLes pilotes de fabricants masqués du fichier s'ajoutent aux vôtres.")) != MessageBoxResult.Yes)
+            return;
+        bool languageChanged = backup.Language != Settings.Language;
+        Settings.Language = backup.Language;
+        Settings.NvidiaStudio = backup.NvidiaStudio;
+        Settings.WeeklyNvidia = backup.WeeklyNvidia;
+        Settings.WeeklySoftware = backup.WeeklySoftware;
+        Settings.CatalogHidden = Settings.CatalogHidden.Union(backup.CatalogHidden, StringComparer.OrdinalIgnoreCase).ToHashSet();
+        nvidiaReleases = [];
+        openedTabs.Remove(GpuTab);
+        LoadSettings();
+        RestartButton.Visibility = languageChanged && L.Resolve(backup.Language, CultureInfo.CurrentUICulture) != L.Language
+            ? Visibility.Visible : Visibility.Collapsed;
+        SetStatus(L.T("Paramètres importés."));
     }
 
     /// <summary>Starts the app again, in the language just chosen.</summary>

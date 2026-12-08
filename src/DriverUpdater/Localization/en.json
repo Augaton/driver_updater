@@ -87,7 +87,7 @@
  "Téléchargement du pilote NVIDIA {0} : {1} % ({2} sur {3})…": "Downloading NVIDIA driver {0}: {1} % ({2} of {3})…",
  "Téléchargement interrompu.": "Download interrupted.",
  "Vérification de la signature de NVIDIA…": "Checking NVIDIA's signature…",
- "L'installateur téléchargé n'est pas signé par NVIDIA : il n'est pas lancé.": "The downloaded installer is not signed by NVIDIA: it is not started.",
+ "La signature de NVIDIA n'a pas pu être vérifiée (installateur modifié, ou vérification de révocation impossible hors ligne) : l'installateur n'est pas lancé.": "NVIDIA's signature could not be verified (installer altered, or revocation check impossible while offline): the installer is not started.",
  "Installateur NVIDIA {0} ouvert : suivez ses étapes.": "NVIDIA installer {0} open: follow its steps.",
  "Pilote NVIDIA": "NVIDIA driver",
  "Planificateur de tâches introuvable.": "Task Scheduler not found.",

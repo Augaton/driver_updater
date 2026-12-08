@@ -88,7 +88,7 @@ public static class NvidiaDrivers
             {
                 using var signer = Authenticode.Signer(file.SafeFileHandle, path);
                 if (signer is null || !Authenticode.IsSignedBy(signer, "NVIDIA Corporation"))
-                    throw new InvalidOperationException(L.T("L'installateur téléchargé n'est pas signé par NVIDIA : il n'est pas lancé."));
+                    throw new InvalidOperationException(L.T("La signature de NVIDIA n'a pas pu être vérifiée (installateur modifié, ou vérification de révocation impossible hors ligne) : l'installateur n'est pas lancé."));
                 progress(L.F("Installateur NVIDIA {0} ouvert : suivez ses étapes.", release.Version));
                 installer = Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = folder.FullName })!;
             }

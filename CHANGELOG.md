@@ -3,6 +3,11 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+- Installateur NVIDIA refusé : le message n'affirme plus « pas signé par NVIDIA » quand la vérification
+  de révocation a simplement échoué hors ligne.
+
 ## 0.13.3 — 8 décembre 2026
 
 - Installation des pilotes du fabricant par l'assistant administrateur : une erreur imprévue sur un pilote

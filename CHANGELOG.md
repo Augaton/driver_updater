@@ -3,12 +3,17 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## 0.12.2 — 8 décembre 2026
+
+- Écritures en boucle sur le SSD chez AMD : le conseil donne la version d'Adrenalin de chaque
+  famille de cartes, RX 400, RX 500 et Vega comprises (26.12.1), d'après la presse.
+
 ## 0.12.1 — 8 décembre 2026
 
 **Pilotes graphiques**
 
 - Écritures en boucle sur le SSD (le bug de novembre 2026 chez NVIDIA, `NVDisplay.Container.exe`,
-  et chez AMD, `atieclxx.exe`, y compris les RX 400, RX 500 et Vega) : mesurées sur 5 secondes dans les contrôles du matériel, quelle
+  et chez AMD, `atieclxx.exe`) : mesurées sur 5 secondes dans les contrôles du matériel, quelle
   que soit la version du pilote.
 - Un pilote NVIDIA que NVIDIA a corrigé ou retiré depuis (621.14, 621.24, 595.59) est signalé
   s'il est installé, et n'est plus proposé, ni par NVIDIA, ni par le catalogue, ni par Windows

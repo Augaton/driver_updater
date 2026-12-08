@@ -3,7 +3,7 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.13.0 — 8 décembre 2026
 
 - Sécurité : l'état des certificats Secure Boot de 2023, que Microsoft remplace depuis
   l'expiration de ceux de 2011 (juin et octobre 2026). Sans eux, le PC démarre comme avant mais ne

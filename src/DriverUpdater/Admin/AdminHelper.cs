@@ -250,7 +250,8 @@ public static class AdminHelper
             {
                 results.Add(await DriverCatalog.InstallAsync(id, channel.Progress));
             }
-            catch (Exception e) when (e is System.Net.Http.HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)
+            // Any failure is that driver's: the results of those already installed must reach the window.
+            catch (Exception e) when (e is not OperationCanceledException || e is TaskCanceledException)
             {
                 results.Add(new CatalogInstallResult(id, false, false, Errors.Describe(e)));
             }

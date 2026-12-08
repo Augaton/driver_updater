@@ -41,7 +41,8 @@ public static class NvidiaDrivers
         try
         {
             var answer = await http.GetStringAsync(NvidiaModel.LookupUrl(deviceId, Environment.OSVersion.Version.Build, laptop, studio)).ConfigureAwait(false);
-            return NvidiaModel.Parse(answer, studio);
+            // Never offered (nor installed by the helper) when NVIDIA's own answer is a flagged release.
+            return NvidiaModel.Parse(answer, studio) is { } release && NvidiaModel.KnownIssue(release.Version) is null ? release : null;
         }
         catch (HttpRequestException e) when (e.StatusCode is not null)
         {

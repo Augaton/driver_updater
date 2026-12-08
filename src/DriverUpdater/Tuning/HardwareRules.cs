@@ -168,4 +168,31 @@ public static partial class HardwareRules
                 L.T("Les Core de 13e et 14e génération de bureau peuvent se dégrader définitivement (plantages, puis instabilité qui s'aggrave) à cause de tensions trop élevées. Intel l'a corrigé par un microcode livré avec les BIOS récents : mettez le BIOS de la carte mère à jour, puis gardez le profil « Intel Default Settings »."),
                 L.T("Carte mère"), "tab:BoardTab");
     }
+
+    /// <summary>A driver service writing more than this while the PC idles is a bug, not a log: about 350 Mo an hour.</summary>
+    public const double IdleWriteLimit = 100 * 1024;
+
+    /// <summary>
+    /// A graphics driver's background service rewriting its log all day, which wears the SSD.
+    /// NVIDIA's NVDisplay.Container.exe on 621.14 and 621.24 (partly fixed since), AMD's
+    /// atieclxx.exe before Adrenalin 26.11.1. Measured, not read from a version number, so
+    /// a half-fixed driver and the next bug of the kind are caught too.
+    /// </summary>
+    /// <param name="maker">"NVIDIA" or "AMD".</param>
+    /// <param name="bytesPerSecond">What the service wrote per second; null when it is not running.</param>
+    public static PcCheck? DriverWrites(string maker, double? bytesPerSecond)
+    {
+        if (bytesPerSecond is not { } rate) return null;
+        string title = L.F("Écritures du pilote {0}", maker);
+        if (rate < IdleWriteLimit)
+            return new(title, L.F("Faibles : {0} par seconde", Bytes.Format((long)rate)), false, L.T("Rien à faire."));
+        string finding = L.F("{0} par seconde, soit environ {1} par heure", Bytes.Format((long)rate), Bytes.Format((long)(rate * 3600)));
+        return maker == "NVIDIA"
+            ? new(title, finding, true,
+                L.T("Le service du pilote réécrit son journal en continu et use le SSD. NVIDIA a corrigé ce défaut dans le 621.40, pas chez tout le monde : installez le dernier pilote ; si les écritures continuent, revenez au précédent (Inventaire → Revenir au pilote précédent)."),
+                L.T("Carte graphique"), "tab:GpuTab")
+            : new(title, finding, true,
+                L.T("Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé dans Adrenalin 26.11.1 (26.11.2 pour les RX 5000 et 6000 sous Windows 10) : installez cette version ou une plus récente."),
+                L.T("Pilotes AMD"), L.T("https://www.amd.com/fr/support/download/drivers.html"));
+    }
 }

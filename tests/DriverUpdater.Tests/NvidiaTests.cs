@@ -103,4 +103,23 @@ public sealed class NvidiaTests
         Assert.Null(NvidiaModel.Parse(studio));                    // asked for Game Ready
         Assert.Null(NvidiaModel.Parse(Fixture(), studio: true));   // asked for Studio, got Game Ready
     }
+
+    [Theory]
+    [InlineData("621.14", true)]  // the SSD write loop, fixed since
+    [InlineData("621.24", true)]
+    [InlineData("595.59", true)]  // withdrawn by NVIDIA
+    [InlineData("621.40", false)] // black-screen reports NVIDIA has not confirmed: not flagged
+    [InlineData("621.47", false)]
+    [InlineData("617.42", false)]
+    [InlineData(null, false)]
+    public void Flags_only_the_releases_nvidia_fixed_or_withdrew(string? version, bool flagged) =>
+        Assert.Equal(flagged, NvidiaModel.KnownIssue(version) is not null);
+
+    [Fact]
+    public void Reads_the_flagged_versions_from_windows_numbering()
+    {
+        Assert.NotNull(NvidiaModel.KnownIssue(NvidiaModel.NvidiaVersion("32.0.16.2124")));
+        Assert.Null(NvidiaModel.KnownIssue(NvidiaModel.NvidiaVersion("32.0.16.2140")));
+        Assert.Null(NvidiaModel.KnownIssue(NvidiaModel.NvidiaVersion("10.0.26100.1150"))); // Microsoft's own display driver
+    }
 }

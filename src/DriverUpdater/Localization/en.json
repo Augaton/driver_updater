@@ -1014,5 +1014,14 @@
  "Vider la corbeille": "Empty the Recycle Bin",
  "Vider la corbeille ({0} élément(s), {1}) ?\n\nIls ne pourront plus être récupérés.": "Empty the Recycle Bin ({0} item(s), {1})?\n\nThey can no longer be recovered.",
  "Windows demandera l'autorisation administrateur.": "Windows will ask for administrator permission.",
- "{0} vidage(s) de plantage supprimé(s), {1} libérés. ": "{0} crash dump(s) deleted, {1} freed. "
+ "{0} vidage(s) de plantage supprimé(s), {1} libérés. ": "{0} crash dump(s) deleted, {1} freed. ",
+ "Écritures du pilote {0}": "{0} driver writes",
+ "Faibles : {0} par seconde": "Low: {0} per second",
+ "{0} par seconde, soit environ {1} par heure": "{0} per second, about {1} per hour",
+ "Le service du pilote réécrit son journal en continu et use le SSD. NVIDIA a corrigé ce défaut dans le 621.40, pas chez tout le monde : installez le dernier pilote ; si les écritures continuent, revenez au précédent (Inventaire → Revenir au pilote précédent).": "The driver's service keeps rewriting its log and wears the SSD. NVIDIA fixed this in 621.40, though not for everyone: install the latest driver; if the writes go on, go back to the previous one (Inventory → Roll back to the previous driver).",
+ "Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé dans Adrenalin 26.11.1 (26.11.2 pour les RX 5000 et 6000 sous Windows 10) : installez cette version ou une plus récente.": "The driver's service writes non-stop and wears the SSD. AMD fixed it in Adrenalin 26.11.1 (26.11.2 for the RX 5000 and 6000 on Windows 10): install that version or a newer one.",
+ "écrit en continu sur le SSD (NVIDIA l'a corrigé dans une version ultérieure)": "writes to the SSD non-stop (NVIDIA fixed it in a later version)",
+ "retiré par NVIDIA : écrans noirs, plantages et ventilateurs": "withdrawn by NVIDIA: black screens, crashes and fan problems",
+ "Pilote {0} : {1}": "Driver {0}: {1}",
+ "Installez le pilote le plus récent depuis la page Carte graphique ; s'il n'y en a pas d'autre, revenez à la version précédente (Inventaire → Revenir au pilote précédent).": "Install the newest driver from the Graphics card page; if there is none, go back to the previous version (Inventory → Roll back to the previous driver)."
 }

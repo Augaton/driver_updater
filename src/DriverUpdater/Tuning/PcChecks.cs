@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Management;
 using System.Runtime.InteropServices;
+using DriverUpdater.Drivers;
 
 namespace DriverUpdater.Tuning;
 
@@ -29,6 +30,8 @@ public static class PcChecks
         Add(checks, OtherGames);
         Add(checks, () => LaptopGraphics(laptop));
         Add(checks, SystemDisk);
+        Add(checks, InstalledNvidiaDriver);
+        Add(checks, DriverWrites);
         return checks;
     }
 
@@ -192,5 +195,57 @@ public static class PcChecks
             low ? L.T("Moins de 10 % libres : Windows et les jeux ralentissent et les mises à jour échouent. Faites de la place.")
                 : L.T("Assez de place."),
             low ? L.T("Libérer de l'espace") : null, low ? "tab:CleanupTab" : null);
+    }
+
+    // A driver NVIDIA fixed or withdrew since: said once, with where to get the current one.
+    static IEnumerable<PcCheck?> InstalledNvidiaDriver()
+    {
+        using var searcher = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController");
+        using var results = searcher.Get();
+        foreach (ManagementBaseObject card in results)
+            using (card)
+            {
+                if (NvidiaModel.DeviceId(card["PNPDeviceID"] as string ?? "") is null) continue;
+                var version = NvidiaModel.NvidiaVersion(card["DriverVersion"] as string ?? "");
+                if (NvidiaModel.KnownIssue(version) is not { } issue) continue;
+                yield return new(card["Name"] as string ?? "NVIDIA", L.F("Pilote {0} : {1}", version!, issue), true,
+                    L.T("Installez le pilote le plus récent depuis la page Carte graphique ; s'il n'y en a pas d'autre, revenez à la version précédente (Inventaire → Revenir au pilote précédent)."),
+                    L.T("Carte graphique"), "tab:GpuTab");
+            }
+    }
+
+    /// <summary>Seconds over which the driver services' writes are counted.</summary>
+    const int WriteWindowSeconds = 5;
+
+    // The driver services that rewrote their logs all day in late 2026: sampled twice, the
+    // difference over the window. Win32_Process counts every byte a process wrote, files
+    // included; for these two services that is the log.
+    static IEnumerable<PcCheck?> DriverWrites()
+    {
+        var before = WrittenBytes();
+        if (before.Count == 0) return [];
+        Thread.Sleep(TimeSpan.FromSeconds(WriteWindowSeconds));
+        var after = WrittenBytes();
+        // Only processes seen in both samples: one that restarted in between would count from zero.
+        double Rate(string name) => after.Where(p => p.Key.Name == name && before.ContainsKey(p.Key))
+            .Sum(p => (double)(p.Value - before[p.Key])) / WriteWindowSeconds;
+        bool Running(string name) => after.Keys.Any(p => p.Name == name && before.ContainsKey(p));
+        return
+        [
+            Running("NVDisplay.Container.exe") ? HardwareRules.DriverWrites("NVIDIA", Rate("NVDisplay.Container.exe")) : null,
+            Running("atieclxx.exe") ? HardwareRules.DriverWrites("AMD", Rate("atieclxx.exe")) : null,
+        ];
+    }
+
+    static Dictionary<(string Name, uint Id), ulong> WrittenBytes()
+    {
+        var written = new Dictionary<(string, uint), ulong>();
+        using var searcher = new ManagementObjectSearcher(
+            "SELECT Name, ProcessId, WriteTransferCount FROM Win32_Process WHERE Name = 'NVDisplay.Container.exe' OR Name = 'atieclxx.exe'");
+        using var results = searcher.Get();
+        foreach (ManagementBaseObject process in results)
+            using (process)
+                written[((string)process["Name"], Convert.ToUInt32(process["ProcessId"]))] = Convert.ToUInt64(process["WriteTransferCount"]);
+        return written;
     }
 }

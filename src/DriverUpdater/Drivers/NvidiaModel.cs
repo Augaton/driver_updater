@@ -118,6 +118,18 @@ public static class NvidiaModel
         return new Version(major, minor, 10 + digits / 10000, digits % 10000);
     }
 
+    /// <summary>
+    /// Why an NVIDIA release should not be on a PC, by its NVIDIA number: only what NVIDIA itself
+    /// fixed in a later release or withdrew. Reports of problems NVIDIA has not confirmed
+    /// (black screens on 621.40 and 621.47) are not here. Null for any other version.
+    /// </summary>
+    public static string? KnownIssue(string? nvidiaVersion) => nvidiaVersion switch
+    {
+        "621.14" or "621.24" => L.T("écrit en continu sur le SSD (NVIDIA l'a corrigé dans une version ultérieure)"),
+        "595.59" => L.T("retiré par NVIDIA : écrans noirs, plantages et ventilateurs"),
+        _ => null,
+    };
+
     /// <summary>The report's ID for a release: what an install from the graphics card page takes out of it.</summary>
     public static string OfferId(string version) => "nvidia:" + version;
 

@@ -116,4 +116,29 @@ public sealed class HardwareRulesTests
         Assert.Null(HardwareRules.IntelVmin("13th Gen Intel(R) Core(TM) i5-13400", "Intel64 Family 6 Model 191 Stepping 2", 0x2F));
         Assert.Null(HardwareRules.IntelVmin("AMD Ryzen 7 5800X 8-Core Processor", "AMD64 Family 25 Model 33 Stepping 2", 0x0A20120E));
     }
+
+    [Fact]
+    public void Flags_a_driver_service_that_writes_all_day_and_leaves_a_quiet_one_alone()
+    {
+        Assert.Null(HardwareRules.DriverWrites("NVIDIA", null)); // service not running: nothing to say
+
+        var quiet = HardwareRules.DriverWrites("NVIDIA", 2 * 1024)!;
+        Assert.False(quiet.NeedsAttention);
+
+        var nvidia = HardwareRules.DriverWrites("NVIDIA", 8.5 * 1024 * 1024)!; // about 30 GB an hour, as reported
+        Assert.True(nvidia.NeedsAttention);
+        Assert.Contains("8,5 Mo", nvidia.Finding);
+        Assert.Equal("tab:GpuTab", nvidia.Action);
+
+        var amd = HardwareRules.DriverWrites("AMD", 400 * 1024)!;
+        Assert.True(amd.NeedsAttention);
+        Assert.StartsWith("https://www.amd.com/", amd.Action);
+    }
+
+    [Fact]
+    public void The_write_limit_sits_between_a_quiet_service_and_the_reported_bug()
+    {
+        Assert.False(HardwareRules.DriverWrites("AMD", HardwareRules.IdleWriteLimit - 1)!.NeedsAttention);
+        Assert.True(HardwareRules.DriverWrites("AMD", HardwareRules.IdleWriteLimit)!.NeedsAttention);
+    }
 }

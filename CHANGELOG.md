@@ -8,7 +8,7 @@ version en tête des notes de la Release.
 **Pilotes graphiques**
 
 - Écritures en boucle sur le SSD (le bug de novembre 2026 chez NVIDIA, `NVDisplay.Container.exe`,
-  et chez AMD, `atieclxx.exe`) : mesurées sur 5 secondes dans les contrôles du matériel, quelle
+  et chez AMD, `atieclxx.exe`, y compris les RX 400, RX 500 et Vega) : mesurées sur 5 secondes dans les contrôles du matériel, quelle
   que soit la version du pilote.
 - Un pilote NVIDIA que NVIDIA a corrigé ou retiré depuis (621.14, 621.24, 595.59) est signalé
   s'il est installé, et n'est plus proposé, ni par NVIDIA, ni par le catalogue, ni par Windows

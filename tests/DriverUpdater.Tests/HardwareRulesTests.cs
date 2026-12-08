@@ -133,6 +133,7 @@ public sealed class HardwareRulesTests
         var amd = HardwareRules.DriverWrites("AMD", 400 * 1024)!;
         Assert.True(amd.NeedsAttention);
         Assert.StartsWith("https://www.amd.com/", amd.Action);
+        Assert.Contains("26.12.1", amd.Advice); // the older families too: RX 400, RX 500, Vega
     }
 
     [Fact]

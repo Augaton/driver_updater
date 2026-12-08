@@ -175,7 +175,7 @@ public static partial class HardwareRules
     /// <summary>
     /// A graphics driver's background service rewriting its log all day, which wears the SSD.
     /// NVIDIA's NVDisplay.Container.exe on 621.14 and 621.24 (partly fixed since), AMD's
-    /// atieclxx.exe before Adrenalin 26.11.1. Measured, not read from a version number, so
+    /// atieclxx.exe before Adrenalin 26.11.1 (RX 7000 and 9000), 26.11.2 (RX 5000 and 6000), 26.12.1 (RX 400, RX 500, Vega). Measured, not read from a version number, so
     /// a half-fixed driver and the next bug of the kind are caught too.
     /// </summary>
     /// <param name="maker">"NVIDIA" or "AMD".</param>
@@ -192,7 +192,7 @@ public static partial class HardwareRules
                 L.T("Le service du pilote réécrit son journal en continu et use le SSD. NVIDIA a corrigé ce défaut dans le 621.40, pas chez tout le monde : installez le dernier pilote ; si les écritures continuent, revenez au précédent (Inventaire → Revenir au pilote précédent)."),
                 L.T("Carte graphique"), "tab:GpuTab")
             : new(title, finding, true,
-                L.T("Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé dans Adrenalin 26.11.1 (26.11.2 pour les RX 5000 et 6000 sous Windows 10) : installez cette version ou une plus récente."),
+                L.T("Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé, d'après la presse, dans Adrenalin 26.11.1 pour les RX 7000 et 9000, 26.11.2 pour les RX 5000 et 6000 (Windows 10), 26.12.1 pour les RX 400, RX 500 et Vega : installez la version de votre carte ou une plus récente."),
                 L.T("Pilotes AMD"), L.T("https://www.amd.com/fr/support/download/drivers.html"));
     }
 

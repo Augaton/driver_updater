@@ -80,6 +80,18 @@ public sealed class PerfVerdictTests
         Assert.Contains(PerfVerdict.Findings(Calm with { Cpu = 60, CpuPerformance = 40 }, Apps),
             f => f.Contains("40 % de sa vitesse"));
     }
+
+    [Fact]
+    public void Names_a_program_that_writes_heavily_but_leaves_ordinary_writers_alone()
+    {
+        var heavy = PerfVerdict.Findings(Calm, Apps, ("NVDisplay.Container", PerfVerdict.HeavyWrite));
+        Assert.Contains(heavy, f => f.Contains("NVDisplay.Container") && f.Contains("au repos"));
+        Assert.DoesNotContain(heavy, f => f.StartsWith("Rien d'anormal")); // a finding is a finding
+
+        var ordinary = PerfVerdict.Findings(Calm, Apps, ("chrome", PerfVerdict.HeavyWrite - 1));
+        Assert.Single(ordinary, f => f.StartsWith("Rien d'anormal"));
+        Assert.Single(PerfVerdict.Findings(Calm, Apps, null), f => f.StartsWith("Rien d'anormal"));
+    }
 }
 
 public sealed class BootEventsTests

@@ -34,7 +34,15 @@ public static class PerfVerdict
         return (parts.Length == 2 ? parts[1] : L.F("n° {0}", parts[0]), Math.Clamp(busiest.Value, 0, 100));
     }
 
-    public static List<string> Findings(SystemUsage system, IReadOnlyList<AppUsage> apps)
+    /// <summary>
+    /// Above this, a program writing for the whole measurement is worth a look: a driver service
+    /// rewriting its log reached 0.3 to 8 Mo/s in late 2026. Well above what Defender, the browser
+    /// or Search sustain on average, but a game installing or a backup will pass it too.
+    /// </summary>
+    public const double HeavyWrite = 2 * 1024 * 1024;
+
+    /// <param name="topWriter">The program that wrote most during the measurement, and how much per second.</param>
+    public static List<string> Findings(SystemUsage system, IReadOnlyList<AppUsage> apps, (string Name, double BytesPerSecond)? topWriter = null)
     {
         var findings = new List<string>();
         static string Top(IEnumerable<AppUsage> ranked, Func<AppUsage, string> amount) =>
@@ -52,6 +60,10 @@ public static class PerfVerdict
         if (system.Gpu >= 90)
             findings.Add(L.F("Carte graphique à pleine charge ({0:0} %).", system.Gpu) +
                          Top(apps.Where(a => a.Gpu is not null).OrderByDescending(a => a.Gpu), a => a.GpuText));
+        if (topWriter is { } writer && writer.BytesPerSecond >= HeavyWrite)
+            findings.Add(L.F("{0} a écrit {1} par seconde pendant la mesure, soit environ {2} par heure à ce rythme. ", writer.Name,
+                             Bytes.Format((long)writer.BytesPerSecond), Bytes.Format((long)(writer.BytesPerSecond * 3600))) +
+                         L.T("Si le PC était au repos, ce n'est pas normal : ces écritures usent un SSD. Le compteur de Windows compte aussi le réseau et les périphériques ; s'il s'agit d'une copie, d'une sauvegarde ou d'une installation, rien à faire."));
         if (system.PowerSaver)
             findings.Add(L.F("Mode d'alimentation « {0} » : il bride volontairement le processeur. ", system.PowerPlan) +
                          L.T("Changez-le dans les paramètres de Windows → Alimentation."));

@@ -15,7 +15,7 @@ public static partial class PerfAnalyzer
     const string PowerSaverPlan = "a1841308-3541-4fab-bc81-f71556f20b4a";
     const int AppsShown = 40;
 
-    sealed record ProcessSample(string Name, CounterSample Cpu, long Memory, CounterSample Io);
+    sealed record ProcessSample(string Name, CounterSample Cpu, long Memory, CounterSample Io, CounterSample Write);
 
     /// <summary>Everything read at one instant; two of them, some seconds apart, give the rates.</summary>
     sealed record Snapshot(CounterSample Cpu, CounterSample? CpuUtility, Dictionary<string, CounterSample>? DiskIdle, CounterSample? CpuSpeed,
@@ -57,7 +57,8 @@ public static partial class PerfAnalyzer
             .Select(p => (Pid: p.Key, p.Value.Name,
                 Cpu: Math.Min(100, CounterSample.Calculate(before.Processes[p.Key].Cpu, p.Value.Cpu) / cores * turbo),
                 p.Value.Memory,
-                Io: CounterSample.Calculate(before.Processes[p.Key].Io, p.Value.Io)))
+                Io: CounterSample.Calculate(before.Processes[p.Key].Io, p.Value.Io),
+                Write: CounterSample.Calculate(before.Processes[p.Key].Write, p.Value.Write)))
             .ToList();
         var gpuByPid = GpuByProcess(before.Gpu, after.Gpu);
 
@@ -92,7 +93,11 @@ public static partial class PerfAnalyzer
             plan,
             powerSaver,
             disks.Count > 1 ? busiest?.Name : null);
-        return new PerfReport(system, apps, PerfVerdict.Findings(system, apps));
+        // The busiest writer overall, not only among the apps shown (those are ranked by processor).
+        var writer = perProcess.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Group: g, Bytes: g.Sum(p => p.Write))).OrderByDescending(w => w.Bytes).FirstOrDefault();
+        (string, double)? topWriter = writer.Group is null ? null : (FriendlyName(writer.Group.Key, writer.Group.Select(p => p.Pid), names), writer.Bytes);
+        return new PerfReport(system, apps, PerfVerdict.Findings(system, apps, topWriter));
     }
 
     /// <summary>Each physical disk's idle time, by counter instance ("0 C:", "1 D:"): their total would hide a saturated one.</summary>
@@ -109,10 +114,11 @@ public static partial class PerfAnalyzer
             int pid = (int)id.RawValue;
             if (pid == 0 || id.InstanceName is "_Total" or "Idle") continue;
             // A process can start or end while the counters are read: skip one seen only in part.
-            if (data["% Processor Time"][id.InstanceName] is not { } cpu || data["IO Data Bytes/sec"][id.InstanceName] is not { } io)
+            if (data["% Processor Time"][id.InstanceName] is not { } cpu || data["IO Data Bytes/sec"][id.InstanceName] is not { } io
+                || data["IO Write Bytes/sec"][id.InstanceName] is not { } write)
                 continue;
             result[pid] = new ProcessSample(id.InstanceName.Split('#')[0], cpu.Sample,
-                data["Working Set - Private"][id.InstanceName]?.RawValue ?? 0, io.Sample);
+                data["Working Set - Private"][id.InstanceName]?.RawValue ?? 0, io.Sample, write.Sample);
         }
         return result;
     }

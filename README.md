@@ -106,7 +106,8 @@ comme Windows.
   remis comme Windows le prévoit, avec retour possible.
 - **Démarrage** : programmes lancés avec Windows et tâches planifiées d'ouverture de session,
   avec le temps que chacun fait perdre d'après les mesures de Windows, et le temps gagné ensuite.
-- **Performances** : ce qui consomme vraiment, mesuré, y compris pendant une partie.
+- **Performances** : ce qui consomme vraiment, mesuré, y compris pendant une partie, et le programme qui écrit le plus sur le disque (signalé au-dessus de 2 Mo/s en moyenne,
+  avec la réserve que Windows y compte aussi le réseau).
 - **Confidentialité**, **sécurité** (antivirus, pare-feu, mises à jour, redémarrage en attente),
   **points de restauration**, **disques et batterie**, **nettoyage** (temporaires, composants de
   Windows, corbeille, vidages de plantage, cache des mises à jour) et **réparation** de Windows

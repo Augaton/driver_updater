@@ -141,4 +141,24 @@ public sealed class HardwareRulesTests
         Assert.False(HardwareRules.DriverWrites("AMD", HardwareRules.IdleWriteLimit - 1)!.NeedsAttention);
         Assert.True(HardwareRules.DriverWrites("AMD", HardwareRules.IdleWriteLimit)!.NeedsAttention);
     }
+
+    [Theory]
+    [InlineData("NVIDIA GeForce GTX 1060 6GB", true)]
+    [InlineData("NVIDIA GeForce GTX 1080 Ti", true)]
+    [InlineData("NVIDIA GeForce GTX 970", true)]
+    [InlineData("NVIDIA GeForce GTX 980M", true)]
+    [InlineData("NVIDIA GeForce GTX 750 Ti", true)]
+    [InlineData("NVIDIA GeForce GT 1030", true)]
+    [InlineData("NVIDIA TITAN Xp", true)]
+    [InlineData("NVIDIA GeForce GTX 1660 Super", false)] // Turing: still supported
+    [InlineData("NVIDIA GeForce GTX 1650", false)]
+    [InlineData("NVIDIA GeForce RTX 3060", false)]
+    [InlineData("AMD Radeon RX 580", false)]
+    [InlineData("", false)]
+    public void Spots_the_geforce_cards_nvidia_no_longer_makes_game_drivers_for(string card, bool legacy)
+    {
+        var check = HardwareRules.LegacyGeforce(card);
+        Assert.Equal(legacy, check is not null);
+        if (check is not null) Assert.False(check.NeedsAttention); // nothing the user can fix: said, not flagged
+    }
 }

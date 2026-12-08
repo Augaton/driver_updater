@@ -197,7 +197,8 @@ public static class PcChecks
             low ? L.T("Libérer de l'espace") : null, low ? "tab:CleanupTab" : null);
     }
 
-    // A driver NVIDIA fixed or withdrew since: said once, with where to get the current one.
+    // A driver NVIDIA fixed or withdrew since: said once, with where to get the current one. And a
+    // card NVIDIA no longer makes game drivers for.
     static IEnumerable<PcCheck?> InstalledNvidiaDriver()
     {
         using var searcher = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController");
@@ -206,6 +207,7 @@ public static class PcChecks
             using (card)
             {
                 if (NvidiaModel.DeviceId(card["PNPDeviceID"] as string ?? "") is null) continue;
+                yield return HardwareRules.LegacyGeforce(card["Name"] as string ?? "");
                 var version = NvidiaModel.NvidiaVersion(card["DriverVersion"] as string ?? "");
                 if (NvidiaModel.KnownIssue(version) is not { } issue) continue;
                 yield return new(card["Name"] as string ?? "NVIDIA", L.F("Pilote {0} : {1}", version!, issue), true,

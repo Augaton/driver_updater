@@ -195,4 +195,17 @@ public static partial class HardwareRules
                 L.T("Le service du pilote écrit en continu et use le SSD. AMD l'a corrigé dans Adrenalin 26.11.1 (26.11.2 pour les RX 5000 et 6000 sous Windows 10) : installez cette version ou une plus récente."),
                 L.T("Pilotes AMD"), L.T("https://www.amd.com/fr/support/download/drivers.html"));
     }
+
+    /// <summary>
+    /// GeForce GTX 750, 900 and 10 series and Titan X/Xp/V (Maxwell, Pascal, Volta): the 580 branch
+    /// of October 2025 was their last Game Ready driver. The 16 series (Turing) is not among them.
+    /// </summary>
+    public static PcCheck? LegacyGeforce(string cardName) =>
+        LegacyCard().IsMatch(cardName)
+            ? new(cardName, L.T("Plus de nouveau pilote de jeu depuis octobre 2025"), false,
+                L.T("NVIDIA a arrêté les pilotes Game Ready pour les GeForce GTX 750, 900 et 10 (Maxwell, Pascal) : la carte fonctionne comme avant, mais ne recevra plus d'optimisations pour les nouveaux jeux, seulement des correctifs de sécurité (jusqu'en octobre 2028). Rien à faire ; une carte plus récente est la seule façon d'avoir les prochains pilotes."))
+            : null;
+
+    [GeneratedRegex(@"\bGTX\s?(750|9[5-8]\d|10[5-8]0)|\bGT\s?1030|\bTITAN\s(X|Xp|V)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex LegacyCard();
 }

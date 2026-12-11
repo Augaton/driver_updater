@@ -16,7 +16,7 @@ Une faille de sécurité ne va pas dans une issue publique : suis [SECURITY.md](
 
 Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download). L'appli ne se construit et ne
 tourne que sous Windows 10 ou 11 en 64 bits ; les tests portables (`tests/DriverUpdater.Tests`)
-passent aussi sous Linux. L'installateur demande [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+passent aussi sous Linux. L'installateur (`src/DriverUpdater.Setup`) est un projet Windows Forms : rien de plus à installer.
 
 ```sh
 dotnet build DriverUpdater.sln -c Release
@@ -92,11 +92,11 @@ Restauration d'une sauvegarde : le dossier vérifié, les pilotes listés
 
 La CI (`.github/workflows/build.yml`) tourne sur Windows à chaque push, chaque pull request et
 chaque semaine, pour les correctifs de .NET et les vulnérabilités nouvellement publiées. Elle
-compile, lance tous les tests, publie l'appli, construit l'installateur, puis l'installe et le
-désinstalle pour de vrai. Les captures de chaque page sont jointes à chaque exécution (artefact
+compile, lance tous les tests, publie l'appli, la glisse dans l'installateur, puis l'installe, le
+répare et le désinstalle pour de vrai. Les captures de chaque page sont jointes à chaque exécution (artefact
 `screenshots`).
 
-Pour publier une version, change `<Version>` dans `src/DriverUpdater/DriverUpdater.csproj`,
+Pour publier une version, change `<Version>` dans `Directory.Build.props`,
 décris ce qui change dans [CHANGELOG.md](CHANGELOG.md) sous un titre `## <version> — <date>`,
 committe, puis pousse un tag du même numéro :
 

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The installer: one window in four pages (Ui/SetupForm, Windows Forms: it needs no native DLL, so nothing is unpacked at start), and the engine that copies the app
+       (Engine/). The app itself travels inside it as a zip, built by the CI and given here:
+       dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 -p:PayloadZip=payload.zip -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DriverUpdater-Setup</AssemblyName>
+    <RootNamespace>DriverUpdater.Setup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\DriverUpdater\app.ico</ApplicationIcon>
+    <Product>Driver Updater</Product>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <!-- One scale for the whole window (Look.Scale): the layout is drawn by hand. -->
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DriverUpdater.WindowsTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same package and version as the app (see its csproj): the single-file analyzer. -->
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The app to install. Without it (a plain build, the tests) the installer still opens, and says it holds nothing. -->
+  <ItemGroup Condition="'$(PayloadZip)' != ''">
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="DriverUpdater.Setup.Payload.zip" />
+  </ItemGroup>
+
+</Project>

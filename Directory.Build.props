@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- The version of the app and of its installer: change it here only (a v1.2.3 tag overrides it in the CI). -->
+    <Version>0.14.1</Version>
     <!-- Supply chain: packages.lock.json pins every package and its hash; CI refuses any drift. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>

@@ -14,6 +14,7 @@ using Xunit;
 
 // Nothing here installs or deletes anything on the machine, except a scheduled task and a
 // startup entry that their own tests create and remove.
+[Collection("WPF")]
 public sealed class SmokeTests
 {
     // XAML errors only surface at run time: build the real window, load what it can read

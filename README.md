@@ -280,7 +280,8 @@ construisent et ne tournent que sous Windows ; la logique portable se teste auss
 ```sh
 dotnet build DriverUpdater.sln -c Release
 dotnet publish src/DriverUpdater -c Release -p:PublishProfile=win-x64   # l'exe dans publish\
-ISCC installer\DriverUpdater.iss                                         # l'installateur (Inno Setup 6)
+# l'installateur : l'appli publiée, zippée, y est intégrée (voir l'étape « Installer » de la CI)
+dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 -p:PayloadZip=<zip de publish\>
 ```
 
 Tests, ceux que la CI passe :
@@ -298,7 +299,8 @@ français, en anglais et en thème clair. Le détail est dans [CONTRIBUTING.md](
 
 Driver Updater est écrit en C# avec WPF et le thème Fluent de .NET 10. Ses deux dépendances NuGet
 viennent de Microsoft : `System.Management` (WMI) et l'analyseur de la publication en un seul
-fichier. L'installateur est fait avec Inno Setup.
+fichier. L'installateur est un assistant Windows Forms maison (`src/DriverUpdater.Setup`, sans DLL native à déballer) : le même projet pour
+la fenêtre et pour la copie des fichiers.
 
 | Dossier de `src/DriverUpdater` | Rôle |
 |---|---|
@@ -311,7 +313,7 @@ fichier. L'installateur est fait avec Inno Setup.
 | `UI/` | La fenêtre, son menu, une partie par domaine (`MainWindow.Home.cs`, `.Games.cs`…) |
 | `Localization/` | `en.json`, l'anglais de chaque texte français |
 
-Ailleurs : `installer/` (l'installateur et `art/make-art.py`, qui dessine l'icône),
+Ailleurs : `src/DriverUpdater.Setup` (l'installateur), `installer/art/make-art.py` (dessine l'icône),
 `tests/DriverUpdater.Tests` (logique portable) et `tests/DriverUpdater.WindowsTests` (sur le vrai
 Windows).
 

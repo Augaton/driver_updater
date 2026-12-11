@@ -43,6 +43,8 @@
     <Compile Include="..\..\src\DriverUpdater\Maintenance\SecurityModel.cs" Link="Maintenance\SecurityModel.cs" />
     <Compile Include="..\..\src\DriverUpdater\Maintenance\Repair.cs" Link="Maintenance\Repair.cs" />
     <Compile Include="..\..\src\DriverUpdater\Maintenance\StartupTasks.cs" Link="Maintenance\StartupTasks.cs" />
+    <Compile Include="..\..\src\DriverUpdater.Setup\Engine\SetupArgs.cs" Link="Setup\SetupArgs.cs" />
+    <Compile Include="..\..\src\DriverUpdater.Setup\Engine\PayloadFiles.cs" Link="Setup\PayloadFiles.cs" />
   </ItemGroup>
 
   <ItemGroup>

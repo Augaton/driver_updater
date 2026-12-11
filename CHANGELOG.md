@@ -3,6 +3,16 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+- Installateur : un assistant maison en quatre pages (Bienvenue, Options, Installation, Terminé), d'après la
+  maquette, remplace Inno Setup. Même dossier (Program Files), mêmes choix (mettre à jour, réparer, revenir en
+  arrière, désinstaller), plus un raccourci du Bureau en option. Un seul fichier, qui contient l'appli.
+  Les options `/VERYSILENT`, `/SUPPRESSMSGBOXES`, `/NORESTART` et `/LOG=` marchent toujours.
+  Écrit en Windows Forms : rien n'est déballé dans le dossier temporaire au lancement, comme l'appli.
+  Non essayé sous Windows : la CI installe, répare et désinstalle pour de vrai, et joint les captures
+  de chaque page (`setup-*.png`). Une installation faite avec Inno Setup est reprise comme une mise à jour.
+
 ## 0.14.1 — 8 décembre 2026
 
 - Interface : un style `CardHeading` (titre de carte) et un style `SubHeading` remplacent 17 titres dont la

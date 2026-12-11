@@ -4,14 +4,23 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Only for the installer's window (SetupFormTests). -->
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <!-- WPF and Windows Forms share names (Application, Button): keep only WPF's, as the app does; SetupFormTests names its own. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\DriverUpdater\DriverUpdater.csproj" />
+    <ProjectReference Include="..\..\src\DriverUpdater.Setup\DriverUpdater.Setup.csproj" />
   </ItemGroup>
 
   <ItemGroup>

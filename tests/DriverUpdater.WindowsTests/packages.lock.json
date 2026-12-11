@@ -105,6 +105,9 @@
         "dependencies": {
           "System.Management": "[10.0.15, )"
         }
+      },
+      "DriverUpdater-Setup": {
+        "type": "Project"
       }
     }
   }

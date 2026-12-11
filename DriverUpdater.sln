@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DriverUpdater.Tests", "test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DriverUpdater.WindowsTests", "tests\DriverUpdater.WindowsTests\DriverUpdater.WindowsTests.csproj", "{D4FEBEB1-0EE5-430E-A127-248A72944FDE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DriverUpdater.Setup", "src\DriverUpdater.Setup\DriverUpdater.Setup.csproj", "{3887BDF5-94B7-4A7A-8F59-EE53885E175F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,6 +61,18 @@ Global
 		{D4FEBEB1-0EE5-430E-A127-248A72944FDE}.Release|x64.Build.0 = Release|Any CPU
 		{D4FEBEB1-0EE5-430E-A127-248A72944FDE}.Release|x86.ActiveCfg = Release|Any CPU
 		{D4FEBEB1-0EE5-430E-A127-248A72944FDE}.Release|x86.Build.0 = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|x64.Build.0 = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Debug|x86.Build.0 = Debug|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|x64.ActiveCfg = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|x64.Build.0 = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|x86.ActiveCfg = Release|Any CPU
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -67,5 +81,6 @@ Global
 		{FE6696AF-4F0E-4CA7-9E96-6D2C4DC31809} = {DC38C4C4-57E2-4C53-9128-8609396BE20E}
 		{076D60D7-14DB-4895-BD4A-655B27BC1017} = {8029C7FA-874E-422C-8FF7-8069471252E0}
 		{D4FEBEB1-0EE5-430E-A127-248A72944FDE} = {8029C7FA-874E-422C-8FF7-8069471252E0}
+		{3887BDF5-94B7-4A7A-8F59-EE53885E175F} = {DC38C4C4-57E2-4C53-9128-8609396BE20E}
 	EndGlobalSection
 EndGlobal

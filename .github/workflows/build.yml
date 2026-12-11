@@ -67,7 +67,7 @@ jobs:
       - name: English captures
         env:
           DRIVERUPDATER_LANG: en
-        run: dotnet test tests/DriverUpdater.WindowsTests -c Release --no-build --filter "FullyQualifiedName~Main_window_loads_and_every_section_renders"
+        run: dotnet test tests/DriverUpdater.WindowsTests -c Release --no-build --filter "FullyQualifiedName~Main_window_loads_and_every_section_renders|FullyQualifiedName~Every_page_of_the_wizard_renders"
 
       # And in Windows' light theme, prefixed "light-": the readability check covers that palette too.
       - name: Light captures
@@ -121,10 +121,14 @@ jobs:
           Remove-Item publish -Recurse -Force
           Rename-Item publish-signed publish
 
+      # The app, zipped, goes inside the installer (src/DriverUpdater.Setup): one file to download.
       - name: Installer
         run: |
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DAppVersion=$env:APP_VERSION" installer\DriverUpdater.iss
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::CreateFromDirectory("$PWD\publish", "$PWD\payload.zip", [IO.Compression.CompressionLevel]::SmallestSize, $false)
+          dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" "-p:PayloadZip=$PWD\payload.zip"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Rename-Item installer-out\DriverUpdater-Setup.exe "DriverUpdater-Setup-$env:APP_VERSION.exe"
 
       - name: Sign the installer
         if: env.CAN_SIGN == 'true'
@@ -166,19 +170,25 @@ jobs:
         run: |
           $setup = "installer-out\DriverUpdater-Setup-$env:APP_VERSION.exe"
           $dir = "$env:ProgramFiles\Driver Updater"
+          $entry = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DriverUpdater'
+          $link = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Driver Updater.lnk"
           function Install($log) {
-            Start-Process $setup -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log"
+            $p = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log"
+            if ($p.ExitCode) { Get-Content $log; throw "L'installateur a échoué (code $($p.ExitCode))." }
           }
           Install install.log
           if (-not (Test-Path "$dir\DriverUpdater.exe")) { Get-Content install.log; throw "L'exe n'a pas été installé dans Program Files." }
           if (-not (Test-Path "$dir\setup\DriverUpdater-Setup.exe")) { throw "La copie de l'installateur (bouton Modifier) manque." }
+          if (-not (Test-Path $link)) { throw "Le raccourci du menu Démarrer manque." }
+          if ((Get-ItemProperty $entry).DisplayVersion -ne $env:APP_VERSION) { throw "Applications installées n'indique pas la version $env:APP_VERSION." }
           Install repair.log
           if (-not (Test-Path "$dir\DriverUpdater.exe")) { Get-Content repair.log; throw "La réparation a perdu l'exe." }
-          Start-Process "$dir\unins000.exe" -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
-          # The uninstaller hands over to a copy of itself and returns at once: wait for that copy.
+          # The installer's own copy removes the app. It cannot delete itself: a command does, a few seconds after.
+          Start-Process "$dir\setup\DriverUpdater-Setup.exe" -Wait -ArgumentList '/uninstall', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=uninstall.log'
           for ($i = 0; $i -lt 60 -and (Test-Path $dir); $i++) { Start-Sleep -Seconds 1 }
-          if (Test-Path "$dir\DriverUpdater.exe") { throw "La désinstallation a laissé l'exe en place." }
-          if (Test-Path "$dir\setup") { throw "La désinstallation a laissé la copie de l'installateur." }
+          if (Test-Path $dir) { Get-Content uninstall.log; throw "La désinstallation a laissé le dossier de l'appli." }
+          if (Test-Path $link) { throw "La désinstallation a laissé le raccourci du menu Démarrer." }
+          if (Test-Path $entry) { throw "La désinstallation a laissé l'entrée de Applications installées." }
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

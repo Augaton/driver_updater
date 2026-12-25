@@ -76,7 +76,7 @@
       <TabItem x:Name="HomeTab" Header="Accueil" Tag="&#xE80F;">
         <!-- The page fills the window. On a short screen (a laptop at 150 %), below 640 it scrolls rather
              than squeeze the report to nothing. -->
-        <ScrollViewer x:Name="HomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="HomeScroll" Style="{StaticResource PageScroll}">
           <Grid MinHeight="640" Height="{Binding ActualHeight, ElementName=HomeScroll}">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
@@ -135,17 +135,16 @@
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="1" Text="Logiciels" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock x:Name="TileSoftwareValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <TextBlock x:Name="TileSoftwareText" Text="à mettre à jour" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
-                    </StackPanel>
+                      <TextBlock x:Name="TileSoftwareText" Text="à mettre à jour" Style="{StaticResource StatusText}" />
+                    </DockPanel>
                   </Grid>
                 </Button>
                 <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
@@ -153,17 +152,16 @@
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="1" Text="Démarrage" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock x:Name="TileStartupValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <TextBlock x:Name="TileStartupText" Text="programmes lancés avec Windows" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
-                    </StackPanel>
+                      <TextBlock x:Name="TileStartupText" Text="programmes lancés avec Windows" Style="{StaticResource StatusText}" />
+                    </DockPanel>
                   </Grid>
                 </Button>
                 <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
@@ -171,17 +169,16 @@
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="1" Text="Sécurité" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock x:Name="TileSecurityValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <TextBlock x:Name="TileSecurityText" Text="antivirus, pare-feu, Windows" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
-                    </StackPanel>
+                      <TextBlock x:Name="TileSecurityText" Text="antivirus, pare-feu, Windows" Style="{StaticResource StatusText}" />
+                    </DockPanel>
                   </Grid>
                 </Button>
                 <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="14,0" />
@@ -189,17 +186,16 @@
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE95E;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{DynamicResource InkMuted}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="1" Text="Disques" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock x:Name="TileDisksValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <TextBlock x:Name="TileDisksText" Text="état de santé" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                 MaxWidth="240" VerticalAlignment="Center" Margin="8,0,0,0" />
-                    </StackPanel>
+                      <TextBlock x:Name="TileDisksText" Text="état de santé" Style="{StaticResource StatusText}" />
+                    </DockPanel>
                   </Grid>
                 </Button>
                 </StackPanel>
@@ -360,9 +356,9 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Périphérique" Binding="{Binding Device}" Width="*" />
-                  <DataGridTextColumn Header="Installé" Binding="{Binding Installed}" Width="190" />
-                  <DataGridTemplateColumn Header="Version à installer" Width="240">
+                  <DataGridTextColumn Header="Périphérique" Binding="{Binding Device}" Width="1.4*" MinWidth="150" />
+                  <DataGridTextColumn Header="Installé" Binding="{Binding Installed}" Width="*" MinWidth="120" />
+                  <DataGridTemplateColumn Header="Version à installer" Width="1.3*" MinWidth="200">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
                         <ComboBox ItemsSource="{Binding Versions}" DisplayMemberPath="Label"
@@ -463,10 +459,18 @@
           <local:PageHeader DockPanel.Dock="Top" Title="Tous vos pilotes"
                             Description="Chaque périphérique du PC, son pilote et son état. La liste se met à jour toute seule quand vous branchez ou débranchez quelque chose. Un nouveau pilote pose problème ? Sélectionnez le périphérique : « Revenir au pilote précédent » fait comme le Gestionnaire de périphériques.">
             <StackPanel Orientation="Horizontal">
+              <Button x:Name="RollbackButton" Content="Revenir au pilote précédent" Click="OnRollback" Margin="0,0,8,0"
+                      ToolTip="Le périphérique sélectionné reprend le pilote qu'il avait avant sa dernière mise à jour." />
+              <Button x:Name="RefreshInventoryButton" Content="Actualiser" Click="OnRefreshInventory" />
+            </StackPanel>
+          </local:PageHeader>
+          <!-- Beside the title, these fields left it no room in a narrow window: one letter per line, and the list out of sight. -->
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
               <TextBlock Text="Rechercher" Foreground="{DynamicResource InkMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
               <TextBox x:Name="InventorySearch" Width="150" Margin="0,0,8,0" VerticalContentAlignment="Center"
                        TextChanged="OnInventorySearchChanged" AutomationProperties.Name="Rechercher un périphérique" />
-              <ComboBox x:Name="InventoryFilter" Width="200" Margin="0,0,8,0" SelectedIndex="0"
+              <ComboBox x:Name="InventoryFilter" Width="200" SelectedIndex="0"
                         SelectionChanged="OnInventoryFilterChanged" AutomationProperties.Name="Filtrer les périphériques">
                 <ComboBoxItem Content="Tous les périphériques" />
                 <ComboBoxItem Content="À problème" />
@@ -475,12 +479,9 @@
                 <ComboBoxItem Content="Pilotes non signés" />
                 <ComboBoxItem Content="Pilotes de fabricants" />
               </ComboBox>
-              <Button x:Name="RollbackButton" Content="Revenir au pilote précédent" Click="OnRollback" Margin="0,0,8,0"
-                      ToolTip="Le périphérique sélectionné reprend le pilote qu'il avait avant sa dernière mise à jour." />
-              <Button x:Name="RefreshInventoryButton" Content="Actualiser" Click="OnRefreshInventory" />
             </StackPanel>
-          </local:PageHeader>
-          <TextBlock DockPanel.Dock="Top" x:Name="InventorySummary" Foreground="{DynamicResource InkMuted}" Margin="0,0,0,10" />
+            <TextBlock x:Name="InventorySummary" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+          </DockPanel>
           <Border Style="{StaticResource Card}" Padding="0">
             <DataGrid x:Name="InventoryGrid" AutomationProperties.Name="Inventaire des pilotes"
                       AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"

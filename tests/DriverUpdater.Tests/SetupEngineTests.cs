@@ -92,6 +92,24 @@ public class SetupEngineTests : IDisposable
     }
 
     [Fact]
+    public void RemoveOthers_does_not_follow_a_link_out_of_the_folder()
+    {
+        var outside = Path.Combine(Path.GetTempPath(), "du-outside-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(outside);
+        File.WriteAllText(Path.Combine(outside, "keep.txt"), "x");
+        try
+        {
+            Directory.CreateSymbolicLink(Path.Combine(dir, "link"), outside);
+            PayloadFiles.RemoveOthers(dir, new(StringComparer.OrdinalIgnoreCase));
+            Assert.True(File.Exists(Path.Combine(outside, "keep.txt")));
+        }
+        finally
+        {
+            Directory.Delete(outside, recursive: true);
+        }
+    }
+
+    [Fact]
     public void RemoveAll_leaves_only_the_running_installer()
     {
         var self = Path.Combine(dir, "setup", "DriverUpdater-Setup.exe");

@@ -242,8 +242,8 @@ public sealed class SetupForm : Form
         Go(shown);
     }
 
-    /// <summary>The page on show and the first button of the foot: what the tests check for cut-off text.</summary>
-    internal (Control Page, Control Button) Inspect => (page switch { Page.Welcome => welcome, Page.Options => options, Page.Progress => progress, _ => done }, primary);
+    /// <summary>The page on show: what the tests check for cut-off text.</summary>
+    internal Control PageShown => page switch { Page.Welcome => welcome, Page.Options => options, Page.Progress => progress, _ => done };
 
     void Go(Page next)
     {
@@ -322,7 +322,6 @@ public sealed class SetupForm : Form
         var remove = uninstalling;
         bool startMenu = startMenuBox.Checked, desktop = desktopBox.Checked;
         running = true;
-        progressTitle.Text = Texts.T(remove ? "Désinstallation en cours" : "Installation en cours");
         BuildTasks(remove);
         Report(0);
         Go(Page.Progress);
@@ -351,14 +350,18 @@ public sealed class SetupForm : Form
         Go(Page.Done);
     }
 
-    void BuildTasks(bool remove) => tasks.Set(
-    [
-        Texts.T("Fermeture de Driver Updater"),
-        Texts.T(remove ? "Suppression des fichiers" : "Copie des fichiers"),
-        Texts.T("Raccourcis"),
-        Texts.T(remove ? "Retrait de Applications installées" : "Entrée dans Applications installées"),
-        Texts.T("Finalisation"),
-    ]);
+    void BuildTasks(bool remove)
+    {
+        progressTitle.Text = Texts.T(remove ? "Désinstallation en cours" : "Installation en cours");
+        tasks.Set(
+        [
+            Texts.T("Fermeture de Driver Updater"),
+            Texts.T(remove ? "Suppression des fichiers" : "Copie des fichiers"),
+            Texts.T("Raccourcis"),
+            Texts.T(remove ? "Retrait de Applications installées" : "Entrée dans Applications installées"),
+            Texts.T("Finalisation"),
+        ]);
+    }
 
     void Report(int percent)
     {

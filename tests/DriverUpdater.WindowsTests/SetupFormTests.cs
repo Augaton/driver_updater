@@ -64,11 +64,9 @@ public sealed class SetupFormTests
                 bitmap.Save(Path.Combine(folder, name + ".png"), ImageFormat.Png);
             }
 
-            // Nothing may be cut off: the page shown ends above the foot with the buttons.
-            var (shown, button) = form.Inspect;
-            var bottom = form.PointToClient(shown.PointToScreen(new Point(0, shown.PreferredSize.Height))).Y;
-            var foot = form.PointToClient(button.PointToScreen(Point.Empty)).Y;
-            Assert.True(bottom <= foot, $"{name} : la page descend jusqu'à {bottom}, les boutons commencent à {foot}.");
+            // Nothing may be cut off: the page fits in the room it has.
+            int needed = form.PageShown.PreferredSize.Height, room = form.PageShown.Height;
+            Assert.True(needed <= room, $"{name} : la page demande {needed} px de haut, elle en a {room}.");
         }
     }
 

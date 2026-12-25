@@ -79,6 +79,9 @@ public sealed class SmokeTests
                     var prefix = (language == "en" ? "en-" : "") + (light ? "light-" : "");
                     Save(Render(root, background), Path.Combine(folder, $"{prefix}{++index:00}-{tab.Name}.png"));
                     AssertAccessible(tab);
+                    // A title left without room by its own buttons wraps letter by letter and pushes the page out of sight.
+                    foreach (var header in Descendants((DependencyObject)tab.Content).OfType<PageHeader>().Where(h => h.IsVisible))
+                        Assert.True(header.ActualHeight < root.ActualHeight / 3, $"{tab.Name} : l'en-tête prend {header.ActualHeight:0} px de haut.");
                     if (language == "en") AssertNoFrenchLeft(root);
                     unreadable.AddRange(Unreadable(root, tab.Name));
                     unreadable.AddRange(UnreadableWhenUsed(root, tab.Name));
@@ -298,6 +301,9 @@ public sealed class SmokeTests
         {
             window.Tabs.SelectedItem = window.HomeTab;
             Settle(root);
+            // Only the text that ends with "…" may lack room, never the name of the cell or its figure.
+            foreach (var text in Descendants(tile).OfType<TextBlock>().Where(t => t.TextTrimming == TextTrimming.None))
+                Assert.True(LayoutInformation.GetLayoutClip(text) is null, $"Accueil : « {text.Text} » est coupé.");
             ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(tile).GetPattern(PatternInterface.Invoke)!).Invoke();
             Settle(root);
             Assert.Same(window.FindName((string)tile.Tag), window.Tabs.SelectedItem);

@@ -64,13 +64,15 @@ public static class PayloadFiles
     public static void RemoveOthers(string dir, HashSet<string> keep)
     {
         if (!Directory.Exists(dir)) return;
-        foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+        // Links are left alone, never followed: what they point to is not ours.
+        var ours = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
+        foreach (var file in Directory.EnumerateFiles(dir, "*", ours))
         {
             var relative = Path.GetRelativePath(dir, file);
             if (InSetupFolder(relative) || keep.Contains(relative)) continue;
             try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
-        foreach (var sub in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+        foreach (var sub in Directory.EnumerateDirectories(dir, "*", ours).OrderByDescending(d => d.Length))
         {
             if (InSetupFolder(Path.GetRelativePath(dir, sub)) || !Directory.Exists(sub)) continue;
             try { Directory.Delete(sub); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

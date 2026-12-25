@@ -254,5 +254,14 @@
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- What such a cell says, after its figure: cut with "…" when the window is narrow, whole in the tooltip. -->
+    <Style x:Key="StatusText" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    </Style>
   </Application.Resources>
 </Application>

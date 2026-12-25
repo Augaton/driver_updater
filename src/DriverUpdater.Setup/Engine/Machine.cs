@@ -145,14 +145,17 @@ public static class Machine
 
     /// <summary>
     /// The running installer sits in the folder being removed and cannot delete itself: a command waits for it to
-    /// end, then removes it and the folders left empty.
+    /// end, then removes it and the folders left empty. It runs from System32: started in the folder it removes, it
+    /// would hold it open, and started in a folder anyone can write to, it could find another "ping" there.
     /// </summary>
     public static void RemoveSelfLater(string exe)
     {
         var setupDir = Path.GetDirectoryName(exe)!;
+        var ping = Path.Combine(Environment.SystemDirectory, "ping.exe");
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
         {
-            Arguments = $"/d /c ping 127.0.0.1 -n 4 >nul & del /f /q \"{exe}\" & rmdir \"{setupDir}\" & rmdir \"{AppDir}\"",
+            WorkingDirectory = Environment.SystemDirectory,
+            Arguments = $"/d /c {ping} 127.0.0.1 -n 4 >nul & del /f /q \"{exe}\" & rmdir \"{setupDir}\" & rmdir \"{AppDir}\"",
             CreateNoWindow = true,
             UseShellExecute = false,
         })?.Dispose();

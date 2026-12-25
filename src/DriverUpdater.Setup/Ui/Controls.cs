@@ -227,9 +227,10 @@ sealed class InfoCard : Panel
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
         MinimumSize = new Size(Look.S(440), 0);
         Padding = new Padding(Look.S(44), Look.S(12), Look.S(14), Look.S(12));
+        // GrowAndShrink: the default only grows, from a panel's initial 100 pixels, and left every card that tall.
         var lines = new FlowLayoutPanel
         {
-            FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Location = new Point(Padding.Left, Padding.Top),
+            FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(Padding.Left, Padding.Top),
             BackColor = Look.Panel, Margin = Padding.Empty,
         };
         lines.Controls.Add(new Label

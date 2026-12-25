@@ -34,7 +34,7 @@
 
   <ItemGroup>
     <!-- Same package and version as the app (see its csproj): the single-file analyzer. -->
-    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.15" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- The app to install. Without it (a plain build, the tests) the installer still opens, and says it holds nothing. -->

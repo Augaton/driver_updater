@@ -273,7 +273,8 @@ public sealed class SetupForm : Form
             ? [Texts.T("Bienvenue"), Texts.T("Désinstallation"), Texts.T("Terminé")]
             : [Texts.T("Bienvenue"), Texts.T("Options"), Texts.T("Installation"), Texts.T("Terminé")];
         var current = uninstalling ? page switch { Page.Welcome => 0, Page.Progress => 1, _ => 2 } : (int)page;
-        if (page == Page.Done && failure is null) current = labels.Length; // all ticked
+        // At the end: all ticked, or stopped at the step that failed (the one before "Terminé").
+        if (page == Page.Done) current = failure is null ? labels.Length : labels.Length - 2;
         steps.Show(labels, current);
     }
 

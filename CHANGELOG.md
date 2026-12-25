@@ -14,6 +14,7 @@ version en tête des notes de la Release.
   de chaque page (`setup-*.png`). Une installation faite avec Inno Setup est reprise comme une mise à jour.
 - Installateur, page de bienvenue : la seconde carte passait sous les boutons. Chaque carte prend maintenant la
   hauteur de son texte. C'est ce qui faisait échouer la CI depuis l'arrivée de cet installateur.
+- Installateur, échec : l'étape qui a échoué n'est plus cochée, et « Terminé » n'est plus l'étape en cours.
 - Désinstallation : la commande qui efface le dernier fichier part de `System32` et appelle `ping` par son chemin.
   Lancée depuis le dossier de l'appli, elle le gardait ouvert et le laissait en place.
 - Mise à jour : un lien trouvé dans le dossier de l'appli n'est plus suivi quand les anciens fichiers sont effacés.
@@ -21,6 +22,7 @@ version en tête des notes de la Release.
   liste sortait de l'écran. La recherche et le filtre sont maintenant juste au-dessus de la liste.
 - Accueil : « Démarrage » n'est plus coupé dans une fenêtre étroite (le texte gris se raccourcit à sa place, entier
   dans l'info-bulle), et la barre de défilement ne passe plus sur le bouton « Analyser les pilotes ».
+  Les cases à cocher du rapport ne sont plus rognées.
 - Fabricants : le nom du périphérique garde au moins 150 px ; il tombait à 70 dans une fenêtre étroite.
 
 ## 0.14.1 — 8 décembre 2026

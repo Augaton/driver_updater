@@ -3,7 +3,9 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.18.0 — 26 décembre 2026
+
+Le BIOS vérifié pour HP, Acer, MSI et d'autres marques. Pas encore essayé sur un vrai PC.
 
 - Carte mère : « Vérifier le BIOS » couvre aussi les PC professionnels HP, dont la liste est lue chez HP, et les
   marques qui refusent les programmes ou n'ont pas de liste (Acer, MSI, HP grand public…), par le catalogue Microsoft.

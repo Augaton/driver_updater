@@ -505,7 +505,7 @@
                 <DataGridTextColumn Header="Périphérique" Binding="{Binding Name}" Width="1.6*" MinWidth="160" ElementStyle="{StaticResource AttentionText}" />
                 <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="100" />
                 <DataGridTextColumn Header="Fournisseur" Binding="{Binding Provider}" Width="*" MinWidth="100" />
-                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="125" />
+                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="125" MinWidth="102" />
                 <DataGridTextColumn Header="Date" Binding="{Binding DateText}" SortMemberPath="Date" Width="90" />
                 <DataGridTextColumn Header="Signé" Binding="{Binding SignedText}" Width="70" MinWidth="70" />
                 <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="110" ElementStyle="{StaticResource AttentionText}" />
@@ -921,7 +921,7 @@
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                       <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Click="OnStartupToggle" IsEnabled="{Binding CanSwitch}"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Center"
                                 AutomationProperties.Name="{Binding Title}" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>

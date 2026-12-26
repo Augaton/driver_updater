@@ -180,9 +180,10 @@ public sealed class SmokeTests
                 if (Descendants(header).OfType<TextBlock>().FirstOrDefault(t => t.IsVisible && t.Text.Length > 0) is not { } title) continue;
                 if (LayoutInformation.GetLayoutClip(title) is not null) yield return $"{page.Name} : la colonne « {title.Text} » est coupée";
                 if (row is null || header.Column.GetCellContent(row) is not { } cell) continue;
-                var text = cell as TextBlock ?? Descendants(cell).OfType<TextBlock>().FirstOrDefault(t => t.IsVisible);
-                if (text is null) continue;
-                double gap = text.TransformToAncestor(grid).Transform(default).X - title.TransformToAncestor(grid).Transform(default).X;
+                // The text, or the check box itself rather than the mark in it.
+                var shown = cell as TextBlock ?? Descendants(cell).OfType<FrameworkElement>().FirstOrDefault(e => e.IsVisible && e is TextBlock or CheckBox);
+                if (shown is null) continue;
+                double gap = shown.TransformToAncestor(grid).Transform(default).X - title.TransformToAncestor(grid).Transform(default).X;
                 if (Math.Abs(gap) > 1) yield return $"{page.Name} : la colonne « {title.Text} » est décalée de {gap:0.#} px";
             }
         }

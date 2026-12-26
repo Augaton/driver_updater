@@ -12,7 +12,8 @@ static class Program
         Log.Open(args.LogPath);
         if (args.Silent) return RunSilently(args); // no window: the CI test and scripts
 
-        ApplicationConfiguration.Initialize();
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new SetupForm(args));
         return 0;
     }

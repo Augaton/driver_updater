@@ -63,11 +63,11 @@ jobs:
       - name: Test
         run: dotnet test DriverUpdater.sln -c Release --no-build
 
-      # The window once more, in English: every section's captures, prefixed "en-".
+      # Both windows once more, in English: every section's captures, prefixed "en-".
       - name: English captures
         env:
           DRIVERUPDATER_LANG: en
-        run: dotnet test tests/DriverUpdater.WindowsTests -c Release --no-build --filter "FullyQualifiedName~Main_window_loads_and_every_section_renders|FullyQualifiedName~Every_page_of_the_wizard_renders"
+        run: dotnet test DriverUpdater.sln -c Release --no-build --filter "FullyQualifiedName~Main_window_loads_and_every_section_renders|FullyQualifiedName~Every_page_of_the_wizard_renders"
 
       # And in Windows' light theme, prefixed "light-": the readability check covers that palette too.
       - name: Light captures
@@ -121,14 +121,16 @@ jobs:
           Remove-Item publish -Recurse -Force
           Rename-Item publish-signed publish
 
-      # The app, zipped, goes inside the installer (src/DriverUpdater.Setup): one file to download.
+      # The app, packed, goes inside the installer (src/DriverUpdater.Setup): one file to download.
       - name: Installer
         run: |
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          [IO.Compression.ZipFile]::CreateFromDirectory("$PWD\publish", "$PWD\payload.zip", [IO.Compression.CompressionLevel]::SmallestSize, $false)
-          dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" "-p:PayloadZip=$PWD\payload.zip"
+          ./build/pack.ps1 publish app.lzms
+          dotnet publish src/DriverUpdater.Setup -c Release -o installer-out "-p:Version=$env:APP_VERSION" "-p:Payload=$PWD\app.lzms"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Rename-Item installer-out\DriverUpdater-Setup.exe "DriverUpdater-Setup-$env:APP_VERSION.exe"
+          $files = @(Get-ChildItem installer-out)
+          if ($files.Count -ne 1) { throw "L'installateur doit tenir en un seul fichier : $($files.Name -join ', ')" }
+          Rename-Item $files[0].FullName "DriverUpdater-Setup-$env:APP_VERSION.exe"
+          '{0:N1} Mo' -f ($files[0].Length / 1MB)
 
       - name: Sign the installer
         if: env.CAN_SIGN == 'true'
@@ -178,6 +180,11 @@ jobs:
           }
           Install install.log
           if (-not (Test-Path "$dir\DriverUpdater.exe")) { Get-Content install.log; throw "L'exe n'a pas été installé dans Program Files." }
+          # What comes out of the installer is what was published, to the byte.
+          foreach ($file in Get-ChildItem publish -Recurse -File) {
+            $installed = Join-Path $dir ([IO.Path]::GetRelativePath("$PWD\publish", $file.FullName))
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash $file.FullName).Hash) { throw "Fichier installé différent de celui publié : $installed" }
+          }
           if (-not (Test-Path "$dir\setup\DriverUpdater-Setup.exe")) { throw "La copie de l'installateur (bouton Modifier) manque." }
           if (-not (Test-Path $link)) { throw "Le raccourci du menu Démarrer manque." }
           if ((Get-ItemProperty $entry).DisplayVersion -ne $env:APP_VERSION) { throw "Applications installées n'indique pas la version $env:APP_VERSION." }

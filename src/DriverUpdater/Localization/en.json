@@ -46,6 +46,7 @@
  "L'empreinte de l'installateur manque dans SHA256SUMS.txt.": "The installer's checksum is missing from SHA256SUMS.txt.",
  "Téléchargement de {0}…": "Downloading {0}…",
  "L'installateur téléchargé ne correspond pas à son empreinte publiée : il n'est pas lancé.": "The downloaded installer does not match its published checksum: it is not started.",
+ "Un autre programme a modifié {0} : l'installateur n'est pas lancé.": "Another program changed {0}: the installer is not started.",
  "Dossier de sauvegarde refusé : {0}": "Backup folder refused: {0}",
  "La restauration a échoué (pnputil, code {0}).": "The restore failed (pnputil, code {0}).",
  "Générique": "Generic",

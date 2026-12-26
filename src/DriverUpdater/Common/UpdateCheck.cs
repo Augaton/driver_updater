@@ -149,13 +149,46 @@ public static class UpdateCheck
 /// <summary>
 /// A checked installer, held open for reading only: until it has started, no other program can
 /// rewrite, rename or delete it to slip something else into the administrator prompt.
+/// The same goes for "&lt;installer&gt;.config": the installer runs on Windows' own .NET Framework, which
+/// reads that file first, and it can name code to load. Ours says nothing, and is held too.
 /// </summary>
 public sealed class VerifiedInstaller(string path, FileStream locked) : IDisposable
 {
+    readonly FileStream config = HoldEmptyConfig(path + ".config");
+
     public string Path { get; } = path;
 
-    /// <summary>Starts it; it asks Windows for administrator rights itself.</summary>
-    public void Start() => Process.Start(new ProcessStartInfo(Path) { UseShellExecute = true });
+    /// <summary>
+    /// Starts it; it asks Windows for administrator rights itself. Returns once its window is there:
+    /// by then it has read what it reads beside it, and the files can be let go.
+    /// </summary>
+    public void Start()
+    {
+        using var setup = Process.Start(new ProcessStartInfo(Path) { UseShellExecute = true });
+        try
+        {
+            setup?.WaitForInputIdle(10_000);
+        }
+        catch (InvalidOperationException)
+        {
+            // Already closed, or Windows does not let us watch it: it has started all the same.
+        }
+    }
 
-    public void Dispose() => locked.Dispose();
+    public void Dispose()
+    {
+        config.Dispose();
+        locked.Dispose();
+    }
+
+    static FileStream HoldEmptyConfig(string file)
+    {
+        const string empty = "<configuration/>";
+        File.WriteAllText(file, empty);
+        // Read back through the handle that keeps it locked, like the installer: what was checked is what is there.
+        var held = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (new StreamReader(held).ReadToEnd() == empty) return held;
+        held.Dispose();
+        throw new InvalidOperationException(L.F("Un autre programme a modifié {0} : l'installateur n'est pas lancé.", file));
+    }
 }

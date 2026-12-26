@@ -97,9 +97,6 @@
         "dependencies": {
           "System.Management": "[10.0.16, )"
         }
-      },
-      "DriverUpdater-Setup": {
-        "type": "Project"
       }
     }
   }

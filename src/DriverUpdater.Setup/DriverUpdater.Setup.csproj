@@ -1,12 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The installer: one window in four pages (Ui/SetupForm, Windows Forms: it needs no native DLL, so nothing is unpacked at start), and the engine that copies the app
-       (Engine/). The app itself travels inside it as a zip, built by the CI and given here:
-       dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 -p:PayloadZip=payload.zip -->
+  <!-- The installer: one window in four pages (Ui/SetupForm, Windows Forms), and the engine that copies the app (Engine/).
+       It runs on the .NET Framework that is part of Windows: with a .NET of its own, as the app has, two of them would
+       travel in the download. The app itself travels inside it, packed by build/pack.ps1 and given here:
+       dotnet publish src/DriverUpdater.Setup -c Release -p:Payload=<the packed app> -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 4.7.2 or later comes with Windows 11, and with Windows 10 since version 1803. -->
+    <TargetFramework>net472</TargetFramework>
+    <!-- The app is a 64-bit one: so are Program Files and the registry the installer writes to. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DriverUpdater-Setup</AssemblyName>
@@ -14,32 +20,27 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\DriverUpdater\app.ico</ApplicationIcon>
     <Product>Driver Updater</Product>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
-    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
-    <!-- One scale for the whole window (Look.Scale): the layout is drawn by hand. -->
-    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-    <ApplicationVisualStyles>true</ApplicationVisualStyles>
-    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <!-- One file to download: nothing beside it. -->
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
   </PropertyGroup>
 
   <ItemGroup>
-    <Using Include="System.IO" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.IO.Compression" />
+    <!-- What to compile against. Named here: left to itself, the SDK only adds it where Visual Studio is missing, and
+         packages.lock.json would not be the same on every machine. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="DriverUpdater.WindowsTests" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Same package and version as the app (see its csproj): the single-file analyzer. -->
-    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" PrivateAssets="all" />
+    <InternalsVisibleTo Include="DriverUpdater.SetupTests" />
   </ItemGroup>
 
   <!-- The app to install. Without it (a plain build, the tests) the installer still opens, and says it holds nothing. -->
-  <ItemGroup Condition="'$(PayloadZip)' != ''">
-    <EmbeddedResource Include="$(PayloadZip)" LogicalName="DriverUpdater.Setup.Payload.zip" />
+  <ItemGroup Condition="'$(Payload)' != ''">
+    <EmbeddedResource Include="$(Payload)" LogicalName="DriverUpdater.Setup.Payload" />
   </ItemGroup>
 
 </Project>

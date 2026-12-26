@@ -5,7 +5,7 @@ version en tête des notes de la Release.
 
 ## Prochaine version
 
-Pilotes et logiciels en même temps, BIOS et firmwares. Pas encore essayé sur un vrai PC.
+Pilotes et logiciels en même temps, BIOS et firmwares, et un installateur plus léger. Pas encore essayé sur un vrai PC.
 
 - Mettre à jour les pilotes ne bloque plus les logiciels, et inversement : recherche, mise à jour, désinstallation et
   composants de jeu continuent pendant l'installation d'un pilote. Chaque opération a sa ligne en bas de la fenêtre,
@@ -24,6 +24,10 @@ Pilotes et logiciels en même temps, BIOS et firmwares. Pas encore essayé sur u
 - Un firmware n'est plus jamais installé par un paquet du catalogue, par la restauration d'une sauvegarde, ni par
   « Revenir au pilote précédent ».
 - Carte mère : un PC Alienware a le lien vers l'assistance de Dell.
+- L'installateur se sert du .NET Framework déjà présent dans Windows au lieu d'emporter un second .NET, et l'appli y
+  est compressée d'un bloc : 49 Mo à télécharger au lieu de 119. L'appli installée est la même.
+- Mise à jour depuis l'appli : elle verrouille aussi le fichier de configuration que Windows lit à côté de
+  l'installateur, pour qu'aucun autre programme ne s'y glisse avant l'autorisation administrateur.
 
 ## 0.16.0 — 26 décembre 2026
 

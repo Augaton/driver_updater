@@ -159,8 +159,8 @@ fait et, pour chaque réglage, pourquoi.
 ## Installation
 
 1. Télécharge `DriverUpdater-Setup-<version>.exe` dans les
-   [Releases](https://github.com/Augaton/driver_updater/releases/latest), pour Windows 10 et 11 en
-   64 bits. Il installe l'appli dans `C:\Program Files\Driver Updater` et l'ajoute au menu
+   [Releases](https://github.com/Augaton/driver_updater/releases/latest), pour Windows 10 (1803 ou
+   plus récent) et 11 en 64 bits. Il installe l'appli dans `C:\Program Files\Driver Updater` et l'ajoute au menu
    Démarrer, en français sur un Windows français, en anglais sinon.
 2. S'il n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » :
    « Informations complémentaires », puis « Exécuter quand même ».
@@ -291,8 +291,9 @@ construisent et ne tournent que sous Windows ; la logique portable se teste auss
 ```sh
 dotnet build DriverUpdater.sln -c Release
 dotnet publish src/DriverUpdater -c Release -p:PublishProfile=win-x64   # l'exe dans publish\
-# l'installateur : l'appli publiée, zippée, y est intégrée (voir l'étape « Installer » de la CI)
-dotnet publish src/DriverUpdater.Setup -c Release -p:PublishProfile=win-x64 -p:PayloadZip=<zip de publish\>
+# l'installateur, dans installer-out\ : l'appli publiée y est intégrée, compressée (PowerShell 7)
+./build/pack.ps1 publish app.lzms
+dotnet publish src/DriverUpdater.Setup -c Release -o installer-out "-p:Payload=$PWD\app.lzms"
 ```
 
 Tests, ceux que la CI passe :
@@ -310,8 +311,10 @@ français, en anglais et en thème clair. Le détail est dans [CONTRIBUTING.md](
 
 Driver Updater est écrit en C# avec WPF et le thème Fluent de .NET 10. Ses deux dépendances NuGet
 viennent de Microsoft : `System.Management` (WMI) et l'analyseur de la publication en un seul
-fichier. L'installateur est un assistant Windows Forms maison (`src/DriverUpdater.Setup`, sans DLL native à déballer) : le même projet pour
-la fenêtre et pour la copie des fichiers.
+fichier. L'installateur est un assistant Windows Forms maison (`src/DriverUpdater.Setup`) : le même
+projet pour la fenêtre et pour la copie des fichiers. Il tourne sur le .NET Framework 4.7.2 et
+déballe l'appli avec la compression de Windows (LZMS), tous deux déjà dans Windows : il ne pèse
+que ce que pèse l'appli.
 
 | Dossier de `src/DriverUpdater` | Rôle |
 |---|---|
@@ -325,8 +328,9 @@ la fenêtre et pour la copie des fichiers.
 | `Localization/` | `en.json`, l'anglais de chaque texte français |
 
 Ailleurs : `src/DriverUpdater.Setup` (l'installateur), `installer/art/make-art.py` (dessine l'icône),
-`tests/DriverUpdater.Tests` (logique portable) et `tests/DriverUpdater.WindowsTests` (sur le vrai
-Windows).
+`build/` (empaquetage et signature), `tests/DriverUpdater.Tests` (logique portable),
+`tests/DriverUpdater.WindowsTests` (l'appli sur le vrai Windows) et `tests/DriverUpdater.SetupTests`
+(l'installateur sur le vrai Windows).
 
 ## Contribuer
 

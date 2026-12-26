@@ -16,7 +16,7 @@ public sealed record SetupArgs(bool Uninstall, bool Silent, string? LogPath)
             var arg = raw.TrimStart('/', '-');
             if (arg.Equals("uninstall", StringComparison.OrdinalIgnoreCase)) uninstall = true;
             else if (arg.Equals("verysilent", StringComparison.OrdinalIgnoreCase) || arg.Equals("silent", StringComparison.OrdinalIgnoreCase)) silent = true;
-            else if (arg.StartsWith("log=", StringComparison.OrdinalIgnoreCase) && arg.Length > 4) log = arg[4..].Trim('"');
+            else if (arg.StartsWith("log=", StringComparison.OrdinalIgnoreCase) && arg.Length > 4) log = arg.Substring(4).Trim('"');
         }
         return new SetupArgs(uninstall, silent, log);
     }

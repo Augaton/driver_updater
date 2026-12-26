@@ -122,6 +122,7 @@ public sealed class SmokeTests
                     }
                 }
                 DriveLikeAUser(window, root);
+                if (language == "fr") SaveForReadme(window, root, background, Path.Combine(folder, "docs"), light ? "clair" : "sombre");
                 window.Close();
                 Assert.True(misplaced.Count == 0, "Mal placé :\n" + string.Join("\n", misplaced));
                 // With or without a scroll bar, every page has the same width: its buttons do not move from one to the next.
@@ -434,14 +435,67 @@ public sealed class SmokeTests
         }
     }
 
+    // The README's pictures, to copy from the artifact into docs/. The dashboard shows an example PC, the same at
+    // each version: the machine this runs on is a virtual one, with nothing to update.
+    static void SaveForReadme(MainWindow window, FrameworkElement root, Brush background, string folder, string theme)
+    {
+        static ReportRow Row(string name, string kind, string version, string date, string source = "", string offer = "") => new()
+        {
+            Device = new DeviceDriver
+            {
+                DeviceId = name, Name = name, Class = kind, Provider = "", Version = version, Date = DateTime.ParseExact(date, "dd/MM/yyyy", null),
+                Signed = true, Problem = 0, InfName = "", HardwareIds = [],
+            },
+            Verdict = offer.Length > 0 ? Verdict.Update : Verdict.UpToDate,
+            Offer = offer.Length > 0 ? new DriverOffer(name, source, null, null, offer) : null,
+            Selected = offer.Length > 0 && source != DriverOffer.Nvidia,
+        };
+        window.PcTitle.Text = "LENOVO Legion T5";
+        window.PcSummary.Text = "BIOS M50KT40A (14/05/2026)\nNVIDIA GeForce RTX 4070\n32 Go de mémoire, 24 cœurs logiques";
+        window.CrashNotice.Visibility = Visibility.Collapsed;
+        window.report =
+        [
+            Row("Intel(R) Ethernet Connection I219-V", "Net", "12.19.2.45", "12/03/2026", DriverOffer.WindowsUpdate, "12.19.2.60 — 03/11/2026"),
+            Row("NVIDIA GeForce RTX 4070", "Display", "32.0.16.2088", "18/11/2026", DriverOffer.Nvidia, "621.50 — 15/12/2026 (page Carte graphique)"),
+            Row("Realtek High Definition Audio", "MEDIA", "6.0.9549.1", "28/10/2025", DriverOffer.Catalog, "6.0.9800.1 — 20/10/2026"),
+            Row("Contrôleur NVM Express standard", "SCSIAdapter", "10.0.26100.1150", "21/06/2006"),
+            Row("Intel(R) Management Engine Interface", "System", "2514.7.16.0", "02/04/2026"),
+            Row("Intel(R) Serial IO I2C Host Controller", "System", "30.100.2417.30", "23/04/2026"),
+            Row("Intel(R) Wi-Fi 6E AX211 160MHz", "Net", "23.160.0.4", "08/09/2026"),
+            .. Enumerable.Range(0, 24).Select(_ => Row("13th Gen Intel(R) Core(TM) i7-13700F", "Processor", "10.0.26100.1150", "21/04/2009")),
+        ];
+        window.ShowReport();
+        window.ScanStatus.Text = "Analyse du 26/12 à 10:30. Tout ce qui est à mettre à jour est coché.";
+        (window.TileSoftwareValue.Text, window.TileSoftwareText.Text) = ("4", "logiciels à mettre à jour");
+        (window.TileStartupValue.Text, window.TileStartupText.Text) = ("11", "lancés avec Windows");
+        (window.TileSecurityValue.Text, window.TileSecurityText.Text) = ("OK", "antivirus et pare-feu actifs");
+        (window.TileDisksValue.Text, window.TileDisksText.Text) = ("OK", "2 disques en bon état");
+        window.StatusText.Text = "Analyse terminée : 3 pilotes à mettre à jour. Pilote NVIDIA plus récent : il s'installe depuis la page Carte graphique.";
+
+        // As large as the window opens on a PC: the pipeline's screen has no room for it, and Windows shrinks it there.
+        // A canvas lets what it holds be larger than itself.
+        window.Content = null;
+        (root.Width, root.Height) = (1224, 761);
+        window.Content = new Canvas { Children = { root } };
+
+        Directory.CreateDirectory(folder);
+        foreach (var (page, name) in new[] { (window.HomeTab, "accueil"), (window.TuningTab, "reglages") })
+        {
+            window.Tabs.SelectedItem = page;
+            Settle(root);
+            Assert.Equal(new Size(1224, 761), root.RenderSize);
+            Save(Render(root, background, scale: 2), Path.Combine(folder, $"{name}-{theme}.png")); // sharp on a dense screen
+        }
+    }
+
     // The window's content as it is on screen, clipped to the window like the user sees it.
-    static RenderTargetBitmap Render(FrameworkElement root, Brush background)
+    static RenderTargetBitmap Render(FrameworkElement root, Brush background, int scale = 1)
     {
         var size = new Size(root.ActualWidth, root.ActualHeight);
         var backdrop = new DrawingVisual();
         using (var drawing = backdrop.RenderOpen())
             drawing.DrawRectangle(background, null, new Rect(size));
-        var bitmap = new RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap((int)size.Width * scale, (int)size.Height * scale, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         bitmap.Render(backdrop);
         bitmap.Render(root);
         return bitmap;

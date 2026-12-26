@@ -94,8 +94,9 @@ Restauration d'une sauvegarde : le dossier vérifié, les pilotes listés
 La CI (`.github/workflows/build.yml`) tourne sur Windows à chaque push, chaque pull request et
 chaque semaine, pour les correctifs de .NET et les vulnérabilités nouvellement publiées. Elle
 compile, lance tous les tests, publie l'appli, la glisse dans l'installateur, puis l'installe, le
-répare et le désinstalle pour de vrai. Les captures de chaque page sont jointes à chaque exécution (artefact
-`screenshots`).
+répare et le désinstalle pour de vrai. Les captures de chaque page sont jointes à chaque exécution
+(artefact `screenshots`). Son dossier `docs` contient les images du README, sur un PC d'exemple :
+copie-les dans `docs/` quand l'interface a changé.
 
 Pour publier une version, change `<Version>` dans `Directory.Build.props`,
 décris ce qui change dans [CHANGELOG.md](CHANGELOG.md) sous un titre `## <version> — <date>`,

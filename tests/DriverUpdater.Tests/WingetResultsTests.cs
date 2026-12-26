@@ -14,7 +14,7 @@ public sealed class WingetResultsTests
 
     [Fact]
     public void An_open_program_is_said_in_words() =>
-        Assert.Equal("Discord (le programme est ouvert : fermez-le puis réessayez)",
+        Assert.Equal("Discord (le programme est ouvert\u00A0: fermez-le puis réessayez)",
             WingetResults.Failure("Discord", unchecked((int)0x8A150101)));
 
     [Fact]

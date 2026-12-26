@@ -10,7 +10,7 @@ public sealed class RepairPassTests
 
     [Fact]
     public void A_restart_from_either_is_said() =>
-        Assert.Equal("Terminé : redémarrez l'ordinateur.", Pass(3010, 0).Verdict);
+        Assert.Equal("Terminé\u00A0: redémarrez l'ordinateur.", Pass(3010, 0).Verdict);
 
     [Fact]
     public void A_dism_failure_is_named_in_hexadecimal() =>

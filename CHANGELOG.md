@@ -3,6 +3,23 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Finitions de l'interface, d'après les captures de la CI.
+
+- Tableaux : le texte ne colle plus au bord de la carte, et chaque titre de colonne est aligné sur ses cellules.
+- Réglages : une option laissée comme Windows l'a mise porte un rond gris et non plus un triangle d'alerte, gardé
+  pour ce qui est vraiment à corriger. « Déjà réglé » est un texte, plus un bouton grisé.
+- Textes : les nombres s'accordent (« 1 pilote installé », « 3 pilotes installés ») au lieu de « pilote(s) », et une
+  ligne ne se coupe plus après « ou avant : ; ? !.
+- Cartes : plus de ligne vide quand il n'y a rien à dire, ni de trait sans rien au-dessus. Les « Faux boosts » ont
+  leur carte, comme les autres pages.
+- Désinstaller : la recherche passe au-dessus de la liste, et le titre tient sur une ligne.
+- Anciennes versions et Composants de jeu : la carte vide dit quoi faire, ou ce qui est en cours.
+- Sauvegarde : « Sauvegarder… » est à droite, comme l'action principale des autres pages.
+- Menu : un trait sépare Journal et Paramètres du groupe « Logiciels ».
+- Pages : le contenu garde sa largeur, que la barre de défilement soit là ou non.
+
 ## 0.15.1 — 26 décembre 2026
 
 Corrections trouvées en relisant le code et les captures de la CI. Des tests couvrent winget, le catalogue, les

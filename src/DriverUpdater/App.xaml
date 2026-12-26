@@ -30,6 +30,22 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
       <Setter Property="Padding" Value="0,12" />
+      <Style.Triggers>
+        <!-- The first one has nothing above to be told apart from. -->
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+          <Setter Property="BorderThickness" Value="0" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- The list of those rows, last in its card: the last row's own padding is not added to the card's. -->
+    <Style x:Key="CardRows" TargetType="ItemsControl">
+      <Setter Property="Margin" Value="0,0,0,-12" />
+      <Style.Triggers>
+        <Trigger Property="HasItems" Value="False">
+          <Setter Property="Margin" Value="0" />
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <Style x:Key="Heading" TargetType="TextBlock">
@@ -55,18 +71,33 @@
     </Style>
 
     <!-- Text in a table, centered on the row's height: level with the check box or state beside it, where the
-         default style sticks it to the top. Too long for its column, it ends with "…" and its tooltip gives it
+         default style sticks it to the top, and level with the column's title (the theme's key, below). Too long for its column, it ends with "…" and its tooltip gives it
          whole. MainWindow gives this style to every text column without one of its own; the others build on it. -->
     <Style x:Key="CellText" TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
       <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="8,0,4,0" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
       <EventSetter Event="ToolTipOpening" Handler="OnCellToolTipOpening" />
     </Style>
+    <Thickness x:Key="DataGridColumnHeaderPadding">8,0,4,0</Thickness>
 
     <Style x:Key="Muted" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
       <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- What an action found or did, said under it: takes no room until there is something to say. -->
+    <Style x:Key="Result" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="MutedResult" TargetType="TextBlock" BasedOn="{StaticResource Result}">
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
     </Style>
 
     <!-- The pages: a TabControl without its strip. The sidebar tree is the only menu (MainWindow.Nav.cs).
@@ -91,6 +122,12 @@
       <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
       <Setter Property="Margin" Value="0,0,-24,0" />
       <Setter Property="Padding" Value="0,0,24,0" />
+      <Style.Triggers>
+        <!-- The bar takes its 12 px out of that margin: the page keeps its width, whether it scrolls or not. -->
+        <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+          <Setter Property="Padding" Value="0,0,12,0" />
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <!-- A page inherits its TabItem's Foreground: the text color, not the classic theme's black. -->
@@ -173,16 +210,22 @@
       <Setter Property="FocusVisualStyle" Value="{x:Null}" />
       <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
       <Setter Property="FontSize" Value="14" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TreeViewItem">
-            <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                    CornerRadius="4" Margin="12,1" Padding="13,7">
-              <Grid>
-                <Border x:Name="Bar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                        Margin="-13,0,0,0" Background="{DynamicResource Accent}" Visibility="Hidden" />
-                <ContentPresenter ContentSource="Header" />
-              </Grid>
+            <!-- The outer border is the line above the pages that follow the last branch (MainWindow.Nav.cs). -->
+            <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+              <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                      CornerRadius="4" Margin="12,1" Padding="13,7">
+                <Grid>
+                  <Border x:Name="Bar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                          Margin="-13,0,0,0" Background="{DynamicResource Accent}" Visibility="Hidden" />
+                  <ContentPresenter ContentSource="Header" />
+                </Grid>
+              </Border>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">

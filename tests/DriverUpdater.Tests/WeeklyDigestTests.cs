@@ -11,7 +11,7 @@ public sealed class WeeklyDigestTests
         var news = WeeklyDigest.Compute(["a", "b"], new HashSet<string> { "a" }, "617.42", "617.42", ["git@2.52"], None);
 
         Assert.True(news.HasNew);
-        Assert.Equal("2 pilote(s) Windows Update, pilote NVIDIA 617.42, 1 logiciel(s)", news.Message);
+        Assert.Equal("2 pilotes Windows Update, pilote NVIDIA 617.42, 1 logiciel", news.Message);
     }
 
     [Fact]

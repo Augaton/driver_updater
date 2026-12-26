@@ -43,7 +43,7 @@ public partial class MainWindow
 
     void ShowSoftware(UpgradeList found)
     {
-        SoftwareNote.Text = L.F("winget a coupé le nom de {0} autre(s) logiciel(s) à mettre à jour : ils ne peuvent pas être désignés d'ici. « winget upgrade », dans un terminal assez large, les montre en entier.", found.Unreadable);
+        SoftwareNote.Text = L.F("winget a coupé le nom de {0} autre(s) logiciel(s) à mettre à jour, impossible(s) à désigner d'ici. « winget upgrade », dans un terminal assez large, montre les noms en entier.", found.Unreadable);
         SoftwareNote.Visibility = found.Unreadable > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowSoftware(found.Updates);
     }
@@ -67,7 +67,7 @@ public partial class MainWindow
             SetStatus(L.T("Cochez au moins un logiciel."));
             return;
         }
-        if (Ask(L.F("Ne plus proposer {0} logiciel(s) ?\n\nwinget les épingle : ils ne sont plus proposés, ici, par la vérification hebdomadaire ni par « winget upgrade --all ». ", selected.Count) +
+        if (Ask(L.F("Ne plus proposer {0} logiciel(s) ?\n\nÉpinglé(s) dans winget : plus proposé(s) ici, ni par la vérification hebdomadaire, ni par « winget upgrade --all ». ", selected.Count) +
                 L.T("« Réafficher les logiciels écartés » les fait revenir.")) != MessageBoxResult.Yes)
             return;
 
@@ -107,7 +107,7 @@ public partial class MainWindow
             Journal.Add(Journal.Software, L.F("{0} logiciel(s) de nouveau proposé(s) par winget.", ids.Count - failed.Count));
             ShowPinned();
             upgrades = null; // the next look asks winget again
-            return L.F("{0} logiciel(s) de nouveau proposé(s) : « Rechercher » les montre.", ids.Count - failed.Count)
+            return L.F("{0} logiciel(s) de nouveau proposé(s) : « Rechercher » le(s) montre.", ids.Count - failed.Count)
                    + (failed.Count > 0 ? L.F(" Échec : {0}.", string.Join(", ", failed)) + L.T(" Ils restent dans la liste : réessayez, ou retirez l'épinglage à la main avec « winget pin remove --id … ».") : "");
         });
     }
@@ -117,7 +117,7 @@ public partial class MainWindow
     {
         int count = Settings.SoftwarePinned.Count;
         PinnedPanel.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        PinnedText.Text = L.F("{0} logiciel(s) écarté(s) : winget ne les propose plus.", count);
+        PinnedText.Text = L.F("{0} logiciel(s) que winget ne propose plus.", count);
     }
 
     async void OnUpgradeSoftware(object sender, RoutedEventArgs e)
@@ -166,7 +166,7 @@ public partial class MainWindow
                     ? L.F("{0} logiciel(s) mis à jour.", done.Count)
                     : L.F("{0} sur {1} mis à jour. Échec : {2}.", done.Count, selected.Count, string.Join(", ", failed)))
                    + (restart ? L.T(" Redémarrez le PC pour terminer.") : "")
-                   + (i < selected.Count ? L.F(" Arrêté avant les {0} autre(s).", selected.Count - i) : "");
+                   + (i < selected.Count ? L.F(" Arrêté : {0} restant(s).", selected.Count - i) : "");
         });
     }
 
@@ -281,9 +281,9 @@ public partial class MainWindow
             leftovers = leftovers.Where(l => System.IO.Directory.Exists(l.Path)).ToList();
             LeftoverList.ItemsSource = leftovers;
             RecycleButton.Visibility = leftovers.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (recycled > 0) Journal.Add(Journal.Cleanup, L.F("{0} dossier(s) mis à la corbeille : vous pouvez les y récupérer.", recycled));
+            if (recycled > 0) Journal.Add(Journal.Cleanup, L.F("{0} dossier(s) mis à la corbeille : récupérable(s) depuis celle-ci.", recycled));
             return recycled == selected.Count
-                ? L.F("{0} dossier(s) mis à la corbeille : vous pouvez les y récupérer.", recycled)
+                ? L.F("{0} dossier(s) mis à la corbeille : récupérable(s) depuis celle-ci.", recycled)
                 : L.F("{0} dossier(s) sur {1} mis à la corbeille ; les autres sont restés en place.", recycled, selected.Count);
         });
     }

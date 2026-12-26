@@ -70,6 +70,8 @@ public sealed class SmokeTests
                 var root = (FrameworkElement)window.Content;
                 var background = (Brush)app.Resources["Void"];
                 var unreadable = new List<string>();
+                var misplaced = new List<string>();
+                var widths = new Dictionary<string, double>();
                 int index = 0;
                 foreach (var tab in pages.Where(t => t.Name.Length > 0))
                 {
@@ -82,6 +84,8 @@ public sealed class SmokeTests
                     // A title left without room by its own buttons wraps letter by letter and pushes the page out of sight.
                     foreach (var header in Descendants((DependencyObject)tab.Content).OfType<PageHeader>().Where(h => h.IsVisible))
                         Assert.True(header.ActualHeight < root.ActualHeight / 3, $"{tab.Name} : l'en-tête prend {header.ActualHeight:0} px de haut.");
+                    misplaced.AddRange(Misplaced(tab));
+                    if (tab.Content is ScrollViewer { Content: FrameworkElement page }) widths[tab.Name] = Math.Round(page.ActualWidth);
                     if (language == "en") AssertNoFrenchLeft(root);
                     unreadable.AddRange(Unreadable(root, tab.Name));
                     unreadable.AddRange(UnreadableWhenUsed(root, tab.Name));
@@ -95,6 +99,9 @@ public sealed class SmokeTests
                 }
                 DriveLikeAUser(window, root);
                 window.Close();
+                Assert.True(misplaced.Count == 0, "Mal placé :\n" + string.Join("\n", misplaced));
+                // With or without a scroll bar, every page has the same width: its buttons do not move from one to the next.
+                Assert.True(widths.Values.Distinct().Count() == 1, "Largeurs de page : " + string.Join(", ", widths));
                 Assert.True(unreadable.Count == 0, "Texte peu lisible sur son fond :\n" + string.Join("\n", unreadable.Distinct()));
             }
             catch (Exception e)
@@ -153,6 +160,31 @@ public sealed class SmokeTests
             var peer = UIElementAutomationPeer.CreatePeerForElement(element);
             Assert.False(string.IsNullOrWhiteSpace(peer?.GetName()),
                 $"Page « {page.Header} » : un {element.GetType().Name} sans nom accessible ({(element as ContentControl)?.Content}).");
+        }
+    }
+
+    // What a look at the captures would catch: a page title on two lines because its buttons leave it
+    // no room, a column title cut short, or not level with the texts under it.
+    static IEnumerable<string> Misplaced(TabItem page)
+    {
+        foreach (var header in Descendants((DependencyObject)page.Content).OfType<PageHeader>().Where(h => h.IsVisible))
+        {
+            var title = Descendants(header).OfType<TextBlock>().First(t => t.Text == header.Title);
+            if (title.ActualHeight > title.FontSize * 2) yield return $"{page.Name} : le titre « {title.Text} » prend deux lignes";
+        }
+        foreach (var grid in Descendants((DependencyObject)page.Content).OfType<DataGrid>().Where(g => g.IsVisible))
+        {
+            var row = Descendants(grid).OfType<DataGridRow>().FirstOrDefault(r => r.IsVisible);
+            foreach (var header in Descendants(grid).OfType<DataGridColumnHeader>().Where(h => h.IsVisible && h.Column is not null))
+            {
+                if (Descendants(header).OfType<TextBlock>().FirstOrDefault(t => t.IsVisible && t.Text.Length > 0) is not { } title) continue;
+                if (LayoutInformation.GetLayoutClip(title) is not null) yield return $"{page.Name} : la colonne « {title.Text} » est coupée";
+                if (row is null || header.Column.GetCellContent(row) is not { } cell) continue;
+                var text = cell as TextBlock ?? Descendants(cell).OfType<TextBlock>().FirstOrDefault(t => t.IsVisible);
+                if (text is null) continue;
+                double gap = text.TransformToAncestor(grid).Transform(default).X - title.TransformToAncestor(grid).Transform(default).X;
+                if (Math.Abs(gap) > 1) yield return $"{page.Name} : la colonne « {title.Text} » est décalée de {gap:0.#} px";
+            }
         }
     }
 

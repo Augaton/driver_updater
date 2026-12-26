@@ -260,9 +260,9 @@ public partial class MainWindow
 
     // The tiles follow what is done on the other pages, not only the last analysis.
     (string Value, string Text) SoftwareTile() =>
-        (software.Count.ToString(), software.Count == 0 ? L.T("logiciels à jour") : L.T("logiciel(s) à mettre à jour"));
+        (software.Count.ToString(), software.Count == 0 ? L.T("logiciels à jour") : L.F("logiciel(s) à mettre à jour", software.Count));
 
-    (string Value, string Text) StartupTile() => (startupEntries.Count(s => s.Enabled).ToString(), L.T("programmes lancés avec Windows"));
+    (string Value, string Text) StartupTile() => (startupEntries.Count(s => s.Enabled).ToString(), L.T("lancés avec Windows"));
 
     void ShowSoftwareTile() => (TileSoftwareValue.Text, TileSoftwareText.Text) = SoftwareTile();
 
@@ -290,7 +290,7 @@ public partial class MainWindow
         var reading = LoadSecurity(askWindowsUpdate);
         if (askWindowsUpdate) fullSecurity = reading;
         if (await reading is not { } state) return ("!", L.T("lecture impossible"));
-        return state.Problems.Count > 0 ? (state.Problems.Count.ToString(), L.T("point(s) à régler"))
+        return state.Problems.Count > 0 ? (state.Problems.Count.ToString(), L.F("point(s) à régler", state.Problems.Count))
             : askWindowsUpdate ? ("OK", L.T("antivirus, pare-feu et Windows à jour"))
             : ("OK", L.T("antivirus et pare-feu actifs"));
     });

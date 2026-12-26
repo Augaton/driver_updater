@@ -303,7 +303,7 @@
       <TabItem x:Name="DriversTab" Header="Windows Update" Tag="&#xE895;">
         <DockPanel>
           <local:PageHeader DockPanel.Dock="Top" Title="Mises à jour de pilotes"
-                            Description="Source : Windows Update, pilotes signés et validés par Microsoft pour votre PC. Les « facultatifs » ne servent qu'à corriger un problème précis : ils sont décochés par défaut."
+                            Description="Source : Windows Update, pilotes signés et validés par Microsoft pour votre PC. Les « facultatifs » ne servent qu'à corriger un problème précis, et un « firmware » (BIOS, composant) ne s'annule pas : ils sont décochés par défaut."
                             Note="Installer et masquer demandent l'autorisation administrateur.">
             <StackPanel Orientation="Horizontal">
               <Button x:Name="SearchButton" Content="Rechercher" Click="OnSearch" Margin="0,0,8,0" />
@@ -451,7 +451,10 @@
         <ScrollViewer Style="{StaticResource PageScroll}">
           <StackPanel>
             <local:PageHeader Title="BIOS et carte mère"
-                              Description="Windows Update livre les BIOS avec des mois de retard, ou pas du tout : l'outil ou le site du fabricant est la bonne source. Un BIOS à jour corrige des failles de sécurité et la stabilité de la mémoire ; mettez-le à jour depuis l'outil du fabricant, branché sur secteur." />
+                              Description="Windows Update livre les BIOS avec des mois de retard, ou pas du tout : l'outil ou le site du fabricant est la bonne source. Un BIOS à jour corrige des failles de sécurité et la stabilité de la mémoire ; mettez-le à jour depuis l'outil du fabricant, branché sur secteur."
+                              Note="Vérifier envoie le modèle du PC à son fabricant (Lenovo, Dell ou ASUS), rien d'autre.">
+              <Button x:Name="BiosCheckButton" Content="Vérifier le BIOS" Click="OnBiosCheck" />
+            </local:PageHeader>
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock x:Name="HardwareStatus" Style="{StaticResource MutedResult}" />
@@ -471,6 +474,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <TextBlock x:Name="BiosStatus" Style="{StaticResource Muted}" Margin="0,8,0,0"
+                           Text="« Vérifier le BIOS » compare cette version à la dernière du fabricant, comme chaque analyse des pilotes." />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -663,7 +668,7 @@
         <ScrollViewer Style="{StaticResource PageScroll}">
           <StackPanel>
             <local:PageHeader Title="Sauvegarde des pilotes"
-                              Description="Copie dans un dossier tous les pilotes installés par les fabricants, ceux que Windows ne fournit pas lui-même. Après une réinstallation de Windows, « Restaurer » les remet en une fois."
+                              Description="Copie dans un dossier tous les pilotes installés par les fabricants, ceux que Windows ne fournit pas lui-même. Après une réinstallation de Windows, « Restaurer » les remet en une fois, sauf les firmwares (BIOS)."
                               Note="Windows demandera l'autorisation administrateur pour ces actions.">
               <StackPanel Orientation="Horizontal">
                 <Button x:Name="RestoreBackupButton" Content="Restaurer une sauvegarde…" Click="OnRestoreBackup" Margin="0,0,8,0" />

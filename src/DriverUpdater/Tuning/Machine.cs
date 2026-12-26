@@ -21,6 +21,10 @@ public static class Machine
     public static bool HasBattery =>
         GetPwrCapabilities(out var power) && power.SystemBatteriesPresent != 0 && power.BatteriesAreShortTerm == 0;
 
+    /// <summary>Running on its battery right now, the charger unplugged (or a desktop on its UPS, the mains cut).</summary>
+    public static bool OnBattery =>
+        System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline;
+
     /// <summary>
     /// Whether hibernation is on, as Windows itself has it (its file is there), or null if
     /// Windows does not say. The registry's HibernateEnabled can be missing, and then means nothing.

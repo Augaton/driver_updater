@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Package name="BIOS_KWCN" id="kwcn54ww" version="KWCN54WW" hide="False" pcdDescriptor="0230">
+  <Title default="EN">
+    <Desc id="EN">BIOS Update Utility - 11</Desc>
+  </Title>
+  <ReleaseDate>2025-11-17</ReleaseDate>
+  <DetectInstall>
+    <_Bios>
+      <Level>KWCN54*</Level>
+    </_Bios>
+  </DetectInstall>
+  <Dependencies>
+    <And>
+      <_OS>
+        <OS>WIN11</OS>
+      </_OS>
+      <_Bios>
+        <Level>KWCN51W*</Level>
+        <Level>KWCN50W*</Level>
+        <Level>KWCN48W*</Level>
+        <Level>KWCN46W*</Level>
+        <Level>KWCN45W*</Level>
+        <Level>KWCN44W*</Level>
+        <Level>KWCN42W*</Level>
+        <Level>KWCN38W*</Level>
+        <Level>KWCN36W*</Level>
+        <Level>KWCN35W*</Level>
+        <Level>KWCN32W*</Level>
+        <Level>KWCN31W*</Level>
+        <Level>KWCN30W*</Level>
+        <Level>KWCN28W*</Level>
+        <Level>KWCN23W*</Level>
+      </_Bios>
+    </And>
+  </Dependencies>
+</Package>

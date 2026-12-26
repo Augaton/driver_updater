@@ -16,12 +16,15 @@ public sealed class DriverUpdate
     /// </summary>
     public bool Optional { get; init; }
 
+    /// <summary>A BIOS or a part's firmware, see <see cref="Firmware"/>: never ticked, and only installed on mains power.</summary>
+    public bool IsFirmware { get; init; }
+
     public bool Selected { get; set; }
 
     /// <summary>The driver this update would replace, filled in after the search.</summary>
     public string Installed { get; set; } = "—";
 
-    public string Kind => Optional ? L.T("Facultatif") : L.T("Recommandé");
+    public string Kind => IsFirmware ? L.T("Firmware") : Optional ? L.T("Facultatif") : L.T("Recommandé");
     public string SizeText => Size > 0 ? Bytes.Format(Size) : "—";
 }
 
@@ -99,6 +102,7 @@ public static class WindowsUpdateDrivers
         {
             dynamic update = updates[i];
             bool optional = update.BrowseOnly;
+            bool firmware = Firmware.Is((string?)update.DriverClass, (string?)update.DriverHardwareID);
             list.Add(new DriverUpdate
             {
                 Com = update,
@@ -108,7 +112,8 @@ public static class WindowsUpdateDrivers
                 Date = update.DriverVerDate,
                 Size = Convert.ToInt64(update.MaxDownloadSize),
                 Optional = optional,
-                Selected = !optional,
+                IsFirmware = firmware,
+                Selected = !optional && !firmware,
             });
         }
         return list;
@@ -120,6 +125,9 @@ public static class WindowsUpdateDrivers
     /// </summary>
     public static InstallOutcome Install(DriverUpdate driver)
     {
+        // Asked again here, where it installs: the charger may have been pulled since the window looked.
+        if (driver.IsFirmware && Machine.OnBattery)
+            return new(driver, false, L.T("firmware non installé : le PC est sur batterie"), false);
         try
         {
             dynamic update = driver.Com;

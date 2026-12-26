@@ -113,6 +113,7 @@ public static class DriverBackup
     /// Installs the drivers of a backup folder (checked again here); returns true if Windows must
     /// restart. pnputil runs as administrator, so it reads a copy only administrators can write to,
     /// not the user's folder, where any program could swap a file between the check and the install.
+    /// Firmware stays out: the backup's may be older than the one the PC has now.
     /// </summary>
     public static async Task<bool> ImportAsync(string folder)
     {
@@ -123,6 +124,14 @@ public static class DriverBackup
             foreach (var driver in new DirectoryInfo(folder).EnumerateDirectories()
                          .Where(d => BackupLayout.IsPackageName(d.Name) && !d.Attributes.HasFlag(FileAttributes.ReparsePoint)))
                 CopyFiles(driver, Directory.CreateDirectory(Path.Combine(copy.FullName, driver.Name)));
+            var infs = copy.GetFiles("*.inf", SearchOption.AllDirectories);
+            var firmware = infs.Where(inf => Catalog.IsFirmware(File.ReadAllText(inf.FullName))).ToList();
+            foreach (var inf in firmware)
+            {
+                inf.IsReadOnly = false; // copied with its file's attributes
+                inf.Delete();
+            }
+            if (firmware.Count == infs.Length) return false; // nothing else in it
             int code = await PnpUtilAsync("/add-driver", Path.Combine(copy.FullName, "*.inf"), "/subdirs", "/install");
             return code switch
             {

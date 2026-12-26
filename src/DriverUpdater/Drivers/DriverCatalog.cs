@@ -251,7 +251,7 @@ public static class DriverCatalog
         return security.CreateDirectory(path);
     }
 
-    static async Task<int> RunAsync(string program, params string[] arguments)
+    internal static async Task<int> RunAsync(string program, params string[] arguments)
     {
         var start = new System.Diagnostics.ProcessStartInfo(program) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);

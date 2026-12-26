@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<packages count="17">
+  <package>
+    <location>https://download.lenovo.com/consumer/mobiles/mmy5017fjjk71af0_82wk_11_2_.xml</location>
+    <category>Motherboard Devices Backplanes core chipset onboard video PCIe switches</category>
+    <oslangs />
+    <checksum type="sha256">0ba4504459d6fdc4ecada6c45348095e8c3e07ed59c0a4f75f7f57b7a612299f</checksum>
+  </package>
+  <package>
+    <location>https://download.lenovo.com/consumer/mobiles/kwcn54ww_2_.xml</location>
+    <category>BIOS UEFI</category>
+    <oslangs />
+    <checksum type="sha256">6097244f4946804d635268c2406055fa216767d4fcb3c0e3bf55553ee51613c6</checksum>
+  </package>
+</packages>

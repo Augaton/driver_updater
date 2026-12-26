@@ -174,6 +174,17 @@ public static class SystemInfo
         return new Hardware($"{maker.Trim()} {model.Trim()}".Trim() is { Length: > 0 } name ? name : L.T("Ordinateur"), biosText, tool, url);
     }
 
+    /// <summary>What the PC's maker knows it by, and its BIOS version.</summary>
+    public static BiosIdentity Bios()
+    {
+        var system = First("SELECT Manufacturer, Model, SystemSKUNumber FROM Win32_ComputerSystem");
+        var board = First("SELECT Manufacturer, Product FROM Win32_BaseBoard");
+        var bios = First("SELECT SMBIOSBIOSVersion FROM Win32_BIOS");
+        static string Text(Dictionary<string, object?> from, string name) => (from.GetValueOrDefault(name) as string)?.Trim() ?? "";
+        return new(Text(system, "Manufacturer"), Text(system, "Model"), Text(system, "SystemSKUNumber"),
+            Text(board, "Manufacturer"), Text(board, "Product"), Text(bios, "SMBIOSBIOSVersion"));
+    }
+
     /// <summary>The first result's properties, copied out before the WMI objects are released.</summary>
     static Dictionary<string, object?> First(string query)
     {
@@ -189,7 +200,7 @@ public static class SystemInfo
     static (string? Tool, string? Url) MakerTool(string maker) => maker.Trim().ToUpperInvariant() switch
     {
         var m when m.StartsWith("LENOVO") => ("Lenovo Support", "https://pcsupport.lenovo.com/"),
-        var m when m.StartsWith("DELL") => ("Dell SupportAssist", L.T("https://www.dell.com/support/home/fr-fr")),
+        var m when m.StartsWith("DELL") || m.StartsWith("ALIENWARE") => ("Dell SupportAssist", L.T("https://www.dell.com/support/home/fr-fr")),
         var m when m is "HP" || m.StartsWith("HP ") || m.StartsWith("HEWLETT") => ("HP Support", L.T("https://support.hp.com/fr-fr/drivers")),
         var m when m.StartsWith("ASUS") => ("ASUS Support", L.T("https://www.asus.com/fr/support/download-center/")),
         var m when m.StartsWith("ACER") => ("Acer Support", L.T("https://www.acer.com/fr-fr/support/drivers-and-manuals")),

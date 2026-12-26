@@ -191,6 +191,17 @@ public sealed class InfClassTests
         Assert.False(Catalog.IsBootCritical("[Version]\r\nClass=Display\r\nClassGuid={4d36e968-e325-11ce-bfc1-08002be10318}\r\n"));
     }
 
+    [Theory]
+    [InlineData("[Version]\r\nClass=Firmware\r\n", true)]
+    [InlineData("[Version]\r\nClassGuid={F2E7DD72-6468-4E36-B6F1-6488F42C1B52}\r\n", true)]
+    [InlineData("[Version]\r\nClass=HDC\r\n", false)] // needed to start, but a driver: a backup puts it back
+    [InlineData("[Version]\r\nClass=Display\r\n", false)]
+    public void Spots_a_firmware_and_never_installs_it_from_the_catalog(string inf, bool firmware)
+    {
+        Assert.Equal(firmware, Catalog.IsFirmware(inf));
+        if (firmware) Assert.True(Catalog.IsBootCritical(inf));
+    }
+
     [Fact]
     public void Gives_nothing_when_the_class_is_missing() =>
         Assert.Null(Catalog.InfClass("[Version]\r\nSignature=\"$WINDOWS NT$\"\r\n[Manufacturer]\r\nClass=Display\r\n"));

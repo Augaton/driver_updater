@@ -109,7 +109,7 @@ public partial class MainWindow
     }
 
     async void OnGpuCheck(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Recherche du dernier pilote graphique dans le catalogue Microsoft…"), async stop =>
+        await RunBusy(Lane.Drivers, L.T("Recherche du dernier pilote graphique dans le catalogue Microsoft…"), async stop =>
         {
             var displays = gpuRows.Select(r => r.Device).ToList();
             var newer = await DriverCatalog.FindAsync(displays, new Progress<string>(SetStatus), cancel: stop);
@@ -126,7 +126,7 @@ public partial class MainWindow
                 L.T("Un point de restauration sera créé avant. L'écran peut clignoter pendant l'installation.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var result = await RunAdminAsync<CatalogInstallReport>(AdminCommand.InstallCatalog, newer.Select(n => n.Entry.UpdateId).ToArray());
             if (result.Cancelled) return L.T("Installation annulée.");
@@ -136,20 +136,20 @@ public partial class MainWindow
             // Out of the home page's report too, or "Mettre à jour" there would install it again.
             await ForgetInstalled(result.Results);
             ShowGpus(inventory.Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)), await Task.Run(SystemInfo.Gpus), newer: null);
-            return string.Join(" ; ", result.Results.Select(r => r.Outcome)) + (reboot ? L.T(". Redémarrez l'ordinateur.") : ".");
+            return string.Join(" ; ", result.Results.Select(r => r.Outcome)) + (reboot ? L.T(". Redémarrez l'ordinateur.") + OnceTheOtherEnds(Lane.Drivers) : ".");
         });
     }
 
     async void OnNvidiaInstall(object sender, RoutedEventArgs e)
     {
-        if (busy || sender is not Button { Tag: GpuRow { Official: { } release } row } || NvidiaDrivers.CardId(row.Device) is not { } card) return;
+        if (!IsFree(Lane.Drivers) || sender is not Button { Tag: GpuRow { Official: { } release } row } || NvidiaDrivers.CardId(row.Device) is not { } card) return;
         if (Ask(L.F("Installer le pilote NVIDIA {0} ({1}) ?\n\n", release.Version, release.Name) +
                 L.T("Après un point de restauration, il est téléchargé depuis les serveurs de NVIDIA (près de 1 Go) dans un dossier protégé, ") +
                 L.T("sa signature est vérifiée, puis l'installateur officiel de NVIDIA s'ouvre : « Installation express » garde vos réglages. ") +
                 L.T("L'écran peut clignoter pendant l'installation.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<NvidiaInstallReport>(AdminCommand.InstallNvidia, card,
                 Settings.NvidiaStudio ? AdminCommand.NvidiaStudio : AdminCommand.NvidiaGameReady);
@@ -158,13 +158,15 @@ public partial class MainWindow
             await LoadGpus();
             if (report.ExitCode == 0) Journal.Add(Journal.Drivers, L.F("Pilote NVIDIA {0} : installateur terminé.", report.Version));
             return report.ExitCode == 0
-                ? L.F("Installateur NVIDIA {0} terminé. Redémarrez si l'installateur l'a demandé.", report.Version)
+                ? L.F("Installateur NVIDIA {0} terminé. Redémarrez si l'installateur l'a demandé.", report.Version) + OnceTheOtherEnds(Lane.Drivers)
                 : L.F("L'installateur NVIDIA {0} s'est fermé (code {1}) : il a peut-être été annulé.", report.Version, report.ExitCode);
         });
     }
 
-    async Task CheckComponents()
+    /// <summary>Reads which game components are there, shows them, and says it for the status bar.</summary>
+    async Task<string> CheckComponents()
     {
+        string status;
         try
         {
             var names = (await Task.Run(InstalledPrograms.List)).Select(p => p.Name).ToList();
@@ -201,24 +203,21 @@ public partial class MainWindow
             ComponentGrid.Visibility = Visibility.Visible;
             ComponentPlaceholder.Text = "";
             int missing = componentRows.Count(r => r.CanInstall);
-            SetStatus(searchError is not null ? L.F("Composants de jeu : {0} à installer. Leurs mises à jour ne sont pas vérifiées : {1}", missing, searchError)
+            status = searchError is not null ? L.F("Composants de jeu : {0} à installer. Leurs mises à jour ne sont pas vérifiées : {1}", missing, searchError)
                 : missing == 0 ? L.T("Composants de jeu : tout est en place.")
-                : L.F("Composants de jeu : {0} à installer ou mettre à jour.", missing));
+                : L.F("Composants de jeu : {0} à installer ou mettre à jour.", missing);
         }
         catch (Exception e)
         {
             ComponentPlaceholder.Text = componentRows.Count > 0 ? "" : L.T("Vérification impossible.");
-            SetStatus(L.T("Vérification des composants impossible : ") + Errors.Describe(e));
+            status = L.T("Vérification des composants impossible : ") + Errors.Describe(e);
         }
         UpdateButtons();
+        return status;
     }
 
     async void OnComponentsCheck(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Vérification des composants de jeu…"), async () =>
-        {
-            await CheckComponents();
-            return StatusText.Text;
-        });
+        await RunBusy(Lane.Software, L.T("Vérification des composants de jeu…"), CheckComponents);
 
     async void OnComponentsInstall(object sender, RoutedEventArgs e)
     {
@@ -229,10 +228,10 @@ public partial class MainWindow
             SetStatus(L.T("winget est introuvable : installez « Programme d'installation d'application » depuis le Microsoft Store."));
             return;
         }
-        await RunBusy(L.T("Installation des composants de jeu…"), async stop =>
+        await RunBusy(Lane.Software, L.T("Installation des composants de jeu…"), async stop =>
         {
-            BusyBar.IsIndeterminate = false;
-            BusyBar.Maximum = chosen.Count;
+            SoftwareBar.IsIndeterminate = false;
+            SoftwareBar.Maximum = chosen.Count;
             var failed = new List<string>();
             bool restart = false;
             int i = 0;
@@ -240,21 +239,21 @@ public partial class MainWindow
             for (; i < chosen.Count && !stop.IsCancellationRequested; i++)
             {
                 var row = chosen[i];
-                SetStatus(L.F("Composant {0} sur {1} : {2} (Windows peut demander une autorisation)…", i + 1, chosen.Count, row.Component.Name));
+                SetStatus(L.F("Composant {0} sur {1} : {2} (Windows peut demander une autorisation)…", i + 1, chosen.Count, row.Component.Name), Lane.Software);
                 int code = row.Installed ? await WinGet.UpgradeAsync(row.Component.WingetId) : await WinGet.InstallAsync(row.Component.WingetId);
                 var outcome = WingetResults.Of(code).Outcome;
                 restart |= outcome == WingetOutcome.DoneRestart;
                 if (outcome == WingetOutcome.Failed) failed.Add(WingetResults.Failure(row.Component.Name, code));
                 else if (outcome != WingetOutcome.AlreadyThere)
                     Journal.Add(Journal.Software, L.F("{0} : {1}", row.Component.Name, row.Installed ? L.T("mis à jour") : L.T("installé")));
-                BusyBar.Value = i + 1;
+                SoftwareBar.Value = i + 1;
             }
             upgrades = null; // just updated: ask winget again
             await CheckComponents();
             return (failed.Count == 0
                     ? L.F("{0} composant(s) installé(s).", i)
                     : L.F("{0} sur {1} installé(s). Échec : {2}.", i - failed.Count, chosen.Count, string.Join(", ", failed)))
-                   + (restart ? L.T(" Redémarrez le PC pour terminer.") : "")
+                   + (restart ? L.T(" Redémarrez le PC pour terminer.") + OnceTheOtherEnds(Lane.Software) : "")
                    + (i < chosen.Count ? L.F(" Arrêté : {0} restant(s).", chosen.Count - i) : "");
         });
     }

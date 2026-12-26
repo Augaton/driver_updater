@@ -8,7 +8,7 @@ public partial class MainWindow
     List<CatalogDriver> catalogDrivers = [];
 
     async void OnSearchCatalog(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Recherche dans le catalogue Microsoft Update…"), async stop =>
+        await RunBusy(Lane.Drivers, L.T("Recherche dans le catalogue Microsoft Update…"), async stop =>
         {
             SetStatus(L.T("Inventaire des périphériques…"));
             var devices = await LoadInventory(required: true);
@@ -41,7 +41,7 @@ public partial class MainWindow
             != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<CatalogInstallReport>(AdminCommand.InstallCatalog,
                 selected.Select(d => d.Entry.UpdateId).ToArray());
@@ -54,7 +54,7 @@ public partial class MainWindow
             foreach (var r in report.Results.Where(r => r.Succeeded)) Journal.Add(Journal.Drivers, L.F("{0} : {1}", Name(r.UpdateId), r.Outcome));
             bool reboot = report.Results.Any(r => r.RebootRequired);
             MessageBox.Show(this, report.RestorePoint + "\n\n" + string.Join("\n", lines) +
-                (reboot ? L.T("\n\nRedémarrez l'ordinateur pour terminer.") : ""), L.T("Résultat de l'installation"),
+                (reboot ? L.T("\n\nRedémarrez l'ordinateur pour terminer.") + OnceTheOtherEnds(Lane.Drivers) : ""), L.T("Résultat de l'installation"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
 
             var done = await ForgetInstalled(report.Results);

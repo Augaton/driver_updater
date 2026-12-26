@@ -47,7 +47,7 @@ public partial class MainWindow
 
     async void OnJournalUndo(object sender, RoutedEventArgs e)
     {
-        if (busy || sender is not Button { DataContext: JournalRow { Entry.Undo: { } undo } }) return;
+        if (busy != Lane.None || sender is not Button { DataContext: JournalRow { Entry.Undo: { } undo } }) return;
         if (undo.Kind == JournalUndo.Tweak && TweakCatalog.Find(undo.Target) is { } tweak)
         {
             await ChangeTweak(tweak, apply: false);

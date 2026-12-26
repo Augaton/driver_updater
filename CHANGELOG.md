@@ -3,6 +3,19 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Pilotes et logiciels en même temps. Pas encore essayé sur un vrai PC.
+
+- Mettre à jour les pilotes ne bloque plus les logiciels, et inversement : recherche, mise à jour, désinstallation et
+  composants de jeu continuent pendant l'installation d'un pilote. Chaque opération a sa ligne en bas de la fenêtre,
+  avec son avancement et son bouton « Arrêter ».
+- Le reste (nettoyage, réparation, mesures, réglages) attend toujours la fin des opérations en cours : il toucherait
+  à ce qu'un installateur utilise.
+- Quand un pilote ou un logiciel demande un redémarrage, l'appli dit d'attendre si l'autre opération n'est pas finie.
+- Un logiciel écarté ne revient plus dans la liste quand une analyse suit dans les deux minutes.
+- Accueil : « Analyser les pilotes » reste lisible pendant une opération, au lieu d'un texte noir sur gris.
+
 ## 0.16.0 — 26 décembre 2026
 
 Les plantages reliés aux pilotes. La CI confirme sous Windows la lecture du journal et des dates d'installation.

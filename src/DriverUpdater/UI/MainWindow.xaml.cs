@@ -8,6 +8,14 @@ using System.Windows.Controls;
 namespace DriverUpdater.UI;
 
 /// <summary>
+/// What an operation works on. Two run at the same time when they share none of it: drivers and
+/// software do not wait for each other. All the rest (cleaning, repairing, measuring, settings)
+/// runs alone, since it touches or measures what an installer is using.
+/// </summary>
+[Flags]
+enum Lane { None = 0, Drivers = 1, Software = 2, Alone = Drivers | Software }
+
+/// <summary>
 /// The main window. It runs without administrator rights. One page per feature, reached from
 /// the menu tree (MainWindow.Nav.cs); each area's actions live in their own partial file
 /// (MainWindow.Home.cs, .Drivers.cs, .Catalog.cs, .Inventory.cs, .Games.cs, .Tuning.cs,
@@ -16,7 +24,7 @@ namespace DriverUpdater.UI;
 public partial class MainWindow : Window
 {
     readonly List<string> log = [];
-    bool busy;
+    Lane busy; // what the running operations work on
     int adminRuns; // administrator helpers still running
     AppRelease? newerRelease;
 
@@ -73,7 +81,7 @@ public partial class MainWindow : Window
         else if (tab == SecurityTab) await (fullSecurity ??= LoadSecurity(askWindowsUpdate: true));
         else if ((tab == InventoryTab || tab == ProblemsTab) && inventory.Count == 0) await LoadInventory();
         else if (tab == GpuTab) await LoadGpus();
-        else if (tab == ComponentsTab) await CheckComponents();
+        else if (tab == ComponentsTab) SetStatus(await CheckComponents());
         else if (tab == GameTipsTab) await LoadGameTips();
         else if (tab == TuningTab) await LoadTuning();
         else if (tab == PrivacyTab || tab == CleanupTab || tab == FakeBoostsTab) await LoadTweaks();
@@ -123,7 +131,7 @@ public partial class MainWindow : Window
             {
                 return L.T("Mise à jour annulée.");
             }
-            busy = false; // closing would ask whether to interrupt an operation: this very one, which is done
+            busy = Lane.None; // closing would ask whether to interrupt an operation: this very one, which is done
             Application.Current.Shutdown();
             return L.T("Installation de la mise à jour…");
         });
@@ -232,7 +240,7 @@ public partial class MainWindow : Window
                                  L.T("Elle sera interrompue là où elle en est."), MessageBoxImage.Warning) != MessageBoxResult.Yes)
             e.Cancel = true;
         // The others too: an update winget is still running would finish without reaching the journal.
-        else if (adminRuns == 0 && busy && Ask(L.T("Une opération est en cours. Fermer quand même ?\n\n") +
+        else if (adminRuns == 0 && busy != Lane.None && Ask(L.T("Une opération est en cours. Fermer quand même ?\n\n") +
                                                L.T("Ce qui est déjà fait le reste ; la suite n'aura pas lieu, ou pas dans le journal."),
                      MessageBoxImage.Warning) != MessageBoxResult.Yes)
             e.Cancel = true;
@@ -255,93 +263,117 @@ public partial class MainWindow : Window
         }
     }
 
-    CancellationTokenSource? stopping; // the running operation's, when it can be stopped
+    bool IsFree(Lane lane) => (busy & lane) == Lane.None;
 
-    Task RunBusy(string message, Func<Task<string>> work) => RunBusy(message, _ => work(), canStop: false);
+    /// <summary>An operation that runs alone.</summary>
+    Task RunBusy(string message, Func<Task<string>> work) => RunBusy(Lane.Alone, message, work);
+
+    Task RunBusy(string message, Func<CancellationToken, Task<string>> work) => RunBusy(Lane.Alone, message, work);
+
+    internal Task RunBusy(Lane lane, string message, Func<Task<string>> work) => RunBusy(lane, message, _ => work(), canStop: false);
 
     /// <summary>The same, with "Arrêter" in the status bar: <paramref name="work"/> stops where its token says.</summary>
-    Task RunBusy(string message, Func<CancellationToken, Task<string>> work) => RunBusy(message, work, canStop: true);
+    internal Task RunBusy(Lane lane, string message, Func<CancellationToken, Task<string>> work) => RunBusy(lane, message, work, canStop: true);
 
-    async Task RunBusy(string message, Func<CancellationToken, Task<string>> work, bool canStop)
+    async Task RunBusy(Lane lane, string message, Func<CancellationToken, Task<string>> work, bool canStop)
     {
-        // One action at a time: a second one would turn every button back on when it ends,
-        // while the first is still running.
-        if (busy)
+        if (!IsFree(lane))
         {
             SetStatus(L.T("Une opération est déjà en cours : patientez qu'elle se termine."));
             return;
         }
-        busy = true;
+        // Nothing else runs: the results still shown are old ones, not to be read as this operation's.
+        if (busy == Lane.None) MainLine.Visibility = SoftwareLine.Visibility = Visibility.Collapsed;
+        busy |= lane;
         using var stop = new CancellationTokenSource();
-        stopping = canStop ? stop : null;
-        StopButton.IsEnabled = true;
-        StopButton.Visibility = canStop ? Visibility.Visible : Visibility.Collapsed;
+        var (stopButton, bar) = lane == Lane.Software ? (SoftwareStopButton, SoftwareBar) : (StopButton, BusyBar);
+        stopButton.Tag = stop;
+        stopButton.IsEnabled = true;
+        stopButton.Visibility = canStop ? Visibility.Visible : Visibility.Collapsed;
         UpdateButtons();
-        BusyBar.Visibility = Visibility.Visible;
-        SetStatus(message);
+        bar.Visibility = Visibility.Visible;
+        SetStatus(message, lane);
         try
         {
-            SetStatus(await work(stop.Token));
+            SetStatus(await work(stop.Token), lane);
         }
         catch (OperationCanceledException e)
         {
-            SetStatus(stop.IsCancellationRequested ? L.T("Arrêté.") : e.Message);
+            SetStatus(stop.IsCancellationRequested ? L.T("Arrêté.") : e.Message, lane);
         }
         catch (Exception e)
         {
             Diagnostics.Remember(e); // where it came from, for a bug report
-            SetStatus(L.T("Erreur : ") + Errors.Describe(e));
+            SetStatus(L.T("Erreur : ") + Errors.Describe(e), lane);
         }
         finally
         {
-            busy = false;
-            stopping = null;
-            StopButton.Visibility = Visibility.Collapsed;
-            BusyBar.Visibility = Visibility.Collapsed;
-            BusyBar.IsIndeterminate = true;
+            busy &= ~lane;
+            stopButton.Tag = null;
+            stopButton.Visibility = Visibility.Collapsed;
+            bar.Visibility = Visibility.Collapsed;
+            bar.IsIndeterminate = true;
             UpdateButtons();
         }
     }
 
     void OnStopBusy(object sender, RoutedEventArgs e)
     {
-        stopping?.Cancel();
-        StopButton.IsEnabled = false;
-        SetStatus(L.T("Arrêt demandé…"));
+        var button = (Button)sender;
+        (button.Tag as CancellationTokenSource)?.Cancel();
+        button.IsEnabled = false;
+        SetStatus(L.T("Arrêt demandé…"), button == SoftwareStopButton ? Lane.Software : Lane.Drivers);
     }
+
+    /// <summary>Goes after "redémarrez" while another operation runs: a restart would cut its installer off halfway.</summary>
+    string OnceTheOtherEnds(Lane mine) => (busy & ~mine) == Lane.None ? "" : L.T(" Attendez d'abord la fin de l'autre opération en cours.");
 
     void UpdateButtons()
     {
+        // Each button waits only for the operations its own could collide with.
+        bool driversFree = IsFree(Lane.Drivers), softwareFree = IsFree(Lane.Software), allFree = IsFree(Lane.Alone);
         foreach (var button in new[]
                  {
-                     SearchButton, UnhideButton, SearchSoftwareButton, HealthDetailsButton, ScanTempButton,
-                     CleanWindowsTempButton, CleanLeftoversButton, SfcButton, RepairWindowsButton, DismCleanupButton, BackupButton, RestoreBackupButton,
-                     SearchCatalogButton, UnhideCatalogButton, UninstallButton, FindLeftoversButton, RecycleButton, RefreshStartupButton,
-                     BootReportButton, MeasureButton, MeasureGameButton, ScanButton, RefreshInventoryButton, StoreScanButton, DeviceBannerButton,
-                     GpuCheckButton, ComponentsCheckButton, TuneAllButton, TuningRefreshButton, RollbackButton, PrivacyAllButton, FakeBoostsScanButton, FakeBoostsAllButton,
-                     RestorePointsButton, CreateRestorePointButton, UpdateInstallButton,
+                     SearchButton, UnhideButton, BackupButton, RestoreBackupButton, SearchCatalogButton, UnhideCatalogButton, ScanButton,
+                     RefreshInventoryButton, StoreScanButton, DeviceBannerButton, GpuCheckButton, RollbackButton,
                  })
-            button.IsEnabled = !busy;
-        StoreDeleteButton.IsEnabled = !busy && storeChoices.Any(c => c.Selected);
-        UpdateAllButton.IsEnabled = !busy && report.Any(r => r.Selected && r.CanInstall);
+            button.IsEnabled = driversFree;
+        foreach (var button in new[]
+                 {
+                     SearchSoftwareButton, UnpinSoftwareButton, UninstallButton, FindLeftoversButton, RecycleButton, ComponentsCheckButton,
+                 })
+            button.IsEnabled = softwareFree;
+        foreach (var button in new[]
+                 {
+                     HealthDetailsButton, ScanTempButton, CleanWindowsTempButton, CleanLeftoversButton, SfcButton, RepairWindowsButton, DismCleanupButton,
+                     RefreshStartupButton, BootReportButton, MeasureButton, MeasureGameButton, TuneAllButton, TuningRefreshButton,
+                     PrivacyAllButton, FakeBoostsScanButton, FakeBoostsAllButton, RestorePointsButton, CreateRestorePointButton, UpdateInstallButton,
+                 })
+            button.IsEnabled = allFree;
+        StoreDeleteButton.IsEnabled = driversFree && storeChoices.Any(c => c.Selected);
+        UpdateAllButton.IsEnabled = driversFree && report.Any(r => r.Selected && r.CanInstall);
         ShowNavBadges();
-        GpuInstallButton.IsEnabled = !busy && gpuRows.Any(r => r.Newer is not null);
-        ComponentsInstallButton.IsEnabled = !busy && componentRows.Any(r => r.CanInstall);
-        InstallCatalogButton.IsEnabled = HideCatalogButton.IsEnabled = !busy && catalogDrivers.Count > 0;
-        InstallButton.IsEnabled = HideButton.IsEnabled = !busy && drivers.Count > 0;
-        UpgradeSoftwareButton.IsEnabled = PinSoftwareButton.IsEnabled = !busy && software.Count > 0;
-        UnpinSoftwareButton.IsEnabled = !busy;
-        CleanTempButton.IsEnabled = !busy && tempScan is { Files.Count: > 0 };
-        EmptyRecycleButton.IsEnabled = !busy && recycleItems > 0;
+        GpuInstallButton.IsEnabled = driversFree && gpuRows.Any(r => r.Newer is not null);
+        ComponentsInstallButton.IsEnabled = softwareFree && componentRows.Any(r => r.CanInstall);
+        InstallCatalogButton.IsEnabled = HideCatalogButton.IsEnabled = driversFree && catalogDrivers.Count > 0;
+        InstallButton.IsEnabled = HideButton.IsEnabled = driversFree && drivers.Count > 0;
+        UpgradeSoftwareButton.IsEnabled = PinSoftwareButton.IsEnabled = softwareFree && software.Count > 0;
+        CleanTempButton.IsEnabled = allFree && tempScan is { Files.Count: > 0 };
+        EmptyRecycleButton.IsEnabled = allFree && recycleItems > 0;
     }
 
-    void SetStatus(string text)
+    void SetStatus(string text) => SetStatus(text, Lane.Alone);
+
+    /// <summary>The software operations have a line of their own: they do not write over the drivers' progress.</summary>
+    void SetStatus(string text, Lane lane)
     {
-        StatusText.Text = text;
-        StatusText.ToolTip = text; // one line in the bar: a long error is read whole here
+        var (line, status) = lane == Lane.Software ? (SoftwareLine, SoftwareStatusText) : (MainLine, StatusText);
+        line.Visibility = Visibility.Visible;
+        status.Text = text;
+        status.ToolTip = text; // one line in the bar: a long error is read whole here
         log.Add($"{DateTime.Now:HH:mm:ss} {text}");
         if (log.Count > 200) log.RemoveAt(0);
-        UIElementAutomationPeer.CreatePeerForElement(StatusText)
+        UIElementAutomationPeer.CreatePeerForElement(status)
             .RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 

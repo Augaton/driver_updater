@@ -174,7 +174,7 @@ public static class SystemInfo
         return new Hardware($"{maker.Trim()} {model.Trim()}".Trim() is { Length: > 0 } name ? name : L.T("Ordinateur"), biosText, tool, url);
     }
 
-    /// <summary>What the PC's maker knows it by, and its BIOS version.</summary>
+    /// <summary>What the PC's maker and Microsoft know it by, and its BIOS version.</summary>
     public static BiosIdentity Bios()
     {
         var system = First("SELECT Manufacturer, Model, SystemSKUNumber FROM Win32_ComputerSystem");
@@ -182,7 +182,21 @@ public static class SystemInfo
         var bios = First("SELECT SMBIOSBIOSVersion FROM Win32_BIOS");
         static string Text(Dictionary<string, object?> from, string name) => (from.GetValueOrDefault(name) as string)?.Trim() ?? "";
         return new(Text(system, "Manufacturer"), Text(system, "Model"), Text(system, "SystemSKUNumber"),
-            Text(board, "Manufacturer"), Text(board, "Product"), Text(bios, "SMBIOSBIOSVersion"));
+            Text(board, "Manufacturer"), Text(board, "Product"), Text(bios, "SMBIOSBIOSVersion"), SystemFirmware());
+    }
+
+    /// <summary>The BIOS in the firmware's table of what can be updated (ESRT), as Windows copies it at start-up; the other entries are components.</summary>
+    static Guid? SystemFirmware()
+    {
+        const int system = 1;
+        using var table = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\UEFI\ESRT");
+        foreach (var name in table?.GetSubKeyNames() ?? [])
+        {
+            using var entry = table!.OpenSubKey(name);
+            if (entry?.GetValue("Type") is system && Guid.TryParse(name, out var id))
+                return id;
+        }
+        return null;
     }
 
     /// <summary>The first result's properties, copied out before the WMI objects are released.</summary>

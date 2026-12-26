@@ -75,8 +75,10 @@ comme Windows.
 - **Carte graphique** : le dernier Game Ready (ou Studio) demandé à NVIDIA directement, lancé
   seulement si Windows valide sa signature et que le signataire est NVIDIA. Pour AMD et Intel,
   l'outil du fabricant.
-- **BIOS** : la dernière version publiée par Lenovo, Dell ou ASUS, comparée à celle du PC. L'appli
-  dit où l'installer et ne le fait jamais elle-même. Pour les autres marques, le lien du fabricant.
+- **BIOS** : la dernière version publiée par Lenovo, Dell, HP (PC professionnels) ou ASUS, comparée à
+  celle du PC. Pour les autres marques (Acer, MSI, HP grand public…), celle du catalogue Microsoft,
+  parfois en retard sur le fabricant. Quand l'appli ne sait pas comparer, elle le dit. Elle montre
+  où installer le BIOS et ne le fait jamais elle-même.
 - **Firmwares de Windows Update** (BIOS, composants) : signalés comme tels, jamais cochés d'office
   et refusés sur batterie, car rien ne les annule.
 - **Inventaire**, périphériques en erreur (avec le sens de chaque code et ce qui le règle),
@@ -210,11 +212,12 @@ le point de restauration reste là.
   au diagnostic suivant.
 
 **Réseau** : l'appli ne contacte que Windows Update, le catalogue Microsoft Update, NVIDIA pour
-ses cartes, le fabricant du PC pour son BIOS (Lenovo, Dell ou ASUS), les sources de winget, et
+ses cartes, le fabricant du PC pour son BIOS (Lenovo, Dell, HP ou ASUS), les sources de winget, et
 GitHub pour ses propres mises à jour. Aucune télémétrie.
 
 Le BIOS est vérifié à chaque analyse des pilotes ou à la demande, jamais au démarrage. Le fabricant
-reçoit le modèle du PC ou de la carte mère, sans numéro de série ni version installée.
+reçoit le modèle du PC ou de la carte mère, sans numéro de série ni version installée. S'il n'a pas de
+liste lisible, le catalogue Microsoft reçoit l'identifiant du BIOS, propre au modèle et non au PC.
 
 La liste des pilotes NVIDIA à éviter (`data/known-issues.json`) est lue sur GitHub à chaque
 analyse, pour qu'une version défectueuse de plus soit connue sans nouvelle version de l'appli :

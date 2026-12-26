@@ -104,18 +104,17 @@ public partial class MainWindow
     async void OnBiosCheck(object sender, RoutedEventArgs e) => await CheckBios();
 
     /// <summary>
-    /// The maker's latest BIOS against the PC's own, with each analysis or on request: never at
-    /// start-up, since the maker is told the PC's model. Read-only, so it waits for no other operation.
+    /// The latest BIOS against the PC's own, with each analysis or on request: never at start-up,
+    /// since the maker or Microsoft is told the PC's model. Read-only, so it waits for no other operation.
     /// </summary>
     async Task CheckBios()
     {
         BiosCheckButton.IsEnabled = false;
-        BiosStatus.Text = L.T("Recherche du dernier BIOS chez le fabricant…");
+        BiosStatus.Text = L.T("Recherche du dernier BIOS…");
         try
         {
-            var pc = await Task.Run(SystemInfo.Bios);
-            bios = await BiosCheck.LatestAsync(pc);
-            ShowBios(BiosRules.MakerOf(pc) is not null, bios);
+            bios = await BiosCheck.LatestAsync(await Task.Run(SystemInfo.Bios));
+            ShowBios(bios);
             await LoadHardware(); // the dashboard names the version waiting
         }
         catch (Exception e)
@@ -125,12 +124,16 @@ public partial class MainWindow
         BiosCheckButton.IsEnabled = true;
     }
 
-    internal void ShowBios(bool makerKnown, BiosRelease? latest) => BiosStatus.Text = latest switch
+    internal void ShowBios(BiosRelease? latest) => BiosStatus.Text = latest switch
     {
-        null when !makerKnown => L.T("L'appli ne sait pas lire la dernière version chez ce fabricant : comparez avec celle de son site."),
-        null => L.T("Le fabricant n'indique pas de BIOS pour ce modèle là où l'appli sait lire : comparez avec celui de son site."),
+        null => L.T("Dernier BIOS introuvable : ni le fabricant ni le catalogue Microsoft ne le donnent à l'appli pour ce modèle. Comparez avec celui du site du fabricant."),
+        { FromMicrosoft: true, Verdict: BiosVerdict.UpToDate } =>
+            L.F("Rien de plus récent que votre BIOS dans le catalogue Microsoft (dernière version : {0}). Le site du fabricant peut être en avance.", latest),
+        { FromMicrosoft: true, Verdict: BiosVerdict.Unclear } =>
+            L.F("Dernier BIOS dans le catalogue Microsoft : {0}. L'appli ne sait pas le comparer au vôtre : voyez le site du fabricant.", latest),
         { Verdict: BiosVerdict.UpToDate } => L.F("BIOS à jour. Dernière version publiée : {0}.", latest),
         { Verdict: BiosVerdict.Update } => L.F("Nouveau BIOS disponible : {0}.", latest)
+            + (latest.FromMicrosoft ? L.T(" Numéro du catalogue Microsoft : le fabricant peut l'écrire autrement.") : "")
             + L.T("\n\nIl s'installe avec l'outil ou le site du fabricant, pas depuis l'appli. Branchez le PC et ne l'éteignez pas avant la fin : un BIOS ne s'annule pas. Si le disque est chiffré (BitLocker), ayez d'abord votre clé de récupération : aka.ms/myrecoverykey"),
         _ => L.F("Dernière version publiée : {0}. L'appli ne sait pas la comparer à la vôtre : voyez le site du fabricant.", latest),
     };

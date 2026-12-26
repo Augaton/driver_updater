@@ -452,7 +452,7 @@
           <StackPanel>
             <local:PageHeader Title="BIOS et carte mère"
                               Description="Windows Update livre les BIOS avec des mois de retard, ou pas du tout : l'outil ou le site du fabricant est la bonne source. Un BIOS à jour corrige des failles de sécurité et la stabilité de la mémoire ; mettez-le à jour depuis l'outil du fabricant, branché sur secteur."
-                              Note="Vérifier envoie le modèle du PC à son fabricant (Lenovo, Dell ou ASUS), rien d'autre.">
+                              Note="Vérifier envoie le modèle du PC à son fabricant (Lenovo, Dell, HP ou ASUS) ou, à défaut, l'identifiant de son BIOS à Microsoft, rien d'autre.">
               <Button x:Name="BiosCheckButton" Content="Vérifier le BIOS" Click="OnBiosCheck" />
             </local:PageHeader>
             <Border Style="{StaticResource Card}">
@@ -475,7 +475,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock x:Name="BiosStatus" Style="{StaticResource Muted}" Margin="0,8,0,0"
-                           Text="« Vérifier le BIOS » compare cette version à la dernière du fabricant, comme chaque analyse des pilotes." />
+                           Text="« Vérifier le BIOS » compare cette version à la dernière publiée, comme chaque analyse des pilotes." />
               </StackPanel>
             </Border>
           </StackPanel>

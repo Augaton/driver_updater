@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><BIOS><SysId>8895</SysId>
+<Rel Ver="01.26.01" Date="2026-11-16" Bin="T82_01260100.bin" RB="1" L="1" />
+<Rel Ver="01.25.00" Date="2026-08-06" Bin="T82_01250000.bin" RB="1" L="0" />
+<Rel Ver="01.24.02" Date="2026-05-15" Bin="T82_01240200.bin" RB="1" L="1" />
+<Rel Ver="01.23.00" Date="2026-01-16" Bin="T82_01230000.bin" RB="1" L="1" />
+<Rel Ver="1.22.00" Date="2025-10-20" Bin="T82_01220000.bin" RB="1" L="1" />
+<Rel Ver="01.21.00" Date="2025-04-08" Bin="T82_01210000.bin" RB="1" L="1" />
+</BIOS>

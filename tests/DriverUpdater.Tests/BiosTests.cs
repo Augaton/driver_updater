@@ -15,6 +15,9 @@ public sealed class BiosTests
     [InlineData("Alienware", "Alienware", BiosMaker.Dell)]
     [InlineData("ASUSTeK COMPUTER INC.", "ASUSTeK COMPUTER INC.", BiosMaker.Asus)]
     [InlineData("System manufacturer", "ASUSTeK COMPUTER INC.", BiosMaker.Asus)] // home-built: the board names itself
+    [InlineData("HP", "HP", BiosMaker.Hp)]
+    [InlineData("Hewlett-Packard", "Hewlett-Packard", BiosMaker.Hp)]
+    [InlineData("HPE", "HPE", null)] // servers, another company
     [InlineData("Micro-Star International Co., Ltd.", "Micro-Star International Co., Ltd.", null)]
     [InlineData("", "", null)]
     public void Knows_whose_list_to_read(string system, string board, BiosMaker? expected) =>
@@ -111,6 +114,68 @@ public sealed class BiosTests
     [Fact]
     public void Asks_asus_for_the_board_by_its_exact_name() =>
         Assert.EndsWith("&model=TUF%20GAMING%20B650-PLUS%20WIFI", BiosRules.AsusUrl("TUF GAMING B650-PLUS WIFI"));
+
+    [Theory]
+    [InlineData("8b41", "https://ftp.hp.com/pub/pcbios/8B41/8B41.xml")]
+    [InlineData("TUF GAMING", null)]
+    [InlineData("../8", null)]
+    public void Finds_an_hp_list_by_system_id(string board, string? expected) => Assert.Equal(expected, BiosRules.HpUrl(board));
+
+    [Theory]
+    [InlineData("T82 Ver. 01.26.01", BiosVerdict.UpToDate)]
+    [InlineData("T82 Ver. 01.22.00", BiosVerdict.Update)] // HP wrote this one "1.22.00"
+    [InlineData("F.26", BiosVerdict.Unclear)]
+    public void Compares_hp_s_newest_bios(string installed, BiosVerdict expected)
+    {
+        using var list = Fixture("hp-bios.xml");
+        Assert.Equal(new BiosRelease("01.26.01", new DateTime(2026, 11, 16), expected), BiosRules.HpBios(list, installed));
+        Assert.Null(BiosRules.HpBios(Text("<BIOS><SysId>8895</SysId></BIOS>"), installed));
+    }
+
+    static BiosRelease? Microsoft(string page, string maker, string installed) =>
+        BiosRules.MicrosoftBios(page, Pc(maker) with { Version = installed });
+
+    static string Page(string name) => new StreamReader(Fixture(name)).ReadToEnd();
+
+    // A catalog page as Microsoft lays it out, down to what is read in it: newest first.
+    static string Page(string maker, params string[] versions) => string.Concat(versions.Select((version, i) => $"""
+        <tr id="00000000-0000-0000-0000-00000000000{i}_R{i}"><td id="x_C1_R{i}">{maker} Firmware Driver Update ({version})</td>
+        <td id="x_C3_R{i}">Drivers (Firmware)</td><td id="x_C4_R{i}">{12 - i}/1/2026</td><td id="x_C5_R{i}">{version}</td></tr>
+        """));
+
+    [Theory]
+    [InlineData("V1.03", BiosVerdict.UpToDate)]
+    [InlineData("V1.01", BiosVerdict.Update)]
+    [InlineData("V1.05", BiosVerdict.Unclear)] // not in the list, Acer may be ahead: not guessed
+    [InlineData("", BiosVerdict.Unclear)]
+    public void Compares_with_microsoft_s_catalog(string installed, BiosVerdict expected) =>
+        Assert.Equal(new BiosRelease("1.0.3.0", new DateTime(2026, 10, 25), expected, FromMicrosoft: true),
+            Microsoft(Page("bios-acer.html"), "Acer", installed));
+
+    [Theory]
+    [InlineData("Acer", "V1.15", "0.0.1.17", "0.0.1.15", BiosVerdict.Update)] // Acer's other way
+    [InlineData("Micro-Star International Co., Ltd.", "E2651IMS.30F", "3.0.1.0", "3.0.0.15", BiosVerdict.Update)]
+    [InlineData("Micro-Star International Co., Ltd.", "E2651IMS.310", "3.0.1.0", "3.0.0.15", BiosVerdict.UpToDate)]
+    [InlineData("Micro-Star International Co., Ltd.", "E2651IMS.108", "3.0.1.0", "3.0.0.15", BiosVerdict.Unclear)] // the board's other version
+    [InlineData("HP", "F.25", "15.26.0.0", "15.25.0.0", BiosVerdict.Update)]
+    [InlineData("SAMSUNG ELECTRONICS CO., LTD.", "P08AHG.030.250101", "10.0.8.35", "10.0.7.33", BiosVerdict.Unclear)]
+    public void Reads_each_maker_s_versions_in_the_catalog(string maker, string installed, string latest, string older, BiosVerdict expected)
+    {
+        var release = Microsoft(Page(maker, latest, older), maker, installed);
+        Assert.Equal((latest, expected), (release!.Version, release.Verdict));
+    }
+
+    [Fact]
+    public void Shows_nothing_from_a_list_shared_by_several_models()
+    {
+        Assert.Null(Microsoft(Page("bios-shared.html"), "Acer", "V1.16")); // Acer, HONOR, MSI and WIKO under Insyde's ID
+        Assert.Null(Microsoft(Page("HP Inc.", "15.26.0.0", "15.12.0.0", "15.22.0.0"), "HP", "F.22")); // one maker, two series
+        Assert.Null(Microsoft("<html>We did not find any results</html>", "Acer", "V1.03"));
+    }
+
+    [Fact]
+    public void Asks_microsoft_for_the_firmware_id_alone() =>
+        Assert.EndsWith("?q=e1ffe4c6-33e2-4190-ee0b-b3f619903416", BiosRules.MicrosoftUrl(new("{E1FFE4C6-33E2-4190-EE0B-B3F619903416}")));
 
     [Fact]
     public void Shows_only_what_looks_like_a_version()

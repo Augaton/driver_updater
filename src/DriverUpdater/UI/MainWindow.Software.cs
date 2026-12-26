@@ -98,7 +98,7 @@ public partial class MainWindow
             var failed = new List<string>();
             var stillPinned = new HashSet<string>();
             foreach (var id in ids)
-                if (await WinGet.UnpinAsync(id) is not 0 and var code)
+                if (await WinGet.UnpinAsync(id) is var code && !WingetResults.Unpinned(code))
                 {
                     failed.Add(WingetResults.Failure(id, code));
                     stillPinned.Add(id); // kept: forgotten, it could never be taken back from here (winget missing, a timeout…)

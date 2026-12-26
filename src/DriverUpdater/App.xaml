@@ -55,10 +55,13 @@
     </Style>
 
     <!-- Text in a table, centered on the row's height: level with the check box or state beside it, where the
-         default style sticks it to the top. MainWindow gives it to every text column without a style of its
-         own; the others build on it. -->
+         default style sticks it to the top. Too long for its column, it ends with "…" and its tooltip gives it
+         whole. MainWindow gives this style to every text column without one of its own; the others build on it. -->
     <Style x:Key="CellText" TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
       <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      <EventSetter Event="ToolTipOpening" Handler="OnCellToolTipOpening" />
     </Style>
 
     <Style x:Key="Muted" TargetType="TextBlock">

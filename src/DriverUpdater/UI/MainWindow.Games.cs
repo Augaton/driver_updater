@@ -168,9 +168,17 @@ public partial class MainWindow
         try
         {
             var names = (await Task.Run(InstalledPrograms.List)).Select(p => p.Name).ToList();
-            var outdated = WinGet.IsAvailable
-                ? (await SoftwareUpgrades()).Updates.Select(u => u.Id).ToHashSet(StringComparer.OrdinalIgnoreCase)
-                : [];
+            HashSet<string> outdated = [];
+            string? searchError = null;
+            if (WinGet.IsAvailable)
+                try
+                {
+                    outdated = (await SoftwareUpgrades()).Updates.Select(u => u.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                }
+                catch (Exception e) when (e is InvalidOperationException or TimeoutException)
+                {
+                    searchError = Errors.Describe(e); // what is missing shows all the same: winget is not needed for that
+                }
             // DirectX 9's extras leave no entry in "Apps installées": look for one of their files.
             bool directX = File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "d3dx9_43.dll"));
             bool nvidia = inventory.Any(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)
@@ -192,7 +200,9 @@ public partial class MainWindow
             ComponentGrid.ItemsSource = componentRows;
             ComponentGrid.Visibility = Visibility.Visible;
             int missing = componentRows.Count(r => r.CanInstall);
-            SetStatus(missing == 0 ? L.T("Composants de jeu : tout est en place.") : L.F("Composants de jeu : {0} à installer ou mettre à jour.", missing));
+            SetStatus(searchError is not null ? L.F("Composants de jeu : {0} à installer. Leurs mises à jour ne sont pas vérifiées : {1}", missing, searchError)
+                : missing == 0 ? L.T("Composants de jeu : tout est en place.")
+                : L.F("Composants de jeu : {0} à installer ou mettre à jour.", missing));
         }
         catch (Exception e)
         {

@@ -80,6 +80,20 @@ public sealed class WingetOutputTests
     }
 
     [Fact]
+    public void A_footer_wider_than_a_narrow_table_is_not_a_row()
+    {
+        var narrow =
+            "Nom ID      Version Disponible Source\n" +
+            "-------------------------------------\n" +
+            "Git Git.Git 2.46.0  2.47.0     winget\n" +
+            "1 mises à niveau disponibles.\n";
+
+        var parsed = WingetOutput.ParseUpgrades(narrow);
+
+        Assert.Equal(("Git.Git", 0), (Assert.Single(parsed.Updates).Id, parsed.Unreadable));
+    }
+
+    [Fact]
     public void Lines_columns_up_by_display_width()
     {
         // Under an English header, a Chinese name: winget pads it by width, two columns per character.

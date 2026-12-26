@@ -137,6 +137,19 @@ public sealed class GameTipsTests
     }
 
     [Fact]
+    public void A_cfg_saved_in_windows_own_code_page_keeps_its_accents()
+    {
+        byte[] ansi = [.. "// r"u8, 0xE9, .. "glages\r\nfps_max 300\r\n"u8]; // "é" as Windows-1252 writes it
+        var (text, encoding) = GameTips.Decode(ansi);
+        var applied = encoding.GetBytes(GameTips.WithBlock(text, ["gmod_mcore_test 1"]));
+
+        var (reread, same) = GameTips.Decode(applied);
+        Assert.True(GameTips.HasBlock(reread)); // our own "début" is found again in that encoding
+        Assert.Equal(ansi, same.GetBytes(GameTips.WithoutBlock(reread)));
+        Assert.Equal("// réglages", GameTips.Decode("// réglages"u8.ToArray()).Text); // UTF-8 stays UTF-8
+    }
+
+    [Fact]
     public void Removing_from_a_file_that_only_held_the_block_leaves_it_empty() =>
         Assert.Equal("", GameTips.WithoutBlock(GameTips.WithBlock(null, ["gmod_mcore_test 1"])));
 }
@@ -160,6 +173,14 @@ public sealed class EpicManifestTests
     public void A_manifest_without_a_folder_is_no_game() =>
         Assert.Null(GameTips.EpicManifest("""{ "DisplayName": "Fortnite" }"""));
 
+    // Windows gives a user read access only to the policies, their own (HKCU) included: written from the
+    // window, which has no administrator rights, such a setting fails every time.
+    [Fact]
+    public void Every_policy_goes_through_the_administrator_helper() =>
+        Assert.All(TweakCatalog.All.Concat(FakeBoostCatalog.All.Select(b => b.Tweak))
+                .Where(t => t.Values.Any(v => v.Hive == Hive.LocalMachine || v.Key.StartsWith(@"Software\Policies\", StringComparison.OrdinalIgnoreCase))),
+            t => Assert.True(t.NeedsAdmin, t.Id));
+
     [Fact]
     public void Recall_snapshots_off_sets_microsofts_policy_and_undoes_it_exactly()
     {
@@ -170,9 +191,8 @@ public sealed class EpicManifestTests
         Assert.False(TweakEngine.IsApplied(recall, registry));
         TweakEngine.Apply(recall, registry);
 
-        // The policy Microsoft documents (WindowsAI/DisableAIDataAnalysis), for the user: no administrator needed.
-        Assert.Equal(1, registry.Get(Hive.CurrentUser, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis"));
-        Assert.False(recall.NeedsAdmin);
+        // The policy Microsoft documents (WindowsAI/DisableAIDataAnalysis), for the whole PC.
+        Assert.Equal(1, registry.Get(Hive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis"));
         Assert.Equal(26100, recall.MinBuild);        // Windows 11 24H2
         Assert.False(recall.InOneClick);             // losing Recall's snapshots is the user's choice
         Assert.True(TweakEngine.Undo(recall, registry));

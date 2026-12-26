@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -222,7 +223,7 @@ public partial class App : Application
     /// DynamicResource. Windows announces it as a change of "general" settings (ImmersiveColorSet), of colors, or of
     /// accessibility; <see cref="ApplyTheme"/> skips the many that change nothing here.
     /// </summary>
-    void FollowWindowsTheme() =>
+    internal void FollowWindowsTheme() =>
         SystemEvents.UserPreferenceChanged += (_, args) =>
         {
             if (args.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.Accessibility)
@@ -242,6 +243,16 @@ public partial class App : Application
     }
 
     static SolidColorBrush Frozen(string hex) => Frozen((Color)ColorConverter.ConvertFromString(hex));
+
+    /// <summary>A table cell's tooltip repeats its text: it only opens when the column cut that text (App.xaml, CellText).</summary>
+    void OnCellToolTipOpening(object sender, ToolTipEventArgs e)
+    {
+        var cell = (TextBlock)sender;
+        var whole = new FormattedText(cell.Text, System.Globalization.CultureInfo.CurrentUICulture, cell.FlowDirection,
+            new Typeface(cell.FontFamily, cell.FontStyle, cell.FontWeight, cell.FontStretch), cell.FontSize, cell.Foreground,
+            VisualTreeHelper.GetDpi(cell).PixelsPerDip);
+        e.Handled = cell.TextWrapping != TextWrapping.NoWrap || whole.Width <= cell.ActualWidth;
+    }
 
     void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {

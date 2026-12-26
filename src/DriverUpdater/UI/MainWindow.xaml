@@ -909,11 +909,11 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Programme" Binding="{Binding Title}" Width="200" />
-                <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="170" />
-                <DataGridTextColumn Header="Ralentit le démarrage" Binding="{Binding Impact}" Width="150" />
-                <DataGridTextColumn Header="Pour" Binding="{Binding Scope}" Width="140" />
-                <DataGridTextColumn Header="Commande" Binding="{Binding Command}" Width="*" />
+                <DataGridTextColumn Header="Programme" Binding="{Binding Title}" Width="*" MinWidth="150" />
+                <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="0.8*" MinWidth="105" />
+                <DataGridTextColumn Header="Ralentit le démarrage" Binding="{Binding Impact}" Width="160" MinWidth="160" />
+                <DataGridTextColumn Header="Pour" Binding="{Binding Scope}" Width="125" />
+                <DataGridTextColumn Header="Commande" Binding="{Binding Command}" Width="1.2*" MinWidth="100" />
               </DataGrid.Columns>
             </DataGrid>
           </Border>

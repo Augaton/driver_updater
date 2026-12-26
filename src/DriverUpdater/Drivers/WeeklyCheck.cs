@@ -121,6 +121,8 @@ public static class WeeklyCheck
         bool notified = false;
         try
         {
+            // First: every source leaves out the drivers it names. Offline, the built-in list stands.
+            await KnownIssues.LoadAsync();
             // Each source on its own: one offline or failing must not silence the others. Null is
             // no answer: what it found last time stays told, or the next check would tell it again.
             List<DriverUpdate>? drivers = null;
@@ -140,7 +142,6 @@ public static class WeeklyCheck
                 {
                     var displays = (await Task.Run(DriverInventory.Scan)).Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)).ToList();
                     scanned = true;
-                    await KnownIssues.LoadAsync(); // the list beyond the built-in one; offline, the built-in stands
                     flagged = displays.Select(d => NvidiaModel.NvidiaVersion(d.Version))
                         .FirstOrDefault(v => v is not null && NvidiaModel.KnownIssue(v) is not null);
                     var releases = await NvidiaDrivers.LatestAsync(displays, Tuning.Machine.HasBattery);
@@ -245,6 +246,7 @@ public static class WeeklyCheck
             app.ShutdownMode = ShutdownMode.OnLastWindowClose;
             var window = new MainWindow();
             window.Show();
+            app.FollowWindowsTheme();
             window.ShowWeekly(news.Page, drivers, software);
         }
         icon.BalloonTipClicked += (_, _) => Open();

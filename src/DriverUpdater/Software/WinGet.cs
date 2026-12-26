@@ -18,20 +18,22 @@ public static class WinGet
     /// What winget can update. A winget stuck on its sources is stopped after a few minutes,
     /// or as soon as <paramref name="cancel"/> asks: listing changes nothing.
     /// </summary>
+    /// <exception cref="InvalidOperationException">winget failed: nothing is known, which is not "up to date".</exception>
     public static async Task<UpgradeList> ListUpgradesAsync(CancellationToken cancel = default)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(5));
+        int code;
         string output;
         try
         {
-            (_, output) = await RunAsync(limit.Token, "upgrade", "--accept-source-agreements", "--disable-interactivity");
+            (code, output) = await RunAsync(limit.Token, "upgrade", "--accept-source-agreements", "--disable-interactivity");
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
             throw new TimeoutException(L.T("winget n'a pas répondu en 5 minutes."));
         }
-        return WingetOutput.ParseUpgrades(output);
+        return WingetResults.Listed(code, WingetOutput.ParseUpgrades(output));
     }
 
     /// <summary>

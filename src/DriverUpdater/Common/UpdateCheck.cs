@@ -116,7 +116,14 @@ public static class UpdateCheck
         using (var response = await http.GetAsync(release.SetupUrl, HttpCompletionOption.ResponseHeadersRead))
         {
             response.EnsureSuccessStatusCode();
-            await Download.ToFileAsync(response, path, progress: null, TimeSpan.FromSeconds(60));
+            int shown = -1;
+            await Download.ToFileAsync(response, path, (done, all) =>
+            {
+                int percent = all > 0 ? (int)(100 * done / all) : -1;
+                if (percent == shown || percent % 5 != 0) return;
+                shown = percent;
+                progress.Report(L.F("Téléchargement de {0} : {1} % de {2}…", fileName, percent, Bytes.Format(all)));
+            }, TimeSpan.FromSeconds(60));
         }
 
         // Hashed through the handle that then keeps it locked: what was checked is what runs.

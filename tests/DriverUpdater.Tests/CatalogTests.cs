@@ -114,6 +114,29 @@ public sealed class CatalogTests
     }
 
     [Fact]
+    public void A_device_without_a_driver_is_not_ok()
+    {
+        Assert.Equal("OK", Nic.Status);
+        Assert.Equal("Aucun pilote", new DeviceDriver
+        {
+            DeviceId = "x", Name = "Inconnu", Class = "", Provider = "", Version = "", Date = null, Signed = false, Problem = 0, InfName = "", HardwareIds = [],
+        }.Status);
+    }
+
+    [Fact]
+    public void A_hidden_version_does_not_come_back_through_its_package_for_another_windows()
+    {
+        var found = new[]
+        {
+            Entry("b", "10.79.0.0", "Windows 11 Client, version 24H2 and later, Servicing Drivers"),
+            Entry("a", "10.79.0.0", "Windows 11 Client, version 22H2 and later, Servicing Drivers"),
+            Entry("c", "10.75.0.0"),
+        };
+
+        Assert.Equal(["c"], Catalog.Newer(Nic, found, [], hidden: new HashSet<string> { "b" }, None).Versions.Select(v => v.UpdateId));
+    }
+
+    [Fact]
     public void Leaves_out_arm_and_other_systems()
     {
         var arm = new CatalogEntry("x", "t", "Windows 11 Client ARM64, version 24H2", "Drivers (Other)", DateTime.Today, new Version(1, 0), 1);

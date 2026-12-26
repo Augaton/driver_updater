@@ -276,12 +276,8 @@ public partial class MainWindow
 
     Task CheckDisksTile() => Tile(TileDisksValue, TileDisksText, async () =>
     {
-        var list = await Task.Run(SystemInfo.Disks);
-        DiskGrid.ItemsSource = list;
-        int bad = list.Count(d => d.Worrying), unknown = list.Count(d => d.State == DiskHealth.Unknown);
-        return bad > 0 ? (bad.ToString(), L.T("disque(s) à surveiller"))
-            : unknown > 0 ? ("OK", L.F("{0} disque(s) en bon état, {1} sans état connu", list.Count - unknown, unknown))
-            : ("OK", L.F("{0} disque(s) en bon état", list.Count));
+        ShowDisks(await Task.Run(SystemInfo.Disks));
+        return (TileDisksValue.Text, TileDisksText.Text);
     });
 
     /// <param name="askWindowsUpdate">

@@ -168,6 +168,15 @@ public static class StartupApps
         using var package = full is null ? null : packages?.OpenSubKey(full);
         if (package?.GetValue("DisplayName") is string { Length: > 0 } shown)
         {
+            // As the app's manifest writes it ("ms-resource:AppName"): Windows wants it whole, with its package.
+            const string Resource = "ms-resource:";
+            if (shown.StartsWith(Resource, StringComparison.OrdinalIgnoreCase))
+            {
+                var key = shown[Resource.Length..];
+                if (!key.StartsWith("//", StringComparison.Ordinal))
+                    shown = $"{Resource}//{name}/{(key.Contains('/') ? key.TrimStart('/') : "Resources/" + key)}";
+                shown = $"@{{{full}?{shown}}}";
+            }
             if (!shown.StartsWith('@')) return shown;
             var buffer = new char[512];
             if (SHLoadIndirectString(shown, buffer, buffer.Length, IntPtr.Zero) == 0 && buffer[0] != '\0')

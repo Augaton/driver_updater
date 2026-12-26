@@ -1057,5 +1057,9 @@
  "{0} disque(s) à surveiller": "{0} disk(s) to watch",
  "{0} : {1}, usure {2}": "{0}: {1}, wear {2}",
  "Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.": "It may still work: back up what matters before it fails.",
- "{0} ({1})": "{0} ({1})"
+ "{0} ({1})": "{0} ({1})",
+ "Windows n'a pas dit ce que contient la corbeille.": "Windows did not say what the Recycle Bin holds.",
+ "Téléchargement de {0} : {1} % de {2}…": "Downloading {0}: {1}% of {2}…",
+ "winget n'a pas pu chercher les mises à jour : {0}.": "winget could not look for updates: {0}.",
+ "Composants de jeu : {0} à installer. Leurs mises à jour ne sont pas vérifiées : {1}": "Game components: {0} to install. Their updates are not checked: {1}"
 }

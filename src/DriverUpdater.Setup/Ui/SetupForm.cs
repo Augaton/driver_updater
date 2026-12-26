@@ -32,6 +32,7 @@ public sealed class SetupForm : Form
     readonly FlowLayoutPanel welcome = PageFlow(), options = PageFlow(), progress = PageFlow(), done = PageFlow();
     readonly Label welcomeTitle = Words("", 26, Look.Ink, display: true), welcomeText = Words("", 14, Look.Muted);
     readonly FlowLayoutPanel choices = Flow();
+    readonly Label removeNote = Words("", 12, Look.Muted);
     readonly OptionRow startMenuBox, desktopBox, launchBox;
     readonly Label progressTitle = Words("", 22, Look.Ink, display: true), progressText = Words("", 14, Look.Muted), percentText = Words("", 12, Look.Muted);
     readonly ProgressTrack bar = new();
@@ -197,7 +198,7 @@ public sealed class SetupForm : Form
         if (installed is null)
         {
             welcomeTitle.Text = Texts.T("Installer Driver Updater");
-            welcomeText.Text = Texts.T("Pilotes, logiciels, disques et sécurité de ton PC, au même endroit. L'assistant copie l'appli dans Program Files et prépare ses raccourcis.");
+            welcomeText.Text = Texts.T("Pilotes, logiciels, disques et sécurité de votre PC, au même endroit. L'assistant copie l'appli dans Program Files et prépare ses raccourcis.");
             welcomeText.MaximumSize = new Size(Look.S(PageWidth), 0);
             var self = Environment.ProcessPath;
             var megabytes = self is not null && File.Exists(self) ? (int)Math.Round(new FileInfo(self).Length / 1048576.0) : 0;
@@ -205,7 +206,7 @@ public sealed class SetupForm : Form
                 Texts.T("Windows demande l'autorisation pour écrire dans Program Files. Seul un administrateur pourra ensuite remplacer les fichiers de l'appli."))
             { Margin = new Padding(0, Look.S(20), 0, Look.S(10)) };
             var file = new InfoCard((g, box) => Look.Download(g, box, Look.AccentText), Texts.T("Un seul fichier"),
-                Texts.F("Environ {0} Mo. Tu pourras supprimer le fichier téléchargé après l'installation.", megabytes))
+                Texts.F("Environ {0} Mo. Vous pourrez supprimer le fichier téléchargé après l'installation.", megabytes))
             { Margin = Padding.Empty };
             welcome.Controls.Add(admin);
             welcome.Controls.Add(file);
@@ -216,11 +217,16 @@ public sealed class SetupForm : Form
         welcomeText.Text = Texts.F("Version installée : {0}. Cette installation : {1}.", installed, Machine.ThisVersion);
         installChoice = comparison switch
         {
-            > 0 => Choice(Texts.F("Mettre à jour vers la version {0}", Machine.ThisVersion), Texts.T("Tes réglages sont conservés.")),
+            > 0 => Choice(Texts.F("Mettre à jour vers la version {0}", Machine.ThisVersion), Texts.T("Vos réglages sont conservés.")),
             0 => Choice(Texts.T("Réparer"), Texts.T("Réinstalle tous les fichiers de l'appli.")),
             _ => Choice(Texts.F("Revenir à la version {0}", Machine.ThisVersion), Texts.T("Plus ancienne que celle installée : déconseillé.")),
         };
         removeChoice = Choice(Texts.T("Désinstaller Driver Updater"), Texts.T("Retire l'appli et ses raccourcis."));
+        // Said before, not after: uninstalling erases what undoing needs (Machine.ForgetWeeklyCheck).
+        removeNote.Text = Texts.T("Les réglages de Windows changés depuis l'appli restent en place, et leurs valeurs d'origine sont effacées avec elle. Pour les retrouver, annulez-les d'abord dans l'appli, page Journal.");
+        removeNote.MaximumSize = new Size(Look.S(PageWidth), 0);
+        removeNote.Margin = new Padding(0, Look.S(8), 0, 0);
+        welcome.Controls.Add(removeNote);
         (args.Uninstall ? removeChoice : installChoice).Checked = true;
         installChoice.CheckedChanged += (_, _) => Go(page);
     }
@@ -249,6 +255,7 @@ public sealed class SetupForm : Form
     {
         page = next;
         uninstalling = removeChoice?.Checked == true || (page >= Page.Progress && uninstalling);
+        removeNote.Visible = uninstalling;
         welcome.Visible = page == Page.Welcome;
         options.Visible = page == Page.Options;
         progress.Visible = page == Page.Progress;
@@ -389,7 +396,10 @@ public sealed class SetupForm : Form
         else
         {
             doneTitle.Text = Texts.T(installed is null || comparison < 0 ? "Driver Updater est installé" : comparison == 0 ? "Driver Updater est réparé" : "Driver Updater est à jour");
-            doneText.Text = Texts.T("Tu le trouveras dans le menu Démarrer. Pour le retirer : Paramètres de Windows, Applications installées, Driver Updater.");
+            var where = startMenuBox.Checked ? Texts.T("Vous le trouverez dans le menu Démarrer.")
+                : desktopBox.Checked ? Texts.T("Vous le trouverez sur le Bureau.")
+                : Texts.F("Sans raccourci, ouvrez-le depuis {0}.", Machine.AppDir);
+            doneText.Text = where + " " + Texts.T("Pour le retirer : Paramètres de Windows, Applications installées, Driver Updater.");
         }
         launchBox.Checked = true;
     }

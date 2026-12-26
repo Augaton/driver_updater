@@ -720,8 +720,8 @@ public sealed class SmokeTests
     }
 
     [Fact]
-    public void The_recycle_bin_query_uses_the_packed_20_byte_layout_the_shell_expects() =>
-        Assert.Equal(20, System.Runtime.InteropServices.Marshal.SizeOf<RecycleBin.QueryInfo>());
+    public void The_shell_answers_what_the_recycle_bin_holds() =>
+        Assert.NotNull(RecycleBin.Query()); // null: it refused the structure's size, and the bin always looked empty
 
     [Fact]
     public void Reads_only_a_real_backup_folder_and_refuses_anything_else_without_throwing()

@@ -72,7 +72,7 @@ public sealed class SmokeTests
                     ]);
                 Assert.Equal(Visibility.Visible, window.CrashNotice.Visibility);
                 // A newer BIOS: the longest text its card shows.
-                window.ShowBios(makerKnown: true, new BiosRelease("1.46.0", now.AddDays(-10), BiosVerdict.Update));
+                window.ShowBios(new BiosRelease("1.0.3.0", now.AddDays(-10), BiosVerdict.Update, FromMicrosoft: true));
                 // Every device in the report, each state in its color: the chosen-row check below
                 // must meet them on any PC, not only on one with a faulty device.
                 window.ShowUpToDate.IsChecked = true;
@@ -544,11 +544,13 @@ public sealed class SmokeTests
     // Real lists, the only place the unpacking of Dell's is tried. ASUS is left out: its page is
     // undocumented, and may refuse a build machine.
     [Theory]
-    [InlineData("LENOVO", "82WK", "", "KWCN51WW")]
-    [InlineData("Dell Inc.", "Inspiron 15 3520", "0B65", "1.9.0")]
-    public async Task Makers_still_publish_their_bios_versions(string maker, string model, string sku, string installed)
+    [InlineData("LENOVO", "82WK", "", "", null, "KWCN51WW")]
+    [InlineData("Dell Inc.", "Inspiron 15 3520", "0B65", "", null, "1.9.0")]
+    [InlineData("HP", "", "", "8730", null, "S79 Ver. 01.25.00")]
+    [InlineData("Acer", "", "", "", "e1ffe4c6-33e2-4190-ee0b-b3f619903416", "V1.01")] // in Microsoft's catalog
+    public async Task Makers_still_publish_their_bios_versions(string maker, string model, string sku, string board, string? firmware, string installed)
     {
-        var latest = await BiosCheck.LatestAsync(new BiosIdentity(maker, model, sku, maker, "", installed));
+        var latest = await BiosCheck.LatestAsync(new BiosIdentity(maker, model, sku, maker, board, installed, firmware is null ? null : new Guid(firmware)));
 
         Assert.Equal(BiosVerdict.Update, latest?.Verdict);
         Assert.NotNull(latest!.Date);

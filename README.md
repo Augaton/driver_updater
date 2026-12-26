@@ -5,7 +5,7 @@
 <h1 align="center">Driver Updater</h1>
 
 <p align="center">
-  <strong>Les pilotes et les réglages de ton PC Windows, honnêtement.</strong><br>
+  <strong>Les pilotes et les réglages de votre PC Windows, honnêtement.</strong><br>
   Il ne propose que ce qui marche vraiment, dit pourquoi, et sait revenir en arrière.
 </p>
 
@@ -28,14 +28,15 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/accueil-clair.png">
-    <img src="docs/accueil-sombre.png" width="100%" alt="L'accueil de Driver Updater : le PC, le bouton « Analyser les pilotes », le rapport pilote par pilote, et l'état des logiciels, du démarrage, de la sécurité et des disques.">
+    <img src="docs/accueil-sombre.png" width="100%" alt="L'accueil de Driver Updater : le PC, le bouton « Analyser les pilotes », trois pilotes à mettre à jour dans le rapport, et l'état des logiciels, du démarrage, de la sécurité et des disques.">
   </picture>
+  <br><sub>L'accueil après une analyse, sur un PC d'exemple.</sub>
 </p>
 
-Driver Updater compare chaque pilote de ton PC à Windows Update, au catalogue Microsoft Update et,
+Driver Updater compare chaque pilote de votre PC à Windows Update, au catalogue Microsoft Update et,
 pour une carte NVIDIA, au site de NVIDIA, puis installe ce qui manque en une fois, après un point de
 restauration. Il règle aussi Windows pour le jeu, défait les « boosts » que d'autres outils ont
-laissés, met tes logiciels à jour et fait le ménage. En français ou en anglais, clair ou sombre
+laissés, met vos logiciels à jour et fait le ménage. En français ou en anglais, clair ou sombre
 comme Windows.
 
 > Dans l'esprit de Driver Booster, sans ses défauts : pas de « score », pas de nettoyage du
@@ -96,15 +97,11 @@ comme Windows.
   fréquence ou branché sur la carte mère, mémoire sans XMP/EXPO ou en une seule barrette, Ryzen X3D
   sans son pilote, jeux sur un disque dur (Steam, Epic, GOG, Ubisoft), Secure Boot et TPM 2.0
   pour les anti-triche, microcode des Core Intel de 13e et 14e génération.
-- **Pilote graphique** : le service de NVIDIA (`NVDisplay.Container.exe`) ou d'AMD
-  (`atieclxx.exe`) qui réécrit son journal en continu et use le SSD, mesuré sur 5 secondes
-  (alerte au-dessus de 100 Ko/s, quelle que soit la version) ; un pilote NVIDIA corrigé ou retiré
-  depuis (621.14, 621.24, 595.59), signalé et jamais proposé en mise à jour, quelle que soit la source (NVIDIA, catalogue, Windows Update : si c'était la seule mise à jour, le pilote compte comme à jour) ; un pilote dont la
-  version a baissé depuis le dernier contrôle (Windows Update en remet parfois un ancien),
-  signalé 30 jours ; les GeForce GTX 750, 900 et 10, sans nouveau pilote de jeu depuis
-  octobre 2025, et les GeForce RTX sous Windows 10, sans nouveau pilote de jeu depuis octobre 2026,
-  disent sans alerte. La vérification hebdomadaire prévient aussi, une fois, d'un pilote NVIDIA
-  installé qui figure sur cette liste.
+- **Défauts connus des pilotes graphiques** : une version que NVIDIA a corrigée ou retirée est
+  signalée, et jamais proposée ([la liste](data/known-issues.json)) ; un service graphique qui
+  réécrit son journal sans arrêt, et use le SSD, est mesuré ; un pilote revenu tout seul à une
+  version plus ancienne est signalé pendant 30 jours ; une carte GeForce qui ne reçoit plus de
+  pilote de jeu est indiquée, sans alerte.
 - **Composants de jeu** (Visual C++, DirectX 9, XNA, OpenAL, PhysX) installés via winget, et
   **conseils par jeu** pour les jeux Steam installés.
 
@@ -115,28 +112,29 @@ comme Windows.
   remis comme Windows le prévoit, avec retour possible.
 - **Démarrage** : programmes lancés avec Windows et tâches planifiées d'ouverture de session,
   avec le temps que chacun fait perdre d'après les mesures de Windows, et le temps gagné ensuite.
-- **Performances** : ce qui consomme vraiment, mesuré, y compris pendant une partie, et le programme qui écrit le plus sur le disque (signalé au-dessus de 2 Mo/s en moyenne,
-  avec la réserve que Windows y compte aussi le réseau).
-- **Confidentialité** (dont Recall : plus d'instantanés d'écran sur un PC Copilot+, un réglage que
-  Microsoft documente pour Pro, Entreprise et Éducation), **sécurité** (antivirus, pare-feu, mises à
-  jour, redémarrage en attente, certificats Secure Boot de 2023 que Microsoft doit avoir installés
-  depuis l'expiration de ceux de 2011),
-  **points de restauration**, **disques et batterie**, **nettoyage** (temporaires, composants de
-  Windows, corbeille, vidages de plantage, cache des mises à jour) et **réparation** de Windows
-  (DISM puis SFC).
+- **Performances** : ce qui consomme vraiment, mesuré, y compris pendant une partie, et le
+  programme qui écrit le plus sur le disque.
+- **Sécurité** : antivirus, pare-feu, mises à jour, redémarrage en attente, et les certificats
+  Secure Boot de 2023 qui remplacent ceux de 2011, expirés.
+- **Confidentialité** : ce que Windows envoie ou affiche, dont les instantanés d'écran de Recall sur
+  un PC Copilot+.
+- **Entretien** : points de restauration, santé des disques et de la batterie, nettoyage
+  (temporaires, composants de Windows, corbeille, vidages de plantage, cache des mises à jour) et
+  réparation de Windows (DISM puis SFC).
 
 **Logiciels**
 
 - **Mises à jour** via winget, avec la raison d'un échec en clair, et « Ne plus proposer » pour
-  un logiciel qu'on veut garder tel quel.
+  un logiciel à garder tel quel. Elles n'attendent pas la fin d'une installation de pilotes, et
+  inversement : chaque opération a son avancement et son bouton « Arrêter ».
 - **Désinstallation** complète : le désinstalleur du programme, puis les dossiers qu'il laisse,
   mis à la corbeille.
 
 **Toujours là**
 
 - **Journal** de tout ce que l'appli a changé, avec « Annuler » quand c'est possible.
-- **Sauvegarde des paramètres** : exporter et importer la langue, le type de pilote NVIDIA, la vérification
-  hebdomadaire et les pilotes de fabricants masqués, pour les retrouver sur un autre PC.
+- **Sauvegarde des paramètres** : la langue, le type de pilote NVIDIA, la vérification hebdomadaire
+  et les pilotes de fabricants masqués s'exportent et s'importent sur un autre PC.
 - **Vérification hebdomadaire** silencieuse, sans droits administrateur, qui prévient seulement
   s'il y a du nouveau.
 - **Mises à jour de l'appli** signalées par un bandeau et installées d'un clic.
@@ -158,12 +156,15 @@ fait et, pour chaque réglage, pourquoi.
 
 ## Installation
 
-1. Télécharge `DriverUpdater-Setup-<version>.exe` dans les
-   [Releases](https://github.com/Augaton/driver_updater/releases/latest), pour Windows 10 (1803 ou
-   plus récent) et 11 en 64 bits. Il installe l'appli dans `C:\Program Files\Driver Updater` et l'ajoute au menu
-   Démarrer, en français sur un Windows français, en anglais sinon.
-2. S'il n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » :
-   « Informations complémentaires », puis « Exécuter quand même ».
+1. Téléchargez `DriverUpdater-Setup-<version>.exe` (environ 50 Mo) dans les
+   [Releases](https://github.com/Augaton/driver_updater/releases/latest), pour Windows 11 et
+   Windows 10 (1803 ou plus récent) en 64 bits.
+2. Lancez-le. Il n'est pas encore signé : si Windows SmartScreen affiche « Windows a protégé votre
+   ordinateur », choisissez « Informations complémentaires », puis « Exécuter quand même ».
+3. Il installe l'appli dans `C:\Program Files\Driver Updater` et l'ajoute au menu Démarrer, en
+   français sur un Windows français, en anglais sinon.
+
+L'appli signale ensuite elle-même ses nouvelles versions, et les installe d'un clic.
 
 Relancé sur une version installée, l'installateur propose ce qui a du sens : mettre à jour,
 réparer, revenir à une version plus ancienne ou désinstaller. Le zip portable marche aussi, mais
@@ -179,14 +180,14 @@ gh attestation verify DriverUpdater-Setup-<version>.exe --repo Augaton/driver_up
 
 ## Premiers pas
 
-1. **Analyse tes pilotes** : « Analyser les pilotes » sur l'accueil. Compte une à deux minutes.
-2. **Installe ce qui est coché** : « Mettre à jour la sélection ». Windows demande l'autorisation
+1. **Analysez vos pilotes** : « Analyser les pilotes » sur l'accueil. Comptez une à deux minutes.
+2. **Installez ce qui est coché** : « Mettre à jour la sélection ». Windows demande l'autorisation
    administrateur une fois ; un point de restauration est créé avant. Si la protection du système
    est coupée, l'appli propose de l'activer.
-3. **Règle Windows pour le jeu** : page Réglages de jeu, « Tout optimiser », puis regarde les
+3. **Réglez Windows pour le jeu** : page Réglages de jeu, « Tout optimiser », puis regardez les
    vérifications du matériel, qui disent où agir.
-4. **Défais les faux boosts** si un autre outil est passé par là : page Faux boosts.
-5. **Active la vérification hebdomadaire** dans les Paramètres, pour être prévenu du nouveau.
+4. **Défaites les faux boosts** si un autre outil est passé par là : page Faux boosts.
+5. **Activez la vérification hebdomadaire** dans les Paramètres, pour être prévenu du nouveau.
 
 Un changement ne convient pas ? Le Journal l'annule, l'Inventaire revient au pilote précédent, et
 le point de restauration reste là.
@@ -229,29 +230,31 @@ reste toujours en vigueur. Hors ligne, rien ne change.
 
 Seulement pour les actions qui en ont besoin : installer un pilote, créer un point de restauration,
 toucher aux réglages de tous les utilisateurs. L'appli se relance en administrateur pour cette
-seule action, puis ce processus se termine. La fenêtre, elle, tourne toujours avec tes droits.
+seule action, puis ce processus se termine. La fenêtre, elle, tourne toujours avec vos droits.
 </details>
 
 <details>
 <summary><strong>Les actions administrateur sont refusées.</strong></summary>
 
 Le zip portable est dans un dossier où n'importe quel programme peut écrire (Téléchargements, le
-Bureau) : un fichier pourrait y être remplacé avant que tu acceptes. Utilise l'installateur, ou
-place le dossier dans un endroit que seuls les administrateurs modifient.
+Bureau) : un fichier pourrait y être remplacé avant que vous acceptiez. Utilisez l'installateur, ou
+placez le dossier dans un endroit que seuls les administrateurs modifient.
 </details>
 
 <details>
 <summary><strong>Un pilote est « non vérifié », ou l'analyse est « incomplète ».</strong></summary>
 
 Une source n'a pas répondu (réseau, Windows Update occupé). Plutôt que de dire « à jour » sans le
-savoir, l'appli le dit. Relance l'analyse un peu plus tard.
+savoir, l'appli le dit. Relancez l'analyse un peu plus tard.
 </details>
 
 <details>
 <summary><strong>Un nouveau pilote pose problème.</strong></summary>
 
-Page Inventaire : choisis le périphérique, « Revenir au pilote précédent ». Sur la page Fabricants,
-tu peux aussi choisir une version plus ancienne, ou masquer celle qui pose problème. En dernier
+Page Inventaire : choisissez le périphérique, puis « Revenir au pilote précédent ». Si le PC plante,
+la page Périphériques en erreur liste les plantages ; quand ils ont commencé juste après
+l'installation d'un pilote, elle le nomme et propose le même retour. Sur la page Fabricants, vous
+pouvez aussi choisir une version plus ancienne, ou masquer celle qui pose problème. En dernier
 recours, la page Points de restauration ouvre la restauration du système.
 </details>
 
@@ -266,12 +269,12 @@ construite et attestée par la CI.
 
 ## Désinstaller
 
-1. **Annule d'abord les réglages** que tu veux retrouver comme avant (Réglages de jeu,
+1. **Annulez d'abord les réglages** que vous voulez retrouver comme avant (Réglages de jeu,
    Confidentialité, Faux boosts, ou le Journal) : la désinstallation efface les valeurs d'origine
    gardées par l'appli.
 2. Paramètres de Windows, Applications, Driver Updater, « Désinstaller ». La vérification
    hebdomadaire est retirée avec l'appli.
-3. Supprime `%LOCALAPPDATA%\Driver Updater` si tu ne veux pas garder le journal.
+3. Supprimez `%LOCALAPPDATA%\Driver Updater` si vous ne voulez pas garder le journal.
 
 ## Sécurité
 
@@ -320,7 +323,7 @@ que ce que pèse l'appli.
 |---|---|
 | `Admin/` | Élévation : lancement du module administrateur, canal privé avec la fenêtre, commandes admises et leur vérification |
 | `Drivers/` | Windows Update, catalogue Microsoft Update, NVIDIA, inventaire, magasin de pilotes, sauvegarde, vérification hebdomadaire |
-| `Maintenance/` | Matériel et santé, sécurité, points de restauration, performances, démarrage, plantages, réparation, nettoyage, diagnostic |
+| `Maintenance/` | Matériel et santé, BIOS, sécurité, points de restauration, performances, démarrage, plantages, réparation, nettoyage, diagnostic |
 | `Tuning/` | Réglages de jeu et leur annulation, faux boosts, vérifications du matériel, jeux installés et leurs conseils |
 | `Software/` | winget, programmes installés et désinstallation, composants de jeu |
 | `Common/` | Textes et langue, paramètres, journal, fichiers et PowerShell sûrs en administrateur |
@@ -334,7 +337,7 @@ Ailleurs : `src/DriverUpdater.Setup` (l'installateur), `installer/art/make-art.p
 
 ## Contribuer
 
-Les rapports de bug, idées et contributions sont les bienvenus. Lis
+Les rapports de bug, idées et contributions sont les bienvenus. Lisez
 [CONTRIBUTING.md](CONTRIBUTING.md) avant d'ouvrir une pull request, et [SECURITY.md](SECURITY.md)
 pour signaler une faille. Les changements de chaque version sont dans le
 [CHANGELOG](CHANGELOG.md).

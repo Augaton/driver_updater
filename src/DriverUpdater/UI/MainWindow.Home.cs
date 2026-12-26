@@ -6,7 +6,7 @@ namespace DriverUpdater.UI;
 // "Accueil" tab: the big button analyses every driver; the report says what to do.
 public partial class MainWindow
 {
-    List<ReportRow> report = [];
+    internal List<ReportRow> report = [];
     List<(string HardwareId, DriverOffer Offer)> windowsUpdateOffers = [];
     Dictionary<string, DriverOffer> catalogOffers = [];
     Dictionary<string, DriverOffer> vendorOffers = []; // NVIDIA's site, by device instance ID
@@ -140,7 +140,7 @@ public partial class MainWindow
     static DriverOffer OfferOf(CatalogEntry entry) =>
         new(entry.UpdateId, DriverOffer.Catalog, entry.Version, entry.Date, entry.Label);
 
-    void ShowReport()
+    internal void ShowReport()
     {
         var shown = ShowUpToDate.IsChecked == true ? report : report.Where(r => r.Verdict != Verdict.UpToDate).ToList();
         ReportGrid.ItemsSource = shown;

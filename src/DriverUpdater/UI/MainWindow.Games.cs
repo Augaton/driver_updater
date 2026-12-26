@@ -70,7 +70,7 @@ public partial class MainWindow
     }
 
     // Graphics cards only: an NVIDIA card's HDMI sound and USB-C controller are NVIDIA devices too.
-    static bool IsNvidia(DeviceDriver device) =>
+    internal static bool IsNvidia(DeviceDriver device) =>
         device.Class.Equals("Display", StringComparison.OrdinalIgnoreCase) && NvidiaDrivers.CardId(device) is not null;
 
     /// <summary>The newer NVIDIA release for this card, if NVIDIA has one.</summary>

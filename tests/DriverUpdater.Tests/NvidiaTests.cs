@@ -160,6 +160,30 @@ public sealed class NvidiaTests
     }
 
     [Fact]
+    public void Says_nothing_of_a_driver_this_app_took_off()
+    {
+        var now = new DateTime(2026, 12, 8);
+        var bad = GpuDriverMemory.Remember(null, "Realtek PCIe GbE", "10.65.1.2", now.AddDays(-10));
+
+        var back = GpuDriverMemory.Remember(bad, "Realtek PCIe GbE", "10.50.3.1", now, rolledBackFrom: new Version(10, 65, 1, 2));
+        Assert.Null(back.DeviceDowngrade(now));
+        // Still quiet on the next look, even once "Réafficher les pilotes masqués" forgot the version taken off.
+        Assert.Null(GpuDriverMemory.Remember(back, "Realtek PCIe GbE", "10.50.3.1", now).DeviceDowngrade(now));
+
+        // A newer driver than the one taken off, then gone by itself: that is news.
+        var newer = GpuDriverMemory.Remember(back, "Realtek PCIe GbE", "10.70.0.0", now);
+        Assert.NotNull(GpuDriverMemory.Remember(newer, "Realtek PCIe GbE", "10.50.3.1", now, new Version(10, 65, 1, 2)).DeviceDowngrade(now));
+    }
+
+    [Fact]
+    public void A_maker_s_driver_over_windows_own_is_no_downgrade()
+    {
+        var now = new DateTime(2026, 12, 8);
+        Assert.Null(new GpuDriverMemory("Audio", "6.0.9733.1", "10.0.26100.1", now).DeviceDowngrade(now));
+        Assert.NotNull(new GpuDriverMemory("Realtek PCIe GbE", "10.0.26100.1", "10.65.1.2", now).DeviceDowngrade(now)); // the maker's replaced by Windows' own
+    }
+
+    [Fact]
     public void A_fall_back_to_microsofts_basic_display_driver_is_a_broken_card_not_a_downgrade()
     {
         var now = new DateTime(2026, 12, 8);

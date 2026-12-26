@@ -211,10 +211,14 @@ public partial class MainWindow
     /// <summary>Shows updates found here or by the weekly check, with the driver each one would replace.</summary>
     public async Task ShowUpdates(List<DriverUpdate> found, string? status = null)
     {
-        var installed = InstalledDrivers.ByHardwareId(inventory.Count > 0 ? inventory : await LoadInventory());
+        var devices = inventory.Count > 0 ? inventory : await LoadInventory();
+        var installed = InstalledDrivers.ByHardwareId(devices);
         foreach (var driver in found)
+        {
             if (driver.HardwareId is { } id && installed.TryGetValue(id, out var match))
                 driver.Installed = match.ToString();
+            driver.MarkRolledBack(devices);
+        }
         drivers = found;
         DriverGrid.ItemsSource = drivers;
         DriverPlaceholder.Text = L.T("Aucune mise à jour de pilote disponible.");

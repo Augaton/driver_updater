@@ -83,7 +83,8 @@ comme Windows.
   et refusés sur batterie, car rien ne les annule.
 - **Inventaire**, périphériques en erreur (avec le sens de chaque code et ce qui le règle),
   anciennes versions que Windows garde (près de 1 Go par pilote graphique), historique de
-  Windows Update, et **retour au pilote précédent**.
+  Windows Update, et **retour au pilote précédent** : la version retirée n'est plus proposée, seulement
+  une plus récente.
 - **Plantages reliés aux pilotes** : les écrans bleus et les redémarrages du pilote graphique que
   Windows a notés, et le pilote installé juste avant qu'ils commencent, avec le retour au
   précédent. Un périphérique qui ne marche plus après une installation est signalé aussitôt.
@@ -138,7 +139,7 @@ comme Windows.
 - **Sauvegarde des paramètres** : la langue, le type de pilote NVIDIA, la vérification hebdomadaire
   et les pilotes de fabricants masqués s'exportent et s'importent sur un autre PC.
 - **Vérification hebdomadaire** silencieuse, sans droits administrateur, qui prévient seulement
-  s'il y a du nouveau.
+  s'il y a du nouveau : pilotes (Windows Update, fabricants, NVIDIA), logiciels, ou version de l'appli.
 - **Mises à jour de l'appli** signalées par un bandeau et installées d'un clic.
 - **« Copier le diagnostic »** prépare un rapport texte pour signaler un bug.
 
@@ -254,11 +255,13 @@ savoir, l'appli le dit. Relancez l'analyse un peu plus tard.
 <details>
 <summary><strong>Un nouveau pilote pose problème.</strong></summary>
 
-Page Inventaire : choisissez le périphérique, puis « Revenir au pilote précédent ». Si le PC plante,
-la page Périphériques en erreur liste les plantages ; quand ils ont commencé juste après
-l'installation d'un pilote, elle le nomme et propose le même retour. Sur la page Fabricants, vous
-pouvez aussi choisir une version plus ancienne, ou masquer celle qui pose problème. En dernier
-recours, la page Points de restauration ouvre la restauration du système.
+Page Inventaire : choisissez le périphérique, puis « Revenir au pilote précédent ». L'appli ne
+propose plus la version retirée, jusqu'à une plus récente ; « Réafficher les pilotes masqués », page
+Fabricants, la fait revenir. Si Windows Update la remet de lui-même, masquez-la sur la page Windows
+Update. Si le PC plante, la page Périphériques en erreur liste les plantages ; quand ils ont
+commencé juste après l'installation d'un pilote, elle le nomme et propose le même retour. Sur la
+page Fabricants, vous pouvez aussi choisir une version plus ancienne, ou masquer celle qui pose
+problème. En dernier recours, la page Points de restauration ouvre la restauration du système.
 </details>
 
 <details>

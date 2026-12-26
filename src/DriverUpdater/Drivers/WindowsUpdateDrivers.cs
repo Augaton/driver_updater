@@ -24,7 +24,19 @@ public sealed class DriverUpdate
     /// <summary>The driver this update would replace, filled in after the search.</summary>
     public string Installed { get; set; } = "—";
 
-    public string Kind => IsFirmware ? L.T("Firmware") : Optional ? L.T("Facultatif") : L.T("Recommandé");
+    /// <summary>
+    /// Taken off this PC with "Revenir au pilote précédent": still listed, since hiding it here keeps
+    /// Windows from putting it back by itself, but never ticked. Known after <see cref="MarkRolledBack"/>.
+    /// </summary>
+    public bool RolledBack { get; private set; }
+
+    public void MarkRolledBack(IEnumerable<DeviceDriver> devices)
+    {
+        RolledBack = InstalledDrivers.Refused(devices, HardwareId, Catalog.VersionOf("", Title));
+        if (RolledBack) Selected = false;
+    }
+
+    public string Kind => RolledBack ? L.T("Déjà retiré") : IsFirmware ? L.T("Firmware") : Optional ? L.T("Facultatif") : L.T("Recommandé");
     public string SizeText => Size > 0 ? Bytes.Format(Size) : "—";
 }
 

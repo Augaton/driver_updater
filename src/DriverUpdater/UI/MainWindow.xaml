@@ -362,7 +362,7 @@
           </local:PageHeader>
           <WrapPanel DockPanel.Dock="Bottom" Margin="0,-4,0,8">
             <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,4,16,4"
-                       Text="Un pilote que Windows a ajouté sans le choisir, parce que l'actuel convient mieux, n'est plus proposé." />
+                       Text="Un pilote que Windows a ajouté sans le choisir, ou retiré par « Revenir au pilote précédent », n'est plus proposé." />
             <Button x:Name="UnhideCatalogButton" Content="Réafficher les pilotes masqués" Click="OnUnhideCatalog" Margin="0,4" />
           </WrapPanel>
           <Border Style="{StaticResource Card}" Padding="0">
@@ -1480,8 +1480,8 @@
               <StackPanel>
                 <TextBlock Text="Vérification hebdomadaire" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
-                           Text="Chaque mercredi, l'application cherche en silence, sans droits administrateur, et ne vous prévient que s'il y a du nouveau." />
-                <CheckBox x:Name="WeeklyCheckBox" Content="Vérifier chaque semaine les pilotes de Windows Update et me prévenir"
+                           Text="Chaque mercredi, l'application cherche en silence, sans droits administrateur, et ne vous prévient que s'il y a du nouveau, y compris une nouvelle version d'elle-même." />
+                <CheckBox x:Name="WeeklyCheckBox" Content="Vérifier chaque semaine les pilotes (Windows Update et fabricants) et me prévenir"
                           Click="OnWeeklyCheckClick" Margin="0,10,0,0" />
                 <TextBlock x:Name="WeeklyCheckNote" Style="{StaticResource MutedResult}" Margin="28,0,0,0" />
                 <CheckBox x:Name="WeeklyNvidiaBox" Content="…et un nouveau pilote NVIDIA" Click="OnSettingChanged" Margin="28,6,0,0" />

@@ -64,7 +64,7 @@ public partial class MainWindow
                 {
                     var found = await windowsUpdate;
                     await ShowUpdates(found);
-                    fromWindowsUpdate = found.Select(u => (u.HardwareId ?? "", OfferOf(u))).ToList();
+                    fromWindowsUpdate = DriverOffers.From(found);
                     windowsUpdateAnswered = true;
                 }
                 catch (TimeoutException)
@@ -80,9 +80,7 @@ public partial class MainWindow
                 {
                     var found = await catalog;
                     ShowCatalog(found);
-                    fromCatalog = found
-                        .GroupBy(c => c.HardwareId, StringComparer.OrdinalIgnoreCase)
-                        .ToDictionary(g => g.Key, g => OfferOf(g.First().Entry), StringComparer.OrdinalIgnoreCase);
+                    fromCatalog = DriverOffers.From(found);
                     catalogAnswered = true;
                     if (unreached.Count > 0) failures.Add(L.F("catalogue : {0} périphérique(s) non vérifié(s)", unreached.Count));
                 }
@@ -93,9 +91,7 @@ public partial class MainWindow
                 try
                 {
                     nvidiaReleases = await nvidia.WaitAsync(stop);
-                    fromNvidia = devices.Where(d => nvidiaReleases.ContainsKey(d.DeviceId))
-                        .ToDictionary(d => d.DeviceId, d => NvidiaModel.Offer(nvidiaReleases[d.DeviceId], d.ParsedVersion ?? new Version(32, 0, 0, 0)),
-                            StringComparer.OrdinalIgnoreCase);
+                    fromNvidia = DriverOffers.From(devices, nvidiaReleases);
                 }
                 catch (Exception ex) when (!stop.IsCancellationRequested)
                 {
@@ -129,16 +125,6 @@ public partial class MainWindow
                 ScanSpinning(false);
             }
         });
-
-    static DriverOffer OfferOf(DriverUpdate update)
-    {
-        var version = Catalog.VersionOf("", update.Title);
-        var label = version is null ? update.Title : $"{version}" + (update.Date is { } d ? $" — {d:dd/MM/yyyy}" : "");
-        return new DriverOffer(update.UpdateId, DriverOffer.WindowsUpdate, version, update.Date, label, update.Optional, update.IsFirmware);
-    }
-
-    static DriverOffer OfferOf(CatalogEntry entry) =>
-        new(entry.UpdateId, DriverOffer.Catalog, entry.Version, entry.Date, entry.Label);
 
     internal void ShowReport()
     {

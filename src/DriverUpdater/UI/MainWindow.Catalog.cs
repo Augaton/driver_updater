@@ -78,12 +78,14 @@ public partial class MainWindow
         SetStatus(L.F("{0} pilote(s) masqué(s).", selected.Count));
     }
 
-    void OnUnhideCatalog(object sender, RoutedEventArgs e)
+    async void OnUnhideCatalog(object sender, RoutedEventArgs e)
     {
-        int count = Settings.CatalogHidden.Count + Settings.CatalogKept.Count;
+        int rolledBack = Settings.RolledBack.Count, count = Settings.CatalogHidden.Count + Settings.CatalogKept.Count + rolledBack;
         Settings.CatalogHidden = new HashSet<string>();
         Settings.CatalogKept = new HashSet<string>();
+        Settings.RolledBack = [];
         if (count > 0) Journal.Add(Journal.Drivers, L.F("{0} pilote(s) des fabricants réaffiché(s).", count));
+        if (rolledBack > 0) await LoadInventory(); // each device holds what was taken off it
         SetStatus(count == 0 ? L.T("Aucun pilote masqué.") : L.F("{0} pilote(s) réaffiché(s) : relancez la recherche pour le(s) voir.", count));
     }
 }

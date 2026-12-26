@@ -9,10 +9,11 @@ public sealed record GpuDriverMemory(string Name, string Seen, string? Previous,
     public static readonly TimeSpan Reported = TimeSpan.FromDays(30);
 
     /// <summary>The memory after looking at the card again: unchanged when the driver is the same one.</summary>
-    public static GpuDriverMemory Remember(GpuDriverMemory? old, string name, string version, DateTime now) =>
+    /// <param name="rolledBackFrom">What this app took off the device (<see cref="RolledBackDrivers"/>): its going away is no news.</param>
+    public static GpuDriverMemory Remember(GpuDriverMemory? old, string name, string version, DateTime now, Version? rolledBackFrom = null) =>
         old is null ? new(name, version, null, now)
         : old.Seen == version ? old with { Name = name }
-        : new(name, version, old.Seen, now);
+        : new(name, version, Version.TryParse(old.Seen, out var seen) && seen <= rolledBackFrom ? null : old.Seen, now);
 
     /// <summary>
     /// Windows Update sometimes puts an older graphics driver back (Microsoft acknowledged it on
@@ -31,6 +32,8 @@ public sealed record GpuDriverMemory(string Name, string Seen, string? Previous,
     /// <summary>The same for the network, sound, Bluetooth and storage drivers: their version went down since the last look.</summary>
     public PcCheck? DeviceDowngrade(DateTime now) =>
         WentDown(now)
+        // From Windows' own driver to the maker's: numbered apart, a lower number is not an older driver.
+        && !RolledBackDrivers.IsWindowsOwn(Version.Parse(Previous!))
             ? new(Name, L.F("Pilote passé de {0} à {1} (constaté le {2:dd/MM})", Previous!, Seen, Changed), true,
                 L.T("Un pilote plus ancien a remplacé celui-ci sans que l'appli y soit pour rien : une mise à jour de Windows, ou un programme. Si ce n'est pas voulu, cherchez le plus récent (Inventaire), ou réinstallez celui de votre sauvegarde. Si vous êtes revenu en arrière exprès, ignorez ce message : il disparaît au bout de 30 jours."),
                 L.T("Inventaire"), "tab:InventoryTab")

@@ -122,6 +122,7 @@ public partial class MainWindow : Window
             {
                 return L.T("Mise à jour annulée.");
             }
+            busy = false; // closing would ask whether to interrupt an operation: this very one, which is done
             Application.Current.Shutdown();
             return L.T("Installation de la mise à jour…");
         });

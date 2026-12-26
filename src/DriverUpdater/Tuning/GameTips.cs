@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -73,6 +74,24 @@ public static partial class GameTips
 
     static string? Text(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text ? text : null;
+
+    /// <summary>
+    /// A cfg's text, and the encoding to write it back in: UTF-8, or one byte per character when the file is not
+    /// valid UTF-8 (an editor saved it in Windows' own code page). Read as UTF-8 all the same, its accents would be
+    /// lost for good once written back.
+    /// </summary>
+    public static (string Text, Encoding Encoding) Decode(byte[] cfg)
+    {
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+        try
+        {
+            return (utf8.GetString(cfg), utf8);
+        }
+        catch (DecoderFallbackException)
+        {
+            return (Encoding.Latin1.GetString(cfg), Encoding.Latin1);
+        }
+    }
 
     public static bool HasBlock(string? cfg) => cfg is not null && cfg.Contains(BlockStart, StringComparison.Ordinal);
 

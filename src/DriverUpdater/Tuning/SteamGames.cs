@@ -10,7 +10,7 @@ public sealed class InstalledGame
 
     public string? CfgFile => Tip.CfgPath is null ? null : Path.Combine(Folder, Tip.CfgPath);
     public bool HasCfg => Tip.Cfg is not null;
-    public bool CfgApplied => CfgFile is { } file && File.Exists(file) && GameTips.HasBlock(File.ReadAllText(file));
+    public bool CfgApplied => CfgFile is { } file && File.Exists(file) && GameTips.HasBlock(GameTips.Decode(File.ReadAllBytes(file)).Text);
     public bool HasLink => Tip.Link is not null;
 }
 
@@ -90,13 +90,16 @@ public static class SteamGames
     {
         var file = game.CfgFile ?? throw new InvalidOperationException(L.T("Pas de cfg pour ce jeu."));
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        string? current = File.Exists(file) ? File.ReadAllText(file) : null;
-        if (current is not null && !File.Exists(file + ".avant-driver-updater")) File.Copy(file, file + ".avant-driver-updater");
-        File.WriteAllText(file, GameTips.WithBlock(current, game.Tip.Cfg!));
+        bool exists = File.Exists(file);
+        if (exists && !File.Exists(file + ".avant-driver-updater")) File.Copy(file, file + ".avant-driver-updater");
+        var (current, encoding) = GameTips.Decode(exists ? File.ReadAllBytes(file) : []);
+        File.WriteAllBytes(file, encoding.GetBytes(GameTips.WithBlock(current, game.Tip.Cfg!)));
     }
 
     public static void RemoveCfg(InstalledGame game)
     {
-        if (game.CfgFile is { } file && File.Exists(file)) File.WriteAllText(file, GameTips.WithoutBlock(File.ReadAllText(file)));
+        if (game.CfgFile is not { } file || !File.Exists(file)) return;
+        var (current, encoding) = GameTips.Decode(File.ReadAllBytes(file));
+        File.WriteAllBytes(file, encoding.GetBytes(GameTips.WithoutBlock(current)));
     }
 }

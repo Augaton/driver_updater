@@ -101,7 +101,7 @@ public static partial class Catalog
     /// The catalog versions worth offering for a device, newest first, one entry per version;
     /// and which of them only the generic search found.
     /// </summary>
-    /// <param name="hidden">Updates the user hid: never offered again.</param>
+    /// <param name="hidden">Updates the user hid: their version is never offered again.</param>
     /// <param name="kept">
     /// Updates Windows added, then kept the device's own driver over: neither they nor older
     /// versions would win, so offering them again only costs a download and a restore point.
@@ -112,10 +112,13 @@ public static partial class Catalog
         var genericOnly = generic.Select(e => e.UpdateId).Except(specific.Select(e => e.UpdateId)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var installed = device.HasDriver ? device.ParsedVersion : null;
         var found = specific.Concat(generic).ToList();
+        // By version: the catalog lists one several times (a package per Windows release), and with only the hidden
+        // package gone, its twin would bring the same version back.
+        var hiddenVersions = found.Where(e => e.Version is not null && hidden.Contains(e.UpdateId)).Select(e => e.Version).ToHashSet();
         var keptUpTo = found.Where(e => kept.Contains(e.UpdateId)).Max(e => e.Version);
 
         var versions = found
-            .Where(e => !hidden.Contains(e.UpdateId) && (keptUpTo is null || e.Version > keptUpTo))
+            .Where(e => !hidden.Contains(e.UpdateId) && !hiddenVersions.Contains(e.Version) && (keptUpTo is null || e.Version > keptUpTo))
             // Not an NVIDIA driver NVIDIA fixed or withdrew since (see NvidiaModel.KnownIssue).
             .Where(e => NvidiaModel.KnownIssue(device.HardwareIds, e.Version) is null)
             // Over Windows' generic driver, only one made for this PC: one for a cousin of the

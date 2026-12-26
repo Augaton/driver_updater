@@ -320,7 +320,8 @@ public static class SystemInfo
             DateTime? latest = LatestRestorePoint(scope);
             if (latest > DateTime.Now.AddMinutes(-10))
                 return new(true, L.T("Point de restauration créé."));
-            if (latest > DateTime.Now.AddHours(-24))
+            // Only then: with an error code, the point failed, and an older one does not make up for it.
+            if (code == 0 && latest > DateTime.Now.AddHours(-24))
                 return new(true, L.F("Windows n'autorise qu'un point de restauration par 24 h ; le plus récent date du {0:g}.", latest));
             return new(false, code == 0
                 ? L.T("Aucun point de restauration n'a été créé.")

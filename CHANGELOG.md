@@ -3,6 +3,36 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## 0.15.1 — 26 décembre 2026
+
+Corrections trouvées en relisant le code et les captures de la CI. Des tests couvrent winget, le catalogue, les
+cfg, Recall et les textes de l'installateur. Rien n'a encore été essayé sur un vrai PC sous Windows.
+
+- Nettoyage : la corbeille était toujours dite vide, et « Vider la corbeille » restait grisé. La correction de la
+  0.13.2 donnait au shell une structure de 20 octets, la bonne taille en 32 bits seulement ; il en attend 24. Quand
+  Windows ne répond pas, la page le dit au lieu d'annoncer une corbeille vide.
+- Confidentialité : le réglage Recall échouait à chaque fois, car Windows réserve cette clé aux administrateurs. Il
+  passe maintenant par l'autorisation administrateur et vaut pour tout le PC.
+- Logiciels : quand winget échoue, l'accueil et la page le disent, avec la raison ou le code, au lieu d'annoncer que
+  tout est à jour. La phrase de fin de winget n'est plus comptée comme un logiciel illisible.
+  « Réafficher » accepte un épinglage déjà retiré à la main ; il restait bloqué dans la liste.
+- Réglages de jeu : un fichier cfg enregistré dans l'encodage de Windows garde ses accents ; ils étaient perdus à
+  l'écriture. Les composants de jeu manquants s'affichent même si winget ne répond pas.
+- Fabricants : une version masquée ne revient plus par son paquet prévu pour une autre version de Windows.
+- Points de restauration : une création refusée par Windows n'est plus dite réussie parce qu'un point de moins de
+  24 h existe.
+- Disques : après « Usure et température », l'encadré d'alerte et la case de l'accueil tiennent compte de l'usure.
+- Inventaire : un périphérique sans pilote affiche « Aucun pilote » et non « OK ».
+- Tableaux : un texte trop long finit par « … », avec le texte entier dans l'info-bulle. Au démarrage, la colonne
+  « Commande » reste lisible dans une fenêtre étroite, et une appli du Store affiche son nom au lieu de
+  « ms-resource:… ».
+- Vérification hebdomadaire : la liste des pilotes à problème est lue avant la recherche, et la fenêtre ouverte
+  depuis la notification suit le thème de Windows.
+- Mise à jour de l'appli : le téléchargement affiche son pourcentage, et l'appli ne demande plus s'il faut
+  interrompre l'opération au moment d'installer.
+- Installateur : il vouvoie, comme l'appli. La dernière page indique le raccourci vraiment créé. Avant de
+  désinstaller, il prévient que les valeurs d'origine des réglages de Windows seront effacées.
+
 ## 0.15.0 — 25 décembre 2026
 
 - Installateur : un assistant maison en quatre pages (Bienvenue, Options, Installation, Terminé), d'après la

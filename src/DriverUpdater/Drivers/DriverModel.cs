@@ -47,7 +47,7 @@ public sealed class DeviceDriver
 
     public string Status => Problem switch
     {
-        0 => "OK",
+        0 => HasDriver ? "OK" : L.T("Aucun pilote"), // as the summary above the list and the report count it
         22 => L.T("Désactivé"),
         28 => L.T("Aucun pilote"),
         _ => L.F("Erreur {0}", Problem),

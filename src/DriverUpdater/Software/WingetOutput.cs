@@ -57,7 +57,9 @@ public static partial class WingetOutput
         foreach (var line in lines.Skip(rule + 1).TakeWhile(l => l.Length > 0))
         {
             var cells = Cells(line);
-            if (Width(cells) <= starts[3]) break; // footer, e.g. "2 mises à jour disponibles."
+            // The footer, e.g. "2 mises à niveau disponibles.": by its shape too, since a table of short names is
+            // narrower than it. A row never ends with a full stop, but with a version or a source.
+            if (Width(cells) <= starts[3] || Footer().IsMatch(line)) break;
             string Column(int i) => Slice(cells, starts[i], i + 1 < starts.Count ? starts[i + 1] : int.MaxValue);
             var id = Column(1);
             // A truncated ("…") or misaligned ID cannot be upgraded by name, and one starting
@@ -114,6 +116,9 @@ public static partial class WingetOutput
 
     [GeneratedRegex(@"\x1B\[[0-9;?]*[A-Za-z]")]
     private static partial Regex AnsiEscape();
+
+    [GeneratedRegex(@"^\d+ .*[.。]$")]
+    private static partial Regex Footer();
 }
 
 public enum WingetOutcome { Done, DoneRestart, AlreadyThere, Failed }
@@ -148,6 +153,20 @@ public static class WingetResults
         0x8A150068 => (WingetOutcome.Failed, L.T("épinglé : winget le garde tel quel")),
         _ => (WingetOutcome.Failed, null),
     };
+
+    /// <summary>
+    /// What a search found, unless winget failed: it then prints no table, which reads like "nothing to update".
+    /// Two codes do mean nothing to update: no program found, and none with a newer version for this PC. A list
+    /// that came with an error (one source out of two unreachable) is still worth showing.
+    /// </summary>
+    public static UpgradeList Listed(int code, UpgradeList found) =>
+        found.Updates.Count > 0 || found.Unreadable > 0 || unchecked((uint)code) is 0 or 0x8A150014 or 0x8A15002B
+            ? found
+            : throw new InvalidOperationException(
+                L.F("winget n'a pas pu chercher les mises à jour : {0}.", Of(code).Reason ?? $"0x{code:X8}"));
+
+    /// <summary>The pin is gone: removed now, or already taken off by hand (PIN_DOES_NOT_EXIST).</summary>
+    public static bool Unpinned(int code) => unchecked((uint)code) is 0 or 0x8A150063;
 
     /// <summary>"Discord (le programme est ouvert…)", or the code itself when winget gives no reason.</summary>
     public static string Failure(string name, int code) =>

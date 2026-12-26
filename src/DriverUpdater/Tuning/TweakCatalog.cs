@@ -83,10 +83,11 @@ public static class TweakCatalog
         // Microsoft's WindowsAI policy "Turn off saving snapshots for use with Recall" (Windows 11 24H2 with
         // KB5055627 or later, documented for Pro, Enterprise and Education). Recall is opt-in and only on
         // Copilot+ PCs; turning this on deletes the snapshots already saved. Not in the one-click set.
+        // Set for the PC, not the user: Windows lets only administrators write under HKCU\Software\Policies.
         new("recall-snapshots-off", Privacy, L.T("Recall : pas de sauvegarde d'instantanés"),
             L.T("Windows n'enregistre plus d'images de votre écran pour Recall (PC Copilot+ seulement), et efface celles déjà gardées. Microsoft documente ce réglage pour Windows Pro, Entreprise et Éducation ; sur Famille, Windows peut l'ignorer.") + PolicyNote,
-            NeedsAdmin: false, InOneClick: false,
-            [new(Hive.CurrentUser, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1)],
+            NeedsAdmin: true, InOneClick: false,
+            [new(Hive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1)],
             MinBuild: 26100),
         new("telemetry-min", Privacy, L.T("Télémétrie au minimum"),
             L.T("Seules les données de diagnostic obligatoires partent encore : Windows Famille et Pro ne descendent pas plus bas.") + PolicyNote,

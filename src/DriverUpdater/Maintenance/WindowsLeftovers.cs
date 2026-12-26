@@ -74,10 +74,11 @@ public static class WindowsLeftovers
 /// <summary>The recycle bin of every drive, as Explorer shows it (no administrator rights needed).</summary>
 public static class RecycleBin
 {
-    public static (long Items, long Bytes) Query()
+    /// <summary>What it holds; null when Windows does not say, which is not the same as empty.</summary>
+    public static (long Items, long Bytes)? Query()
     {
         var info = new QueryInfo { Size = Marshal.SizeOf<QueryInfo>() };
-        return SHQueryRecycleBinW(null, ref info) == 0 ? (info.Items, info.Bytes) : (0, 0);
+        return SHQueryRecycleBinW(null, ref info) == 0 ? (info.Items, info.Bytes) : null;
     }
 
     /// <summary>Empties it for good, without Explorer's own question: the window asked first.</summary>
@@ -85,9 +86,9 @@ public static class RecycleBin
 
     const uint NoConfirmation = 1, NoProgressUi = 2, NoSound = 4;
 
-    // SHQUERYRBINFO (shellapi.h) is packed: a 4-byte size, then two 8-byte counts at offsets 4 and 12,
-    // 20 bytes in all. Natural alignment would make it 24 and send the shell a size it refuses.
-    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    // SHQUERYRBINFO: shellapi.h packs it on 32-bit Windows only (#ifndef _WIN64). This app is 64-bit: natural
+    // alignment, 24 bytes, the counts at offsets 8 and 16. The shell refuses any other size.
+    [StructLayout(LayoutKind.Sequential)]
     internal struct QueryInfo
     {
         public int Size;

@@ -43,21 +43,38 @@ public partial class MainWindow
     static TempCleaner.Target UserTemp() =>
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "Temp"), Recursive: true);
 
+    List<Disk>? diskDetails; // the last reading as administrator, the only one with the wear and the temperature
+
+    /// <summary>
+    /// The disks everywhere they show: the table, the alert above it, and the dashboard's tile. An SSD's wear is
+    /// often what makes it worrying, and only administrators may read it: what that reading said stays when the
+    /// disks are read again without it, unless one now reports trouble of its own, came or went.
+    /// </summary>
+    void ShowDisks(List<Disk> disks, bool details = false)
+    {
+        if (details) diskDetails = disks;
+        else if (diskDetails is { } known && known.Count == disks.Count && !disks.Any(d => d.Worrying)) disks = known;
+        DiskGrid.ItemsSource = disks;
+        // What needs doing first, above the table: the table alone leaves "Avertissement" to be noticed.
+        var worrying = disks.Where(d => d.Worrying).ToList();
+        DiskAlert.Visibility = worrying.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (worrying.Count > 0)
+        {
+            DiskAlertTitle.Text = L.F("{0} disque(s) à surveiller", worrying.Count);
+            DiskAlertText.Text = string.Join(", ", worrying.Select(d => L.F("{0} : {1}, usure {2}", d.Name, d.Health, d.Wear))) + ". " +
+                L.T("Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.");
+        }
+        int unknown = disks.Count(d => d.State == DiskHealth.Unknown);
+        (TileDisksValue.Text, TileDisksText.Text) = worrying.Count > 0 ? (worrying.Count.ToString(), L.T("disque(s) à surveiller"))
+            : unknown > 0 ? ("OK", L.F("{0} disque(s) en bon état, {1} sans état connu", disks.Count - unknown, unknown))
+            : ("OK", L.F("{0} disque(s) en bon état", disks.Count));
+    }
+
     async Task LoadDisks()
     {
         try
         {
-            var disks = await Task.Run(SystemInfo.Disks);
-            DiskGrid.ItemsSource = disks;
-            // What needs doing first, above the table: the table alone leaves "Avertissement" to be noticed.
-            var worrying = disks.Where(d => d.Worrying).ToList();
-            DiskAlert.Visibility = worrying.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (worrying.Count > 0)
-            {
-                DiskAlertTitle.Text = L.F("{0} disque(s) à surveiller", worrying.Count);
-                DiskAlertText.Text = string.Join(", ", worrying.Select(d => L.F("{0} : {1}, usure {2}", d.Name, d.Health, d.Wear))) + ". " +
-                    L.T("Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.");
-            }
+            ShowDisks(await Task.Run(SystemInfo.Disks));
         }
         catch (Exception e)
         {
@@ -213,7 +230,7 @@ public partial class MainWindow
         await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<HealthReport>(AdminCommand.Health);
-            DiskGrid.ItemsSource = report.Disks;
+            ShowDisks(report.Disks, details: true);
             DiskStatus.Text = "";
             ShowBatteries(report.Batteries);
             return L.T("Usure, température et batterie lues.");
@@ -259,16 +276,20 @@ public partial class MainWindow
     /// </summary>
     async Task ShowRecycleBin()
     {
-        var (items, bytes) = await Task.Run(RecycleBin.Query);
-        recycleItems = items;
-        RecycleStatus.Text = items == 0 ? L.T("La corbeille est vide.") : L.F("La corbeille contient {0} élément(s), {1}.", items, Bytes.Format(bytes));
+        var held = await Task.Run(RecycleBin.Query);
+        recycleItems = held?.Items ?? 0;
+        RecycleStatus.Text = held switch
+        {
+            null => L.T("Windows n'a pas dit ce que contient la corbeille."),
+            (0, _) => L.T("La corbeille est vide."),
+            var (items, bytes) => L.F("La corbeille contient {0} élément(s), {1}.", items, Bytes.Format(bytes)),
+        };
         UpdateButtons();
     }
 
     async void OnEmptyRecycleBin(object sender, RoutedEventArgs e)
     {
-        var (items, bytes) = await Task.Run(RecycleBin.Query);
-        if (items == 0 || Ask(L.F("Vider la corbeille ({0} élément(s), {1}) ?\n\nIls ne pourront plus être récupérés.", items, Bytes.Format(bytes))) != MessageBoxResult.Yes)
+        if (await Task.Run(RecycleBin.Query) is not var (items, bytes) || items == 0 || Ask(L.F("Vider la corbeille ({0} élément(s), {1}) ?\n\nIls ne pourront plus être récupérés.", items, Bytes.Format(bytes))) != MessageBoxResult.Yes)
             return;
         await RunBusy(L.T("Vidage de la corbeille…"), async () =>
         {

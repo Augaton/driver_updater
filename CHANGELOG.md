@@ -10,6 +10,7 @@ version en tête des notes de la Release.
   Ce catalogue peut être en retard sur le fabricant : l'appli le dit, et ne conclut que si elle y retrouve la
   version du PC. Quand plusieurs modèles partagent le même identifiant, elle n'affiche rien plutôt que le BIOS d'un
   autre. Les cartes mères Gigabyte et ASRock vendues seules n'y sont presque jamais.
+- Accueil : la colonne « Source » du rapport montre « Windows Update » en entier à la taille où la fenêtre s'ouvre.
 
 ## 0.17.0 — 26 décembre 2026
 

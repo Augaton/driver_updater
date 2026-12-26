@@ -478,6 +478,15 @@ public sealed class SmokeTests
         (root.Width, root.Height) = (1224, 761);
         window.Content = new Canvas { Children = { root } };
 
+        // At that size, the example's sources (every one there is) show whole.
+        window.Tabs.SelectedItem = window.HomeTab;
+        Settle(root);
+        var source = window.ReportGrid.Columns.Single(c => c.Header is "Source");
+        var sources = Descendants(window.ReportGrid).OfType<DataGridRow>().Where(r => r.IsVisible)
+            .Select(r => source.GetCellContent(r)).OfType<TextBlock>().ToList();
+        Assert.Contains(sources, t => t.Text == DriverOffer.WindowsUpdate);
+        Assert.DoesNotContain(sources, App.IsCut);
+
         Directory.CreateDirectory(folder);
         foreach (var (page, name) in new[] { (window.HomeTab, "accueil"), (window.TuningTab, "reglages") })
         {

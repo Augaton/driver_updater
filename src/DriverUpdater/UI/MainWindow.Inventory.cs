@@ -96,7 +96,8 @@ public partial class MainWindow
     async Task RollBack(DeviceDriver device)
     {
         if (Ask(L.F("Remettre le pilote précédent de « {0} » ?\n\nWindows reprend la version qu'il utilisait avant la dernière ", device.Name) +
-                L.T("mise à jour, s'il l'a gardée. Utile quand un nouveau pilote cause des problèmes.")) != MessageBoxResult.Yes)
+                L.T("mise à jour, s'il l'a gardée. Utile quand un nouveau pilote cause des problèmes.") +
+                L.T("\n\nLa version retirée ne sera plus proposée, seulement une plus récente. « Réafficher les pilotes masqués » (page Fabricants) la fait revenir. Si Windows Update la remet de lui-même, masquez-la sur la page Windows Update.")) != MessageBoxResult.Yes)
             return;
 
         await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), () => PutPreviousDriverBack(device));
@@ -105,6 +106,7 @@ public partial class MainWindow
     async Task<string> PutPreviousDriverBack(DeviceDriver device)
     {
         bool reboot = await RunAdminAsync<bool>(AdminCommand.Rollback, device.DeviceId);
+        Settings.RolledBack = RolledBackDrivers.With(Settings.RolledBack, device); // before the inventory, which reads it
         await LoadInventory();
         await LoadHistory();
         return Logged(Journal.Drivers, L.F("{0} : pilote précédent remis.", device.Name)) + (reboot ? L.T(" Redémarrez l'ordinateur pour terminer.") + OnceTheOtherEnds(Lane.Drivers) : "");

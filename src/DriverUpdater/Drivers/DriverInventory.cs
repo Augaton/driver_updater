@@ -12,6 +12,7 @@ public static class DriverInventory
             if (driver.Get("DeviceID") is string id)
                 drivers[id] = driver;
 
+        var rolledBack = Settings.RolledBack;
         var devices = new List<DeviceDriver>();
         foreach (var entity in Query("SELECT DeviceID, Name, PNPClass, ConfigManagerErrorCode, HardwareID, CompatibleID FROM Win32_PnPEntity"))
         {
@@ -34,6 +35,7 @@ public static class DriverInventory
                 HardwareIds = entity.Get("HardwareID") as string[] ?? [],
                 CompatibleIds = DeviceDriver.ChipIds(entity.Get("CompatibleID") as string[] ?? []),
                 InstalledOn = InstallDate.Of(id),
+                RolledBackFrom = RolledBackDrivers.From(rolledBack, id),
             });
         }
         return devices.OrderBy(d => d.Class, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();

@@ -124,15 +124,18 @@ public partial class MainWindow
     /// Opened from the weekly check's notification: on the page of what is new, with every list it
     /// found filled in, so the other pages show their part too.
     /// </summary>
-    internal void ShowWeekly(WeeklyPage page, List<DriverUpdate> drivers, List<SoftwareUpdate> software)
+    internal void ShowWeekly(WeeklyPage page, List<DriverUpdate> drivers, List<CatalogDriver> makers, List<SoftwareUpdate> software)
     {
         if (drivers.Count > 0) _ = ShowUpdates(drivers, L.T("Trouvé par la vérification hebdomadaire."));
+        if (makers.Count > 0) ShowCatalog(makers);
         if (software.Count > 0) ShowSoftware(software);
         Tabs.SelectedItem = page switch
         {
             WeeklyPage.Drivers => DriversTab,
+            WeeklyPage.Makers => CatalogTab,
             WeeklyPage.Nvidia => GpuTab,
-            _ => SoftwareTab,
+            WeeklyPage.Software => SoftwareTab,
+            _ => HomeTab, // a new version of this app: its banner is above every page
         };
     }
 }

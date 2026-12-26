@@ -230,6 +230,7 @@ public static class PcChecks
     static IEnumerable<PcCheck?> GpuDowngrades()
     {
         var known = Settings.GpuDrivers;
+        var rolledBack = Settings.RolledBack;
         var now = DateTime.Now;
         using var searcher = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController");
         using var results = searcher.Get();
@@ -239,7 +240,7 @@ public static class PcChecks
             {
                 if (card["PNPDeviceID"] as string is not { Length: > 0 } id || card["DriverVersion"] as string is not { Length: > 0 } version) continue;
                 known.TryGetValue(id, out var old);
-                var memory = GpuDriverMemory.Remember(old, card["Name"] as string ?? id, version, now);
+                var memory = GpuDriverMemory.Remember(old, card["Name"] as string ?? id, version, now, RolledBackDrivers.From(rolledBack, id));
                 known[id] = memory;
                 found.Add(memory.Downgrade(now, v => NvidiaModel.NvidiaVersion(v) ?? v));
             }
@@ -251,6 +252,7 @@ public static class PcChecks
     static IEnumerable<PcCheck?> DeviceDowngrades()
     {
         var known = Settings.DeviceDrivers;
+        var rolledBack = Settings.RolledBack;
         var now = DateTime.Now;
         using var searcher = new ManagementObjectSearcher(
             "SELECT DeviceID, DeviceName, DriverVersion FROM Win32_PnPSignedDriver " +
@@ -262,7 +264,7 @@ public static class PcChecks
             {
                 if (device["DeviceID"] as string is not { Length: > 0 } id || device["DriverVersion"] as string is not { Length: > 0 } version) continue;
                 known.TryGetValue(id, out var old);
-                var memory = GpuDriverMemory.Remember(old, device["DeviceName"] as string ?? id, version, now);
+                var memory = GpuDriverMemory.Remember(old, device["DeviceName"] as string ?? id, version, now, RolledBackDrivers.From(rolledBack, id));
                 known[id] = memory;
                 found.Add(memory.DeviceDowngrade(now));
             }

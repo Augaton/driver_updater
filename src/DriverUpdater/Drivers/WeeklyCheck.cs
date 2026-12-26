@@ -8,17 +8,18 @@ namespace DriverUpdater.Drivers;
 
 /// <summary>
 /// The weekly background check: a scheduled task starts the app with <see cref="Argument"/>;
-/// it searches quietly and shows a notification only when a driver update is new. Searching
+/// it searches quietly and shows a notification only when something is new. Searching
 /// needs no administrator rights, so the task runs with the user's own: it cannot be used to
 /// gain rights, whatever folder the app sits in.
 /// </summary>
 public static class WeeklyCheck
 {
     public const string Argument = "--check";
-    public const string TaskName = "Driver Updater weekly check"; // also in installer\DriverUpdater.iss
+    public const string TaskName = "Driver Updater weekly check"; // also in DriverUpdater.Setup\Engine\Machine.cs
 
     const string StateKey = @"Software\Driver Updater"; // under HKEY_CURRENT_USER
-    const string NotifiedValue = "NotifiedUpdates", NotifiedNvidiaValue = "NotifiedNvidia", NotifiedFlaggedValue = "NotifiedFlagged", NotifiedSoftwareValue = "NotifiedSoftware";
+    const string NotifiedValue = "NotifiedUpdates", NotifiedNvidiaValue = "NotifiedNvidia", NotifiedFlaggedValue = "NotifiedFlagged", NotifiedSoftwareValue = "NotifiedSoftware",
+        NotifiedMakersValue = "NotifiedMakers", NotifiedAppValue = "NotifiedApp";
 
     const int TaskCreateOrUpdate = 6, TaskLogonInteractiveToken = 3;
     // Matched on HResult, not on the exception type: late-bound COM turns this code into a
@@ -123,59 +124,56 @@ public static class WeeklyCheck
         {
             // First: every source leaves out the drivers it names. Offline, the built-in list stands.
             await KnownIssues.LoadAsync();
-            // Each source on its own: one offline or failing must not silence the others. Null is
-            // no answer: what it found last time stays told, or the next check would tell it again.
-            List<DriverUpdate>? drivers = null;
-            try
-            {
-                drivers = await WindowsUpdateDrivers.SearchAsync();
-            }
-            catch (Exception)
-            {
-            }
+            var drivers = await Answer(() => WindowsUpdateDrivers.SearchAsync());
+            // What the makers' drivers compare with; also says which drivers the user took off.
+            var devices = await Answer(() => Task.Run(DriverInventory.Scan));
+            foreach (var update in drivers ?? []) update.MarkRolledBack(devices ?? []);
+
             NvidiaRelease? nvidia = null;
             string? flagged = null; // the installed NVIDIA driver, when NVIDIA fixed or withdrew it since
-            bool scanned = false;   // the inventory was read: only then does "no flagged driver" mean something
-            if (Settings.WeeklyNvidia)
+            Dictionary<string, DriverOffer> fromNvidia = [];
+            bool scanned = Settings.WeeklyNvidia && devices is not null; // only then does "no flagged driver" mean something
+            if (scanned)
             {
-                try
-                {
-                    var displays = (await Task.Run(DriverInventory.Scan)).Where(d => d.Class.Equals("Display", StringComparison.OrdinalIgnoreCase)).ToList();
-                    scanned = true;
-                    flagged = displays.Select(d => NvidiaModel.NvidiaVersion(d.Version))
-                        .FirstOrDefault(v => v is not null && NvidiaModel.KnownIssue(v) is not null);
-                    var releases = await NvidiaDrivers.LatestAsync(displays, Tuning.Machine.HasBattery);
-                    nvidia = displays.Where(d => releases.TryGetValue(d.DeviceId, out var r) && NvidiaModel.IsNewer(r, d))
-                        .Select(d => releases[d.DeviceId]).FirstOrDefault();
-                }
-                catch (Exception)
-                {
-                }
-            }
-            List<SoftwareUpdate>? software = null;
-            if (Settings.WeeklySoftware && WinGet.IsAvailable)
-            {
-                try
-                {
-                    software = (await WinGet.ListUpgradesAsync()).Updates;
-                }
-                catch (Exception)
-                {
-                }
+                var cards = devices!.Where(MainWindow.IsNvidia).ToList();
+                flagged = cards.Select(d => NvidiaModel.NvidiaVersion(d.Version))
+                    .FirstOrDefault(v => v is not null && NvidiaModel.KnownIssue(v) is not null);
+                var releases = await Answer(() => NvidiaDrivers.LatestAsync(cards, Tuning.Machine.HasBattery)) ?? [];
+                fromNvidia = DriverOffers.From(cards, releases);
+                nvidia = cards.Where(d => releases.TryGetValue(d.DeviceId, out var r) && NvidiaModel.IsNewer(r, d) && !d.Refuses(fromNvidia[d.DeviceId].Version))
+                    .Select(d => releases[d.DeviceId]).FirstOrDefault();
             }
 
-            // Optional drivers are only for a known problem: never worth a notification.
-            var driverIds = (drivers ?? []).Where(u => !u.Optional).Select(u => u.UpdateId).ToHashSet();
+            // The makers' drivers, as an analysis would show them: not those Windows Update or NVIDIA already
+            // offer, nor the graphics card's when the user does not want to hear about NVIDIA's.
+            var unreached = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var searched = devices?.Where(d => Settings.WeeklyNvidia || !MainWindow.IsNvidia(d)).ToList();
+            var makers = searched is null ? null : await Answer(() => DriverCatalog.FindAsync(searched, new Progress<string>(), unreached));
+            // By version: the catalog lists one several times, and which of them comes first can change.
+            var makerIds = DriverReport.Build(searched ?? [], DriverOffers.From(drivers ?? []), DriverOffers.From(makers ?? []), fromNvidia)
+                .Where(r => r.Offer?.Source == DriverOffer.Catalog)
+                .Select(r => $"{r.Device.HardwareIds[0]}@{r.Offer!.Version}").ToHashSet();
+
+            var software = Settings.WeeklySoftware && WinGet.IsAvailable ? (await Answer(() => WinGet.ListUpgradesAsync()))?.Updates : null;
+            var release = await Answer(() => UpdateCheck.NewerReleaseAsync(typeof(WeeklyCheck).Assembly.GetName().Version!));
+
+            // Optional drivers are only for a known problem: never worth a notification. Nor is one the user took off.
+            var driverIds = (drivers ?? []).Where(u => !u.Optional && !u.RolledBack).Select(u => u.UpdateId).ToHashSet();
             var softwareIds = (software ?? []).Select(s => $"{s.Id}@{s.Available}").ToHashSet();
-            var news = WeeklyDigest.Compute(driverIds, Notified(NotifiedValue), nvidia?.Version, NotifiedNvidia(),
-                softwareIds, Notified(NotifiedSoftwareValue), flagged, NotifiedFlagged());
+            var notifiedMakers = Notified(NotifiedMakersValue);
+            var news = WeeklyDigest.Compute(driverIds, Notified(NotifiedValue), nvidia?.Version, NotifiedText(NotifiedNvidiaValue),
+                softwareIds, Notified(NotifiedSoftwareValue), flagged, NotifiedText(NotifiedFlaggedValue),
+                makerIds, notifiedMakers, release?.Version.ToString(3), NotifiedText(NotifiedAppValue));
             if (drivers is not null) Save(NotifiedValue, driverIds);
             if (software is not null) Save(NotifiedSoftwareValue, softwareIds);
-            if (nvidia is not null) SaveNvidia(nvidia.Version);
-            if (scanned) SaveFlagged(flagged); // cleared once the driver is replaced: a later bad one is told about again
+            // A device the catalog did not answer for: what was told about it stays told.
+            if (makers is not null) Save(NotifiedMakersValue, unreached.Count == 0 ? makerIds : makerIds.Union(notifiedMakers));
+            if (nvidia is not null) SaveText(NotifiedNvidiaValue, nvidia.Version);
+            if (scanned) SaveText(NotifiedFlaggedValue, flagged); // cleared once the driver is replaced: a later bad one is told about again
+            if (news.App is not null) SaveText(NotifiedAppValue, news.App);
             if (news.HasNew)
             {
-                Notify(app, news, drivers ?? [], software ?? []);
+                Notify(app, news, drivers ?? [], makers ?? [], software ?? []);
                 notified = true; // the notification ends the app when it closes
             }
         }
@@ -186,29 +184,39 @@ public static class WeeklyCheck
         }
     }
 
+    /// <summary>
+    /// Each source on its own: one offline or failing must not silence the others. Null is no
+    /// answer: what it found last time stays told, or the next check would tell it again.
+    /// </summary>
+    static async Task<T?> Answer<T>(Func<Task<T>> ask) where T : class?
+    {
+        try
+        {
+            return await ask();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
     static HashSet<string> Notified(string name)
     {
         using var key = Registry.CurrentUser.OpenSubKey(StateKey);
         return (key?.GetValue(name) as string[] ?? []).ToHashSet();
     }
 
-    static string? NotifiedNvidia()
+    static string? NotifiedText(string name)
     {
         using var key = Registry.CurrentUser.OpenSubKey(StateKey);
-        return key?.GetValue(NotifiedNvidiaValue) as string;
+        return key?.GetValue(name) as string;
     }
 
-    static string? NotifiedFlagged()
-    {
-        using var key = Registry.CurrentUser.OpenSubKey(StateKey);
-        return key?.GetValue(NotifiedFlaggedValue) as string;
-    }
-
-    static void SaveFlagged(string? version)
+    static void SaveText(string name, string? text)
     {
         using var key = Registry.CurrentUser.CreateSubKey(StateKey);
-        if (version is null) key.DeleteValue(NotifiedFlaggedValue, throwOnMissingValue: false);
-        else key.SetValue(NotifiedFlaggedValue, version, RegistryValueKind.String);
+        if (text is null) key.DeleteValue(name, throwOnMissingValue: false);
+        else key.SetValue(name, text, RegistryValueKind.String);
     }
 
     static void Save(string name, IEnumerable<string> ids)
@@ -217,13 +225,7 @@ public static class WeeklyCheck
         key.SetValue(name, ids.ToArray(), RegistryValueKind.MultiString);
     }
 
-    static void SaveNvidia(string version)
-    {
-        using var key = Registry.CurrentUser.CreateSubKey(StateKey);
-        key.SetValue(NotifiedNvidiaValue, version, RegistryValueKind.String);
-    }
-
-    static void Notify(App app, WeeklyNews news, List<DriverUpdate> drivers, List<SoftwareUpdate> software)
+    static void Notify(App app, WeeklyNews news, List<DriverUpdate> drivers, List<CatalogDriver> makers, List<SoftwareUpdate> software)
     {
         var icon = new Forms.NotifyIcon
         {
@@ -247,7 +249,7 @@ public static class WeeklyCheck
             var window = new MainWindow();
             window.Show();
             app.FollowWindowsTheme();
-            window.ShowWeekly(news.Page, drivers, software);
+            window.ShowWeekly(news.Page, drivers, makers, software);
         }
         icon.BalloonTipClicked += (_, _) => Open();
         icon.MouseClick += (_, _) => Open();

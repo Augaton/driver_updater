@@ -933,6 +933,24 @@ public sealed class SmokeTests
     }
 
     [Fact]
+    public void A_driver_taken_off_is_listed_unticked_and_left_out_of_the_report()
+    {
+        const string id = @"PCI\VEN_10EC&DEV_8168";
+        DriverUpdate Update(string version) => new() { Com = new object(), Title = "Realtek - Net - " + version, UpdateId = version, HardwareId = id, Selected = true };
+        var device = new DeviceDriver
+        {
+            DeviceId = id + @"\1", Name = "Realtek", Class = "Net", Provider = "Realtek", Version = "10.50.0.0", Date = null, Signed = true,
+            Problem = 0, InfName = "oem1.inf", HardwareIds = [id], RolledBackFrom = new Version(10, 65, 0, 0),
+        };
+        var (bad, newer) = (Update("10.65.0.0"), Update("10.70.0.0"));
+        foreach (var update in new[] { bad, newer }) update.MarkRolledBack([device]);
+
+        Assert.Equal((true, false), (bad.RolledBack, bad.Selected));
+        Assert.Equal((false, true), (newer.RolledBack, newer.Selected));
+        Assert.Equal("10.70.0.0", Assert.Single(DriverOffers.From([bad, newer])).Offer.UpdateId);
+    }
+
+    [Fact]
     public void The_shell_answers_what_the_recycle_bin_holds() =>
         Assert.NotNull(RecycleBin.Query()); // null: it refused the structure's size, and the bin always looked empty
 

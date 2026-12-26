@@ -72,37 +72,22 @@ public static class Settings
     /// <summary>The graphics drivers last seen, by device: tells when Windows Update put an older one back.</summary>
     public static Dictionary<string, GpuDriverMemory> GpuDrivers
     {
-        get
-        {
-            try
-            {
-                return Read("GpuDrivers") is string json
-                    ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GpuDriverMemory>>(json) ?? [] : [];
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return []; // unreadable: start over rather than report a wrong downgrade
-            }
-        }
+        get => ReadMap<GpuDriverMemory>("GpuDrivers");
         set => Write("GpuDrivers", System.Text.Json.JsonSerializer.Serialize(value));
     }
 
     /// <summary>The network, sound, Bluetooth and storage drivers last seen, by device: tells when one went down.</summary>
     public static Dictionary<string, GpuDriverMemory> DeviceDrivers
     {
-        get
-        {
-            try
-            {
-                return Read("DeviceDrivers") is string json
-                    ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GpuDriverMemory>>(json) ?? [] : [];
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return [];
-            }
-        }
+        get => ReadMap<GpuDriverMemory>("DeviceDrivers");
         set => Write("DeviceDrivers", System.Text.Json.JsonSerializer.Serialize(value));
+    }
+
+    /// <summary>The drivers "Revenir au pilote précédent" took off (<see cref="RolledBackDrivers"/>): not offered again.</summary>
+    public static Dictionary<string, string> RolledBack
+    {
+        get => ReadMap<string>("RolledBack");
+        set => Write("RolledBack", System.Text.Json.JsonSerializer.Serialize(value));
     }
 
     /// <summary>Where the window was left: it opens there again.</summary>
@@ -150,6 +135,19 @@ public static class Settings
     {
         get => ReadList("SoftwarePinned");
         set => Write("SoftwarePinned", value.ToArray());
+    }
+
+    /// <summary>What was kept under this name; nothing when it cannot be read: start over rather than say something wrong.</summary>
+    static Dictionary<string, T> ReadMap<T>(string name)
+    {
+        try
+        {
+            return Read(name) is string json ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, T>>(json) ?? [] : [];
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return [];
+        }
     }
 
     static HashSet<string> ReadList(string name) =>

@@ -23,6 +23,8 @@ public sealed class DeviceDriver
     /// as the ID an update is for.
     /// </summary>
     public IReadOnlyList<string> CompatibleIds { get; init; } = [];
+    /// <summary>The version "Revenir au pilote précédent" took off this device, see <see cref="RolledBackDrivers"/>; null when it never did.</summary>
+    public System.Version? RolledBackFrom { get; init; }
 
     /// <summary>Whether a Windows Update driver reported for this ID is meant for this device.</summary>
     public bool Matches(string id) =>
@@ -67,9 +69,42 @@ public sealed class DeviceDriver
     /// there, the dates compare instead.
     /// </summary>
     public bool WouldUpdate(Version? version, DateTime? date) =>
-        !HasDriver || (CatalogScope.OnGenericDriver(this)
+        !HasDriver || !Refuses(version) && (CatalogScope.OnGenericDriver(this)
             ? Date is not { } mine || date is not { } theirs || theirs > mine
             : ParsedVersion is not { } installed || version is null || version > installed);
+
+    /// <summary>
+    /// Whether this version was taken off with "Revenir au pilote précédent", or is older than the one that was:
+    /// only a newer one is worth another try. One without a version does not say it is newer. A device left
+    /// without any driver refuses none.
+    /// </summary>
+    public bool Refuses(Version? version) => HasDriver && RolledBackFrom is { } takenOff && (version is null || version <= takenOff);
+}
+
+/// <summary>
+/// The drivers "Revenir au pilote précédent" took off, by kind of device: the newest version taken off each.
+/// Without it, the next analysis would offer the same driver again, ticked, since it is newer than the one put back.
+/// </summary>
+public static class RolledBackDrivers
+{
+    public static Dictionary<string, string> With(IReadOnlyDictionary<string, string> known, DeviceDriver takenOff)
+    {
+        var all = new Dictionary<string, string>(known);
+        // Windows' own driver is numbered apart from the makers' (10.0.26100): remembered, it would refuse every one of theirs.
+        if (takenOff.ParsedVersion is { } version && !IsWindowsOwn(version) && (From(known, takenOff.DeviceId) is not { } before || version > before))
+            all[Kind(takenOff.DeviceId)] = version.ToString();
+        return all;
+    }
+
+    /// <summary>The version taken off this device or an identical one, if any.</summary>
+    public static Version? From(IReadOnlyDictionary<string, string> known, string deviceId) =>
+        known.TryGetValue(Kind(deviceId), out var text) && Version.TryParse(text, out var version) ? version : null;
+
+    /// <summary>A driver that comes with Windows, numbered like it (10.0.26100.1): never above or below a maker's.</summary>
+    public static bool IsWindowsOwn(Version version) => version is { Major: 10, Minor: 0, Build: >= 10240 };
+
+    // The device ID without its last part, which only tells one unit or one port from another: a driver bad for a device is bad for its twin.
+    static string Kind(string deviceId) => (deviceId.LastIndexOf('\\') is > 0 and var end ? deviceId[..end] : deviceId).ToUpperInvariant();
 }
 
 public static class InstalledDrivers
@@ -92,6 +127,10 @@ public static class InstalledDrivers
                 map.TryAdd(id, new InstalledDriver(device.Version, device.Date));
         return map;
     }
+
+    /// <summary>Whether an update for this hardware ID would bring back a driver taken off one of the devices it is for.</summary>
+    public static bool Refused(IEnumerable<DeviceDriver> devices, string? hardwareId, Version? version) =>
+        hardwareId is not null && devices.Any(d => d.Matches(hardwareId) && d.Refuses(version));
 }
 
 /// <summary>

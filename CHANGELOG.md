@@ -3,6 +3,18 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+- « Revenir au pilote précédent » tient : la version retirée n'est plus proposée, ni cochée, par l'analyse suivante,
+  quelle que soit sa source. Seule une plus récente l'est. « Réafficher les pilotes masqués », page Fabricants, la fait
+  revenir.
+- Windows Update : un pilote déjà retiré reste dans la liste, décoché et marqué « Déjà retiré », pour pouvoir le masquer
+  aussi dans Windows.
+- Un pilote remis par l'appli n'est plus signalé pendant 30 jours comme revenu en arrière tout seul. Le pilote d'un
+  fabricant installé à la place de celui de Windows non plus : leurs numéros ne se comparent pas.
+- Vérification hebdomadaire : elle cherche aussi les pilotes des fabricants dans le catalogue Microsoft, et prévient
+  d'une nouvelle version de l'appli.
+
 ## 0.18.0 — 26 décembre 2026
 
 Le BIOS vérifié pour HP, Acer, MSI et d'autres marques. Pas encore essayé sur un vrai PC.

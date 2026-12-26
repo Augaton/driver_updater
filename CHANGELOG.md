@@ -3,10 +3,10 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.16.0 — 26 décembre 2026
 
-Les plantages reliés aux pilotes. La CI vérifie la lecture du journal de Windows et des dates d'installation ;
-pas encore essayé sur un PC qui plante vraiment.
+Les plantages reliés aux pilotes. La CI confirme sous Windows la lecture du journal et des dates d'installation.
+Pas encore essayés : un PC qui plante vraiment, et le retour proposé juste après une installation ratée.
 
 - Périphériques en erreur : la page liste les écrans bleus et les redémarrages du pilote graphique des 60 derniers
   jours, avec ce que Windows met en cause : le pilote graphique, le matériel, ou rien de précis.

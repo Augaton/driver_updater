@@ -6,7 +6,9 @@ version en tête des notes de la Release.
 ## 0.15.1 — 26 décembre 2026
 
 Corrections trouvées en relisant le code et les captures de la CI. Des tests couvrent winget, le catalogue, les
-cfg, Recall et les textes de l'installateur. Rien n'a encore été essayé sur un vrai PC sous Windows.
+cfg, Recall et les textes de l'installateur. La CI confirme sous Windows que la corbeille répond, et montre les
+tableaux, la page Démarrage et l'installateur. Pas encore essayés sur un vrai PC : Recall, un cfg avec accents,
+winget en panne et la mise à jour de l'appli par elle-même.
 
 - Nettoyage : la corbeille était toujours dite vide, et « Vider la corbeille » restait grisé. La correction de la
   0.13.2 donnait au shell une structure de 20 octets, la bonne taille en 32 bits seulement ; il en attend 24. Quand

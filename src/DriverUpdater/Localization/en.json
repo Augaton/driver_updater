@@ -584,7 +584,7 @@
  "Taille": "Size",
  "Lancez une recherche pour voir les pilotes disponibles.": "Run a search to see the available drivers.",
  "Fabricants": "Manufacturers",
- "Pilotes récents des fabricants": "Recent drivers from manufacturers",
+ "Pilotes récents des fabricants": "Recent manufacturer drivers",
  "NVIDIA, AMD, Intel, Realtek… publient leurs pilotes dans le catalogue Microsoft Update, signés par Microsoft, souvent avant que Windows Update ne les propose à votre PC. « Pour votre PC » : fait pour votre modèle exact. « Générique » : fait pour la puce en général ; si votre fabricant a adapté le pilote actuel (portable, audio), Windows le garde. Rien n'est coché d'office.": "NVIDIA, AMD, Intel, Realtek… publish their drivers in the Microsoft Update Catalog, signed by Microsoft, often before Windows Update offers them to your PC. “For your PC”: made for your exact model. “Generic”: made for the chip in general; if your manufacturer adapted the current driver (laptop, audio), Windows keeps it. Nothing is ticked by default.",
  "L'installation demande l'autorisation administrateur et crée d'abord un point de restauration.": "Installing needs administrator permission and first creates a restore point.",
  "Pilotes récents": "Recent drivers",

@@ -501,14 +501,15 @@
                   </Style.Triggers>
                 </Style>
               </DataGrid.Resources>
+              <!-- Together they fit the narrowest window: short of room, a DataGrid would cut one of the fixed columns. -->
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Périphérique" Binding="{Binding Name}" Width="1.6*" MinWidth="160" ElementStyle="{StaticResource AttentionText}" />
-                <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="100" />
-                <DataGridTextColumn Header="Fournisseur" Binding="{Binding Provider}" Width="*" MinWidth="100" />
-                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="125" MinWidth="102" />
-                <DataGridTextColumn Header="Date" Binding="{Binding DateText}" SortMemberPath="Date" Width="90" />
-                <DataGridTextColumn Header="Signé" Binding="{Binding SignedText}" Width="70" MinWidth="70" />
-                <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="110" ElementStyle="{StaticResource AttentionText}" />
+                <DataGridTextColumn Header="Périphérique" Binding="{Binding Name}" Width="1.6*" MinWidth="150" ElementStyle="{StaticResource AttentionText}" />
+                <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="92" />
+                <DataGridTextColumn Header="Fournisseur" Binding="{Binding Provider}" Width="*" MinWidth="96" />
+                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
+                <DataGridTextColumn Header="Date" Binding="{Binding DateText}" SortMemberPath="Date" Width="80" />
+                <DataGridTextColumn Header="Signé" Binding="{Binding SignedText}" Width="68" />
+                <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="96" ElementStyle="{StaticResource AttentionText}" />
               </DataGrid.Columns>
             </DataGrid>
           </Border>

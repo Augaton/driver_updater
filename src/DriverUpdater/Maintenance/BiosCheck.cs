@@ -77,14 +77,17 @@ public static class BiosCheck
         }
     }
 
-    /// <summary>The one XML file in a cabinet of Dell's, unpacked by Windows' own tool.</summary>
+    /// <summary>
+    /// The one file in a cabinet of Dell's, unpacked by Windows' own tool. Taken whatever its name:
+    /// expand.exe reports success on these without an .xml file coming out.
+    /// </summary>
     static async Task<FileStream> CabinetAsync(HttpClient http, string url, DirectoryInfo folder)
     {
         var target = folder.CreateSubdirectory(Guid.NewGuid().ToString("N"));
         var cab = target.FullName + ".cab";
         await File.WriteAllBytesAsync(cab, await http.GetByteArrayAsync(url).ConfigureAwait(false)).ConfigureAwait(false);
-        int code = await DriverCatalog.RunAsync(Path.Combine(Environment.SystemDirectory, "expand.exe"), cab, "-F:*.xml", target.FullName).ConfigureAwait(false);
-        return target.GetFiles("*.xml").FirstOrDefault()?.OpenRead()
+        int code = await DriverCatalog.RunAsync(Path.Combine(Environment.SystemDirectory, "expand.exe"), cab, "-F:*", target.FullName).ConfigureAwait(false);
+        return target.GetFiles().FirstOrDefault()?.OpenRead()
             ?? throw new InvalidDataException(L.F("extraction impossible (code {0})", code));
     }
 }

@@ -180,6 +180,11 @@ jobs:
           }
           Install install.log
           if (-not (Test-Path "$dir\DriverUpdater.exe")) { Get-Content install.log; throw "L'exe n'a pas été installé dans Program Files." }
+          # What comes out of the installer is what was published, to the byte.
+          foreach ($file in Get-ChildItem publish -Recurse -File) {
+            $installed = Join-Path $dir ([IO.Path]::GetRelativePath("$PWD\publish", $file.FullName))
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash $file.FullName).Hash) { throw "Fichier installé différent de celui publié : $installed" }
+          }
           if (-not (Test-Path "$dir\setup\DriverUpdater-Setup.exe")) { throw "La copie de l'installateur (bouton Modifier) manque." }
           if (-not (Test-Path $link)) { throw "Le raccourci du menu Démarrer manque." }
           if ((Get-ItemProperty $entry).DisplayVersion -ne $env:APP_VERSION) { throw "Applications installées n'indique pas la version $env:APP_VERSION." }

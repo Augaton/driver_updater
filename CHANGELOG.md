@@ -3,7 +3,11 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
-## Prochaine version
+## 0.19.0 — 26 décembre 2026
+
+Le retour au pilote précédent tient, et la vérification hebdomadaire voit aussi les pilotes des fabricants. Pas encore
+essayé sur un vrai PC. La 0.18.0 n'a pas eu de Release : ses changements (le BIOS vérifié pour HP, Acer, MSI et
+d'autres marques) arrivent avec celle-ci.
 
 - « Revenir au pilote précédent » tient : la version retirée n'est plus proposée, ni cochée, par l'analyse suivante,
   quelle que soit sa source. Seule une plus récente l'est. « Réafficher les pilotes masqués », page Fabricants, la fait

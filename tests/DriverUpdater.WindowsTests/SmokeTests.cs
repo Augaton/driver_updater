@@ -89,12 +89,18 @@ public sealed class SmokeTests
                 var misplaced = new List<string>();
                 var widths = new Dictionary<string, double>();
                 int index = 0;
+                var prefix = (language == "en" ? "en-" : "") + (light ? "light-" : "");
+                // Before the pages open: some then write in the status bar once they have read the PC.
+                RunDriversAndSoftwareTogether(window, root, () =>
+                {
+                    Save(Render(root, background), Path.Combine(folder, $"{prefix}00-DeuxOperations.png"));
+                    unreadable.AddRange(Unreadable(root, "Deux opérations"));
+                });
                 foreach (var tab in pages.Where(t => t.Name.Length > 0))
                 {
                     window.Tabs.SelectedItem = tab;
                     Settle(root);
                     Assert.Same(tab, (window.Nav.SelectedItem as TreeViewItem)?.Tag); // the menu follows the page
-                    var prefix = (language == "en" ? "en-" : "") + (light ? "light-" : "");
                     Save(Render(root, background), Path.Combine(folder, $"{prefix}{++index:00}-{tab.Name}.png"));
                     AssertAccessible(tab);
                     // A title left without room by its own buttons wraps letter by letter and pushes the page out of sight.
@@ -320,6 +326,62 @@ public sealed class SmokeTests
             yield return child;
             foreach (var deeper in Descendants(child)) yield return deeper;
         }
+    }
+
+    // Drivers and software do not wait for each other, each with its own line and its own "Arrêter". A
+    // second operation of either kind, and one that runs alone, are refused until they end.
+    static void RunDriversAndSoftwareTogether(MainWindow window, FrameworkElement root, Action whileBothRun)
+    {
+        var started = new List<string>();
+        Task Run(Lane lane, string name, TaskCompletionSource<string> end) => window.RunBusy(lane, name, stop =>
+        {
+            started.Add(name);
+            return end.Task.WaitAsync(stop);
+        });
+        var (driversEnd, softwareEnd) = (new TaskCompletionSource<string>(), new TaskCompletionSource<string>());
+
+        var drivers = Run(Lane.Drivers, "D1", driversEnd);
+        Assert.False(window.ScanButton.IsEnabled);
+        Assert.False(window.SfcButton.IsEnabled);
+        Assert.True(window.SearchSoftwareButton.IsEnabled);
+        var software = Run(Lane.Software, "S1", softwareEnd);
+        Assert.False(window.SearchSoftwareButton.IsEnabled);
+        Settle(root);
+        Assert.Equal(("D1", "S1"), (window.StatusText.Text, window.SoftwareStatusText.Text));
+        Assert.True(window.StopButton.IsVisible && window.SoftwareStopButton.IsVisible);
+        whileBothRun();
+
+        foreach (var lane in new[] { Lane.Drivers, Lane.Software, Lane.Alone }) Pump(Run(lane, "refused", new()));
+        Assert.Equal(["D1", "S1"], started);
+
+        // "Arrêter" on the software's line stops that operation only.
+        window.SoftwareStopButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Pump(software);
+        Assert.False(drivers.IsCompleted);
+        Assert.True(window.SearchSoftwareButton.IsEnabled);
+        Assert.False(window.ScanButton.IsEnabled);
+        Assert.False(window.SfcButton.IsEnabled);
+
+        driversEnd.SetResult("D1 done");
+        Pump(drivers);
+        Settle(root);
+        Assert.Equal("D1 done", window.StatusText.Text);
+        Assert.True(window.SoftwareLine.IsVisible); // its result stays until the next operation
+        Assert.True(window.ScanButton.IsEnabled && window.SfcButton.IsEnabled);
+
+        // Alone, the software's line takes the place of the other: the bar does not grow.
+        var alone = new TaskCompletionSource<string>();
+        var next = Run(Lane.Software, "S2", alone);
+        Settle(root);
+        Assert.False(window.MainLine.IsVisible);
+        alone.SetResult("S2 done");
+        Pump(next);
+        Assert.Equal("S2 done", window.SoftwareStatusText.Text);
+
+        // And the other way round, which leaves the bar as it was for the captures of the pages.
+        Pump(window.RunBusy(Lane.Drivers, "D2", () => Task.FromResult(L.T("Prêt."))));
+        Settle(root);
+        Assert.False(window.SoftwareLine.IsVisible);
     }
 
     // Through UI Automation, as Narrator or a test tool would: the menu opens every page, a

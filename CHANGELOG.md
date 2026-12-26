@@ -5,8 +5,16 @@ version en tête des notes de la Release.
 
 ## Prochaine version
 
-Un installateur plus léger. Pas encore essayé sur un vrai PC.
+Pilotes et logiciels en même temps, et un installateur plus léger. Pas encore essayé sur un vrai PC.
 
+- Mettre à jour les pilotes ne bloque plus les logiciels, et inversement : recherche, mise à jour, désinstallation et
+  composants de jeu continuent pendant l'installation d'un pilote. Chaque opération a sa ligne en bas de la fenêtre,
+  avec son avancement et son bouton « Arrêter ».
+- Le reste (nettoyage, réparation, mesures, réglages) attend toujours la fin des opérations en cours : il toucherait
+  à ce qu'un installateur utilise.
+- Quand un pilote ou un logiciel demande un redémarrage, l'appli dit d'attendre si l'autre opération n'est pas finie.
+- Un logiciel écarté ne revient plus dans la liste quand une analyse suit dans les deux minutes.
+- Accueil : « Analyser les pilotes » reste lisible pendant une opération, au lieu d'un texte noir sur gris.
 - L'installateur se sert du .NET Framework déjà présent dans Windows au lieu d'emporter un second .NET, et l'appli y
   est compressée d'un bloc. L'appli installée est la même.
 - Mise à jour depuis l'appli : elle verrouille aussi le fichier de configuration que Windows lit à côté de

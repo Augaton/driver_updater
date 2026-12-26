@@ -99,7 +99,7 @@ public partial class MainWindow
                 L.T("mise à jour, s'il l'a gardée. Utile quand un nouveau pilote cause des problèmes.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), () => PutPreviousDriverBack(device));
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), () => PutPreviousDriverBack(device));
     }
 
     async Task<string> PutPreviousDriverBack(DeviceDriver device)
@@ -107,7 +107,7 @@ public partial class MainWindow
         bool reboot = await RunAdminAsync<bool>(AdminCommand.Rollback, device.DeviceId);
         await LoadInventory();
         await LoadHistory();
-        return Logged(Journal.Drivers, L.F("{0} : pilote précédent remis.", device.Name)) + (reboot ? L.T(" Redémarrez l'ordinateur pour terminer.") : "");
+        return Logged(Journal.Drivers, L.F("{0} : pilote précédent remis.", device.Name)) + (reboot ? L.T(" Redémarrez l'ordinateur pour terminer.") + OnceTheOtherEnds(Lane.Drivers) : "");
     }
 
     /// <summary>
@@ -134,7 +134,7 @@ public partial class MainWindow
     // ---- Driver store ------------------------------------------------------------------
 
     async void OnStoreScan(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var removable = await RunAdminAsync<List<StorePackage>>(AdminCommand.DriverStore);
             storeChoices = removable.Select(p => new StoreChoice(p)).ToList();
@@ -165,7 +165,7 @@ public partial class MainWindow
             != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var results = await RunAdminAsync<List<StoreDeleteResult>>(AdminCommand.DeleteDrivers,
                 chosen.Select(c => c.Package.PublishedName).ToArray());
@@ -211,7 +211,7 @@ public partial class MainWindow
                 return;
             }
             // A scan or an install reads the inventory itself: look once it is done.
-            if (busy)
+            if (!IsFree(Lane.Drivers))
             {
                 deviceSettle.Interval = TimeSpan.FromSeconds(10);
                 deviceSettle.Start();
@@ -264,7 +264,7 @@ public partial class MainWindow
     Task FindDriverFor(List<DeviceDriver> devices, string message)
     {
         Tabs.SelectedItem = CatalogTab;
-        return RunBusy(message, async stop =>
+        return RunBusy(Lane.Drivers, message, async stop =>
         {
             ShowCatalog(await DriverCatalog.FindAsync(devices, new Progress<string>(SetStatus), cancel: stop));
             return catalogDrivers.Count == 0

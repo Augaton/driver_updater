@@ -784,6 +784,8 @@
  "Presse-papiers occupé, réessayez : ": "Clipboard busy, try again: ",
  "Une opération administrateur est en cours. Fermer quand même ?\n\n": "An administrator operation is running. Close anyway?\n\n",
  "Elle sera interrompue là où elle en est.": "It will stop where it is.",
+ " Attendez d'abord la fin de l'autre opération en cours.": " Wait for the other running operation to finish first.",
+ "Arrêter l'opération sur les logiciels": "Stop the software operation",
  "Une opération est déjà en cours : patientez qu'elle se termine.": "An operation is already running: wait for it to finish.",
  "Le catalogue Microsoft n'a pas de pilote pour ce périphérique : essayez la page Windows Update ou le site du fabricant.": "The Microsoft Catalog has no driver for this device: try the Windows Update page or the manufacturer's website.",
  "Ce que le Gestionnaire de périphériques signale, avec le sens de chaque code d'erreur. Le plus souvent, un pilote manquant (pages Fabricants ou Windows Update) ou un périphérique désactivé. Et les plantages de Windows, avec le pilote installé juste avant qu'ils commencent.": "What Device Manager reports, with the meaning of each error code. Most often a missing driver (Manufacturers or Windows Update pages) or a disabled device. And Windows crashes, with the driver installed just before they began.",

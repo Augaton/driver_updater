@@ -13,7 +13,7 @@ public partial class MainWindow
     InstalledProgram? uninstalled; // the last program uninstalled here, whose leftovers we look for
 
     async void OnSearchSoftware(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Recherche des mises à jour de logiciels…"), async stop =>
+        await RunBusy(Lane.Software, L.T("Recherche des mises à jour de logiciels…"), async stop =>
         {
             if (!WinGet.IsAvailable)
                 return L.T("winget est introuvable : installez « Programme d'installation d'application » depuis le Microsoft Store.");
@@ -59,6 +59,14 @@ public partial class MainWindow
         UpdateButtons();
     }
 
+    /// <summary>Updated or pinned, they leave the list. Found by ID: an analysis may have read the list again meanwhile.</summary>
+    void ForgetSoftware(IEnumerable<SoftwareUpdate> gone)
+    {
+        var ids = gone.Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        ShowSoftware(software.Where(s => !ids.Contains(s.Id)).ToList());
+        upgrades = null; // the next look asks winget again
+    }
+
     async void OnPinSoftware(object sender, RoutedEventArgs e)
     {
         var selected = software.Where(s => s.Selected).ToList();
@@ -71,7 +79,7 @@ public partial class MainWindow
                 L.T("« Réafficher les logiciels écartés » les fait revenir.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("Épinglage dans winget…"), async () =>
+        await RunBusy(Lane.Software, L.T("Épinglage dans winget…"), async () =>
         {
             var pinned = new List<SoftwareUpdate>();
             var failed = new List<string>();
@@ -83,7 +91,7 @@ public partial class MainWindow
             }
             Settings.SoftwarePinned = Settings.SoftwarePinned.Union(pinned.Select(p => p.Id), StringComparer.OrdinalIgnoreCase).ToHashSet();
             foreach (var app in pinned) Journal.Add(Journal.Software, L.F("{0} : {1}", app.Name, L.T("n'est plus proposé (épinglé dans winget)")));
-            ShowSoftware(software.Except(pinned).ToList());
+            ForgetSoftware(pinned);
             return failed.Count == 0
                 ? L.F("{0} logiciel(s) écarté(s).", pinned.Count)
                 : L.F("{0} logiciel(s) écarté(s). Échec : {1}.", pinned.Count, string.Join(", ", failed));
@@ -93,7 +101,7 @@ public partial class MainWindow
     async void OnUnpinSoftware(object sender, RoutedEventArgs e)
     {
         var ids = Settings.SoftwarePinned.ToList();
-        await RunBusy(L.T("Retrait des épinglages…"), async () =>
+        await RunBusy(Lane.Software, L.T("Retrait des épinglages…"), async () =>
         {
             var failed = new List<string>();
             var stillPinned = new HashSet<string>();
@@ -129,10 +137,10 @@ public partial class MainWindow
             return;
         }
 
-        await RunBusy(L.T("Mise à jour des logiciels…"), async stop =>
+        await RunBusy(Lane.Software, L.T("Mise à jour des logiciels…"), async stop =>
         {
-            BusyBar.IsIndeterminate = false;
-            BusyBar.Maximum = selected.Count;
+            SoftwareBar.IsIndeterminate = false;
+            SoftwareBar.Maximum = selected.Count;
             var done = new List<SoftwareUpdate>();
             var failed = new List<string>();
             bool restart = false;
@@ -141,7 +149,7 @@ public partial class MainWindow
             for (; i < selected.Count && !stop.IsCancellationRequested; i++)
             {
                 var app = selected[i];
-                SetStatus(L.F("Logiciel {0} sur {1} : {2}…", i + 1, selected.Count, app.Name));
+                SetStatus(L.F("Logiciel {0} sur {1} : {2}…", i + 1, selected.Count, app.Name), Lane.Software);
                 int code = await WinGet.UpgradeAsync(app.Id);
                 var outcome = WingetResults.Of(code).Outcome;
                 switch (outcome)
@@ -158,14 +166,13 @@ public partial class MainWindow
                         failed.Add(WingetResults.Failure(app.Name, code));
                         break;
                 }
-                BusyBar.Value = i + 1;
+                SoftwareBar.Value = i + 1;
             }
-            ShowSoftware(software.Except(done).ToList());
-            upgrades = null; // the next look asks winget again
+            ForgetSoftware(done);
             return (failed.Count == 0
                     ? L.F("{0} logiciel(s) mis à jour.", done.Count)
                     : L.F("{0} sur {1} mis à jour. Échec : {2}.", done.Count, selected.Count, string.Join(", ", failed)))
-                   + (restart ? L.T(" Redémarrez le PC pour terminer.") : "")
+                   + (restart ? L.T(" Redémarrez le PC pour terminer.") + OnceTheOtherEnds(Lane.Software) : "")
                    + (i < selected.Count ? L.F(" Arrêté : {0} restant(s).", selected.Count - i) : "");
         });
     }
@@ -203,7 +210,7 @@ public partial class MainWindow
         }
         if (Ask(L.F("Désinstaller « {0} » ?\n\nSon propre désinstalleur va s'ouvrir.", program.Name)) != MessageBoxResult.Yes) return;
 
-        await RunBusy(L.F("Désinstallation de {0} : suivez son désinstalleur…", program.Name), async () =>
+        await RunBusy(Lane.Software, L.F("Désinstallation de {0} : suivez son désinstalleur…", program.Name), async () =>
         {
             try
             {
@@ -263,7 +270,7 @@ public partial class MainWindow
             != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("Mise à la corbeille…"), async () =>
+        await RunBusy(Lane.Software, L.T("Mise à la corbeille…"), async () =>
         {
             // The user's own folders need no rights; done here, on the window's thread,
             // because the Recycle Bin's dialogs need it.
@@ -275,7 +282,7 @@ public partial class MainWindow
             var machine = selected.Where(l => l.NeedsAdmin).Select(l => l.Path).ToArray();
             if (machine.Length > 0)
             {
-                SetStatus(L.T("En attente de l'autorisation administrateur…"));
+                SetStatus(L.T("En attente de l'autorisation administrateur…"), Lane.Software);
                 recycled += await RunAdminAsync<int>(AdminCommand.Recycle, machine);
             }
             leftovers = leftovers.Where(l => System.IO.Directory.Exists(l.Path)).ToList();

@@ -92,6 +92,16 @@
               <Button x:Name="ScanButton" DockPanel.Dock="Right" Style="{DynamicResource AccentButtonStyle}" Click="OnScanAll"
                       AutomationProperties.Name="Analyser les pilotes" VerticalAlignment="Center" Padding="20,9" Margin="24,0,0,0">
                 <StackPanel Orientation="Horizontal">
+                  <!-- The theme fades a disabled button's text only when its content is a plain text: this one is told. -->
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                          <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
                   <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
                   <TextBlock Text="Analyser les pilotes" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
@@ -1553,11 +1563,24 @@
       <Border Background="{DynamicResource Chrome}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="20,8">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Copier le diagnostic" Click="OnCopyDiagnostics" Margin="12,0,0,0" />
-          <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="180" Height="4" VerticalAlignment="Center"
-                       IsIndeterminate="True" Visibility="Collapsed" />
-          <Button x:Name="StopButton" DockPanel.Dock="Right" Content="Arrêter" Click="OnStopBusy" Margin="0,0,12,0" Visibility="Collapsed" />
-          <TextBlock x:Name="StatusText" Text="Prêt." VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                     Foreground="{DynamicResource InkMuted}" AutomationProperties.LiveSetting="Polite" />
+          <!-- One line for each operation that can run beside another; only those with something to say are shown. -->
+          <StackPanel VerticalAlignment="Center" Margin="0,-2">
+            <DockPanel x:Name="MainLine" Margin="0,2">
+              <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="180" Height="4" VerticalAlignment="Center"
+                           IsIndeterminate="True" Visibility="Collapsed" />
+              <Button x:Name="StopButton" DockPanel.Dock="Right" Content="Arrêter" Click="OnStopBusy" Margin="0,0,12,0" Visibility="Collapsed" />
+              <TextBlock x:Name="StatusText" Text="Prêt." VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                         Foreground="{DynamicResource InkMuted}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+            <DockPanel x:Name="SoftwareLine" Margin="0,2" Visibility="Collapsed">
+              <ProgressBar x:Name="SoftwareBar" DockPanel.Dock="Right" Width="180" Height="4" VerticalAlignment="Center"
+                           IsIndeterminate="True" Visibility="Collapsed" />
+              <Button x:Name="SoftwareStopButton" DockPanel.Dock="Right" Content="Arrêter" Click="OnStopBusy" Margin="0,0,12,0" Visibility="Collapsed"
+                      AutomationProperties.Name="Arrêter l'opération sur les logiciels" />
+              <TextBlock x:Name="SoftwareStatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                         Foreground="{DynamicResource InkMuted}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+          </StackPanel>
         </DockPanel>
       </Border>
     </StackPanel>

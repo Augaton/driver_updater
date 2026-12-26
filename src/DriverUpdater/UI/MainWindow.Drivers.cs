@@ -162,7 +162,7 @@ public partial class MainWindow
     }
 
     async void OnSearch(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Recherche sur Windows Update, cela peut prendre quelques minutes…"), async stop =>
+        await RunBusy(Lane.Drivers, L.T("Recherche sur Windows Update, cela peut prendre quelques minutes…"), async stop =>
         {
             var found = await WindowsUpdateDrivers.SearchAsync(stop);
             await ShowUpdates(found);
@@ -195,7 +195,7 @@ public partial class MainWindow
         if (Ask(L.F("Installer {0} pilote(s) ?\n\nUn point de restauration système sera créé avant.", selected.Count)) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<InstallReport>(AdminCommand.Install, selected.Select(d => d.UpdateId).ToArray());
             if (report.Cancelled) return L.T("Installation annulée.");
@@ -208,7 +208,7 @@ public partial class MainWindow
             bool rebootRequired = report.Results.Any(r => r.RebootRequired);
             var lines = report.Results.Select(r => r.Succeeded ? "✔ " + r.Title : $"✘ {r.Title} ({r.Detail})");
             var text = report.RestorePoint + "\n\n" + string.Join("\n", lines);
-            if (rebootRequired) text += L.T("\n\nRedémarrez l'ordinateur pour terminer l'installation.");
+            if (rebootRequired) text += L.T("\n\nRedémarrez l'ordinateur pour terminer l'installation.") + OnceTheOtherEnds(Lane.Drivers);
             MessageBox.Show(this, text, L.T("Résultat de l'installation"), MessageBoxButton.OK, MessageBoxImage.Information);
 
             return L.F("{0} pilote(s) sur {1} installé(s).", installed.Count, selected.Count) + (rebootRequired ? L.T(" Redémarrage requis.") : "");
@@ -227,7 +227,7 @@ public partial class MainWindow
                 L.T("« Réafficher les pilotes masqués » les fait revenir.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var hidden = (await RunAdminAsync<List<string>>(AdminCommand.Hide, selected.Select(d => d.UpdateId).ToArray()))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -242,7 +242,7 @@ public partial class MainWindow
     }
 
     async void OnUnhide(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             int count = await RunAdminAsync<int>(AdminCommand.Unhide);
             if (count > 0) Journal.Add(Journal.Drivers, L.F("{0} pilote(s) réaffiché(s) dans Windows Update.", count));

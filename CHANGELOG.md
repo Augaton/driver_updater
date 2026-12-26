@@ -14,6 +14,7 @@ Pilotes et logiciels en même temps. Pas encore essayé sur un vrai PC.
   à ce qu'un installateur utilise.
 - Quand un pilote ou un logiciel demande un redémarrage, l'appli dit d'attendre si l'autre opération n'est pas finie.
 - Un logiciel écarté ne revient plus dans la liste quand une analyse suit dans les deux minutes.
+- Accueil : « Analyser les pilotes » reste lisible pendant une opération, au lieu d'un texte noir sur gris.
 
 ## 0.16.0 — 26 décembre 2026
 

@@ -92,6 +92,16 @@
               <Button x:Name="ScanButton" DockPanel.Dock="Right" Style="{DynamicResource AccentButtonStyle}" Click="OnScanAll"
                       AutomationProperties.Name="Analyser les pilotes" VerticalAlignment="Center" Padding="20,9" Margin="24,0,0,0">
                 <StackPanel Orientation="Horizontal">
+                  <!-- The theme fades a disabled button's text only when its content is a plain text: this one is told. -->
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                          <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
                   <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
                   <TextBlock Text="Analyser les pilotes" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>

@@ -3,6 +3,15 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Un installateur plus léger. Pas encore essayé sur un vrai PC.
+
+- L'installateur se sert du .NET Framework déjà présent dans Windows au lieu d'emporter un second .NET, et l'appli y
+  est compressée d'un bloc. L'appli installée est la même.
+- Mise à jour depuis l'appli : elle verrouille aussi le fichier de configuration que Windows lit à côté de
+  l'installateur, pour qu'aucun autre programme ne s'y glisse avant l'autorisation administrateur.
+
 ## 0.16.0 — 26 décembre 2026
 
 Les plantages reliés aux pilotes. La CI confirme sous Windows la lecture du journal et des dates d'installation.

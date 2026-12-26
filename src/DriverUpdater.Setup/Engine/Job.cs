@@ -11,17 +11,16 @@ public static class Job
     /// <summary>The percent at which each of the five steps is finished (the window ticks its list with these).</summary>
     public static readonly int[] Done = [5, 80, 88, 95, 100];
 
-    const string PayloadName = "DriverUpdater.Setup.Payload.zip";
+    const string PayloadName = "DriverUpdater.Setup.Payload";
 
     public static bool HasPayload => typeof(Job).Assembly.GetManifestResourceNames().Contains(PayloadName);
 
     public static void Install(bool startMenu, bool desktop, Action<int> report, Action<string> log)
     {
-        using var payload = typeof(Job).Assembly.GetManifestResourceStream(PayloadName)
-            ?? throw new InvalidOperationException(Texts.T("Cet installateur ne contient pas l'application."));
-        using var zip = new ZipArchive(payload, ZipArchiveMode.Read);
-
         report(0);
+        // Unpacked in memory first: if that fails, nothing on the PC has changed.
+        using var zip = OpenPayload();
+
         log("Fermeture de l'appli");
         Machine.CloseApp();
         report(Done[0]);
@@ -46,6 +45,16 @@ public static class Job
         report(Done[4]);
     }
 
+    // A zip that only holds the files together, compressed as a whole (build/pack.ps1).
+    static ZipArchive OpenPayload()
+    {
+        using var payload = typeof(Job).Assembly.GetManifestResourceStream(PayloadName)
+            ?? throw new InvalidOperationException(Texts.T("Cet installateur ne contient pas l'application."));
+        var packed = new MemoryStream((int)payload.Length);
+        payload.CopyTo(packed);
+        return new ZipArchive(new MemoryStream(Lzms.Decompress(packed.GetBuffer())), ZipArchiveMode.Read);
+    }
+
     public static void Uninstall(Action<int> report, Action<string> log)
     {
         report(0);
@@ -55,9 +64,8 @@ public static class Job
         report(Done[0]);
 
         log("Suppression des fichiers");
-        var self = Environment.ProcessPath;
-        var insideApp = self is not null
-            && self.StartsWith(Path.GetDirectoryName(Machine.SetupCopy)! + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        var self = Machine.Self;
+        var insideApp = self.StartsWith(Path.GetDirectoryName(Machine.SetupCopy)! + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         var failed = PayloadFiles.RemoveAll(Machine.AppDir, insideApp ? self : null);
         if (failed.Count > 0)
             throw new IOException(Texts.F("Impossible de supprimer : {0}", string.Join(", ", failed.Take(3).Select(Path.GetFileName))));
@@ -72,7 +80,7 @@ public static class Job
         Machine.Unregister();
         report(Done[3]);
 
-        if (insideApp) Machine.RemoveSelfLater(self!);
+        if (insideApp) Machine.RemoveSelfLater(self);
         log("Terminé");
         report(Done[4]);
     }
@@ -80,8 +88,8 @@ public static class Job
     /// <summary>The installer's own copy, for "Modifier" and "Désinstaller" in Windows' list. Not over itself when it runs from there.</summary>
     static void KeepSetupCopy()
     {
-        var self = Environment.ProcessPath;
-        if (self is null || string.Equals(Path.GetFullPath(self), Machine.SetupCopy, StringComparison.OrdinalIgnoreCase)) return;
+        var self = Machine.Self;
+        if (string.Equals(self, Machine.SetupCopy, StringComparison.OrdinalIgnoreCase)) return;
         Directory.CreateDirectory(Path.GetDirectoryName(Machine.SetupCopy)!);
         File.Copy(self, Machine.SetupCopy, overwrite: true);
     }

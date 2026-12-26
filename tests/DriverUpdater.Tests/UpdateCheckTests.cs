@@ -59,4 +59,28 @@ public sealed class AppReleaseTests
         Assert.Null(UpdateCheck.ExpectedHash(sums, "autre.exe"));
         Assert.Null(UpdateCheck.ExpectedHash("abc  DriverUpdater-Setup-0.7.0.exe", "DriverUpdater-Setup-0.7.0.exe")); // not a SHA-256
     }
+
+    // The .NET Framework would load what that file names, with the installer's administrator rights.
+    [Fact]
+    public void A_config_planted_beside_the_installer_is_emptied_and_held()
+    {
+        var folder = Directory.CreateTempSubdirectory("DriverUpdater-test-");
+        var path = Path.Combine(folder.FullName, "setup.exe");
+        File.WriteAllText(path, "checked");
+        File.WriteAllText(path + ".config", "<configuration><runtime>planted</runtime></configuration>");
+        try
+        {
+            using (new VerifiedInstaller(path, new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)))
+            {
+                Assert.Equal("<configuration/>", File.ReadAllText(path + ".config"));
+                // Only Windows keeps other programs from writing to an open file.
+                if (OperatingSystem.IsWindows())
+                    Assert.Throws<IOException>(() => File.WriteAllText(path + ".config", "planted again"));
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
 }

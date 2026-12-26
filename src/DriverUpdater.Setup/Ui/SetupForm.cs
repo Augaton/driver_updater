@@ -200,8 +200,7 @@ public sealed class SetupForm : Form
             welcomeTitle.Text = Texts.T("Installer Driver Updater");
             welcomeText.Text = Texts.T("Pilotes, logiciels, disques et sécurité de votre PC, au même endroit. L'assistant copie l'appli dans Program Files et prépare ses raccourcis.");
             welcomeText.MaximumSize = new Size(Look.S(PageWidth), 0);
-            var self = Environment.ProcessPath;
-            var megabytes = self is not null && File.Exists(self) ? (int)Math.Round(new FileInfo(self).Length / 1048576.0) : 0;
+            var megabytes = (int)Math.Round(new FileInfo(Machine.Self).Length / 1048576.0);
             var admin = new InfoCard((g, box) => Look.Shield(g, box, Look.Success), Texts.T("Droits administrateur, une seule fois"),
                 Texts.T("Windows demande l'autorisation pour écrire dans Program Files. Seul un administrateur pourra ensuite remplacer les fichiers de l'appli."))
             { Margin = new Padding(0, Look.S(20), 0, Look.S(10)) };

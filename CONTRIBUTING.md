@@ -16,7 +16,8 @@ Une faille de sécurité ne va pas dans une issue publique : suis [SECURITY.md](
 
 Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download). L'appli ne se construit et ne
 tourne que sous Windows 10 ou 11 en 64 bits ; les tests portables (`tests/DriverUpdater.Tests`)
-passent aussi sous Linux. L'installateur (`src/DriverUpdater.Setup`) est un projet Windows Forms : rien de plus à installer.
+passent aussi sous Linux. L'installateur (`src/DriverUpdater.Setup`) vise le .NET Framework 4.7.2,
+que Windows contient déjà ; NuGet apporte de quoi le compiler : rien de plus à installer.
 
 ```sh
 dotnet build DriverUpdater.sln -c Release

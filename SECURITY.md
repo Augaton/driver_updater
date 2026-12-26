@@ -62,7 +62,9 @@ récente existe, et l'installe d'un clic.
   dossier où seuls les administrateurs peuvent écrire. Windows vérifie sa signature sur le fichier
   ouvert en lecture seule, et il n'est lancé que si le signataire est NVIDIA.
 - **Mise à jour de l'appli.** L'installateur n'est pris que dans les Releases de ce dépôt, et
-  n'est lancé que si son empreinte SHA-256 est celle publiée avec lui dans `SHA256SUMS.txt`.
+  n'est lancé que si son empreinte SHA-256 est celle publiée avec lui dans `SHA256SUMS.txt`. Il
+  reste verrouillé jusqu'à son démarrage, comme le fichier `.config` que Windows lit à côté de lui
+  et qui pourrait nommer du code à charger : l'appli y pose le sien, vide.
 - **Sauvegarde et restauration des pilotes.** Le dossier de sauvegarde est créé neuf (jamais un
   lien posé à sa place), réservé aux administrateurs pendant que `pnputil` le remplit, puis il
   reprend les droits du dossier qui le contient. À la restauration, seul un dossier fait comme une

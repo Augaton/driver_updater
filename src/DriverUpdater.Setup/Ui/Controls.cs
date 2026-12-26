@@ -278,7 +278,7 @@ sealed class ProgressTrack : Control
     public int Value
     {
         get => value;
-        set { this.value = Math.Clamp(value, 0, 100); AccessibleDescription = $"{this.value} %"; Invalidate(); }
+        set { this.value = Math.Max(0, Math.Min(value, 100)); AccessibleDescription = $"{this.value} %"; Invalidate(); }
     }
 
     protected override void OnPaint(PaintEventArgs e)

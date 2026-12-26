@@ -22,6 +22,9 @@ public static class Machine
     public static string StartMenuLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), AppName + ".lnk");
     public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), AppName + ".lnk");
 
+    /// <summary>This installer's own file.</summary>
+    public static string Self => Assembly.GetExecutingAssembly().Location;
+
     /// <summary>The version this installer carries, "1.2.3".</summary>
     public static string ThisVersion
     {
@@ -134,7 +137,7 @@ public static class Machine
     {
         using (var task = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"))
         {
-            ArgumentList = { "/Delete", "/TN", WeeklyTask, "/F" },
+            Arguments = $"/Delete /TN \"{WeeklyTask}\" /F",
             CreateNoWindow = true,
             UseShellExecute = false,
         }))
@@ -165,7 +168,7 @@ public static class Machine
     public static void LaunchApp() =>
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))
         {
-            ArgumentList = { AppExe },
+            Arguments = $"\"{AppExe}\"",
             UseShellExecute = false,
         })?.Dispose();
 }

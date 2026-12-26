@@ -25,7 +25,7 @@ public static class PayloadFiles
         foreach (var entry in entries)
         {
             var target = Inside(dir, entry.FullName);
-            var relative = Path.GetRelativePath(dir, target);
+            var relative = Relative(dir, target);
             if (relative.Split(Path.DirectorySeparatorChar)[0].Equals(SetupFolder, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"Le dossier « {SetupFolder} » est réservé : {entry.FullName}");
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -34,14 +34,15 @@ public static class PayloadFiles
             using (var to = File.Create(partial))
             {
                 int read;
-                while ((read = from.Read(buffer)) > 0)
+                while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
                 {
                     to.Write(buffer, 0, read);
                     done += read;
                     progress?.Invoke(done / total);
                 }
             }
-            File.Move(partial, target, overwrite: true);
+            if (File.Exists(target)) File.Replace(partial, target, null);
+            else File.Move(partial, target);
             written.Add(relative);
         }
         return written;
@@ -64,18 +65,22 @@ public static class PayloadFiles
     public static void RemoveOthers(string dir, HashSet<string> keep)
     {
         if (!Directory.Exists(dir)) return;
-        // Links are left alone, never followed: what they point to is not ours.
-        var ours = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
-        foreach (var file in Directory.EnumerateFiles(dir, "*", ours))
+        Prune(dir);
+
+        void Prune(string folder)
         {
-            var relative = Path.GetRelativePath(dir, file);
-            if (InSetupFolder(relative) || keep.Contains(relative)) continue;
-            try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        }
-        foreach (var sub in Directory.EnumerateDirectories(dir, "*", ours).OrderByDescending(d => d.Length))
-        {
-            if (InSetupFolder(Path.GetRelativePath(dir, sub)) || !Directory.Exists(sub)) continue;
-            try { Directory.Delete(sub); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            foreach (var file in Directory.EnumerateFiles(folder))
+            {
+                if (IsLink(file) || keep.Contains(Relative(dir, file))) continue;
+                try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            foreach (var sub in Directory.EnumerateDirectories(folder))
+            {
+                // Links are left alone, never followed: what they point to is not ours.
+                if (IsLink(sub) || InSetupFolder(Relative(dir, sub))) continue;
+                Prune(sub);
+                try { Directory.Delete(sub); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // not empty: kept
+            }
         }
     }
 
@@ -100,7 +105,7 @@ public static class PayloadFiles
         foreach (var sub in Directory.EnumerateDirectories(dir))
         {
             // A link is removed, never followed.
-            if (new DirectoryInfo(sub).LinkTarget is not null)
+            if (IsLink(sub))
             {
                 try { Directory.Delete(sub); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { failed.Add(sub); }
                 continue;
@@ -109,6 +114,12 @@ public static class PayloadFiles
         }
         try { Directory.Delete(dir); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
+
+    static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+
+    // Path.GetRelativePath, which the .NET Framework does not have, for a path known to be inside.
+    static string Relative(string dir, string inside) =>
+        Path.GetFullPath(inside).Substring(Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar).Length + 1);
 
     static bool InSetupFolder(string relative) =>
         relative.Split(Path.DirectorySeparatorChar)[0].Equals(SetupFolder, StringComparison.OrdinalIgnoreCase);

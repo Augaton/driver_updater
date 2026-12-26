@@ -6,8 +6,6 @@ using DriverUpdater.Setup;
 using Xunit;
 
 // The installer's window, page by page, drawn to a PNG next to the app's ("setup-*"): nothing is installed.
-// One at a time with SmokeTests, which owns the process's WPF Application.
-[Collection("WPF")]
 public sealed class SetupFormTests
 {
     [Fact]

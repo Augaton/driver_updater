@@ -158,7 +158,7 @@ public partial class MainWindow
 
     async void OnTweakAction(object sender, RoutedEventArgs e)
     {
-        if (busy || sender is not Button { Tag: TweakRow row }) return;
+        if (busy != Lane.None || sender is not Button { Tag: TweakRow row }) return;
         await ChangeTweak(row.Tweak, row.Applies);
     }
 
@@ -277,7 +277,7 @@ public partial class MainWindow
     // Tried first without saving; kept only once the user sees the picture and says so.
     async void ChangeRefresh(string device, int hz)
     {
-        if (busy) return;
+        if (busy != Lane.None) return;
         if (!Displays.TryRefresh(device, hz))
         {
             SetStatus(L.F("Windows refuse {0} Hz pour cet écran à cette définition : choisissez la fréquence dans Paramètres → Affichage.", hz));
@@ -311,7 +311,7 @@ public partial class MainWindow
 
     async void OnGameCfg(object sender, RoutedEventArgs e)
     {
-        if (busy || sender is not Button { Tag: GameRow row }) return;
+        if (busy != Lane.None || sender is not Button { Tag: GameRow row }) return;
         bool remove = row.Game.CfgApplied;
         await RunBusy(L.T("Modification du cfg…"), async () =>
         {

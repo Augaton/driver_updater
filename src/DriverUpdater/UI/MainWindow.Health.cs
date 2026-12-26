@@ -353,7 +353,7 @@ public partial class MainWindow
         };
         if (dialog.ShowDialog(this) != true) return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<BackupReport>(AdminCommand.ExportDrivers, dialog.FolderName);
             BackupStatus.Text = L.F("{0} pilote(s) sauvegardé(s) dans {1}", report.Count, report.Folder)
@@ -378,7 +378,7 @@ public partial class MainWindow
         if (Ask(L.F("Installer {0} pilote(s) de « {1} » ?\n\n{2}\n\nUn point de restauration système sera créé avant.", drivers.Count, dialog.FolderName, names)) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var report = await RunAdminAsync<ImportReport>(AdminCommand.ImportDrivers, dialog.FolderName);
             if (report.Cancelled) return L.T("Restauration annulée.");

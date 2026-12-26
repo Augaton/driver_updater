@@ -24,7 +24,7 @@ public partial class MainWindow
     /// alongside, without holding up the report.
     /// </summary>
     async void OnScanAll(object sender, RoutedEventArgs e) =>
-        await RunBusy(L.T("Analyse de tous les pilotes…"), async stop =>
+        await RunBusy(Lane.Drivers, L.T("Analyse de tous les pilotes…"), async stop =>
         {
             ScanSpinning(true);
             try
@@ -50,7 +50,8 @@ public partial class MainWindow
                 var devices = await LoadInventory(required: true);
                 ReportTotal.Text = devices.Count.ToString();
                 // Not waited for: the report and its button need none of them, and each tile shows its own failure.
-                _ = Task.WhenAll(CheckSoftwareTile(), CheckStartupTile(), CheckDisksTile(), SecurityAfterDrivers(), LoadCrashes());
+                // The software's is left to an update already running: it shows what is left when it ends.
+                _ = Task.WhenAll(IsFree(Lane.Software) ? CheckSoftwareTile() : Task.CompletedTask, CheckStartupTile(), CheckDisksTile(), SecurityAfterDrivers(), LoadCrashes());
 
                 ScanStatus.Text = L.T("Comparaison avec Windows Update et les fabricants : une à deux minutes…");
                 var unreached = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -194,7 +195,7 @@ public partial class MainWindow
                 L.T("Windows garde un pilote actuel s'il est plus adapté à votre PC.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>
         {
             var items = offers.Select(o => (o.Source == DriverOffer.WindowsUpdate ? AdminCommand.FromWindowsUpdate : AdminCommand.FromCatalog) + o.UpdateId);
             var result = await RunAdminAsync<CatalogInstallReport>(AdminCommand.InstallAll, items.ToArray());
@@ -208,7 +209,7 @@ public partial class MainWindow
                 Journal.Add(Journal.Drivers, L.F("{0} : {1}", names.GetValueOrDefault(r.UpdateId, r.UpdateId), r.Outcome));
             bool reboot = result.Results.Any(r => r.RebootRequired);
             MessageBox.Show(this, result.RestorePoint + "\n\n" + string.Join("\n", lines) +
-                (reboot ? L.T("\n\nRedémarrez l'ordinateur pour terminer.") : ""), L.T("Résultat des mises à jour"),
+                (reboot ? L.T("\n\nRedémarrez l'ordinateur pour terminer.") + OnceTheOtherEnds(Lane.Drivers) : ""), L.T("Résultat des mises à jour"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
 
             var done = await ForgetInstalled(result.Results);
@@ -259,7 +260,12 @@ public partial class MainWindow
     Task CheckSoftwareTile() => Tile(TileSoftwareValue, TileSoftwareText, async () =>
     {
         if (!WinGet.IsAvailable) return ("—", L.T("winget absent"));
-        ShowSoftware(await SoftwareUpgrades());
+        // Updated or searched again while winget was answering: that answer is out of date, ask for the new one.
+        Task<UpgradeList> asked;
+        UpgradeList found;
+        do found = await (asked = SoftwareUpgrades());
+        while (asked != upgrades);
+        ShowSoftware(found);
         return SoftwareTile();
     });
 

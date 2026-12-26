@@ -245,13 +245,14 @@ public partial class App : Application
     static SolidColorBrush Frozen(string hex) => Frozen((Color)ColorConverter.ConvertFromString(hex));
 
     /// <summary>A table cell's tooltip repeats its text: it only opens when the column cut that text (App.xaml, CellText).</summary>
-    void OnCellToolTipOpening(object sender, ToolTipEventArgs e)
+    void OnCellToolTipOpening(object sender, ToolTipEventArgs e) => e.Handled = !IsCut((TextBlock)sender);
+
+    internal static bool IsCut(TextBlock cell)
     {
-        var cell = (TextBlock)sender;
         var whole = new FormattedText(cell.Text, System.Globalization.CultureInfo.CurrentUICulture, cell.FlowDirection,
             new Typeface(cell.FontFamily, cell.FontStyle, cell.FontWeight, cell.FontStretch), cell.FontSize, cell.Foreground,
             VisualTreeHelper.GetDpi(cell).PixelsPerDip);
-        e.Handled = cell.TextWrapping != TextWrapping.NoWrap || whole.Width <= cell.ActualWidth;
+        return cell.TextWrapping == TextWrapping.NoWrap && whole.Width > cell.ActualWidth;
     }
 
     void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

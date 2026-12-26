@@ -3,6 +3,10 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+- Accueil : la colonne « Source » du rapport montre « Windows Update » en entier à la taille où la fenêtre s'ouvre.
+
 ## 0.17.0 — 26 décembre 2026
 
 Pilotes et logiciels en même temps, BIOS et firmwares, et un installateur plus léger. Pas encore essayé sur un vrai PC.

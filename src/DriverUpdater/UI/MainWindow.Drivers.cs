@@ -23,6 +23,50 @@ public partial class MainWindow
             : L.F("{0} périphérique(s) à régler.", devices.Count);
     }
 
+    CrashHistory? crashes;
+    Task? crashesRead; // the reading at start-up
+
+    /// <summary>At start-up, then with each analysis: a graphics driver can be restarted without the PC, or this app, stopping.</summary>
+    async Task LoadCrashes()
+    {
+        try
+        {
+            crashes = await Task.Run(CrashLog.Read);
+            ShowCrashes();
+        }
+        catch (Exception e)
+        {
+            CrashStatus.Text = L.T("Lecture impossible : ") + Errors.Describe(e);
+        }
+    }
+
+    void ShowCrashes()
+    {
+        if (crashes is not null) ShowCrashes(crashes, inventory);
+    }
+
+    const int CrashesShown = 10;
+
+    /// <summary>The crashes, the drivers they started with, and the notice on the dashboard while there is one.</summary>
+    internal void ShowCrashes(CrashHistory history, IReadOnlyList<DeviceDriver> devices)
+    {
+        int count = history.Crashes.Count;
+        CrashStatus.Text = count == 0
+            ? L.F("Aucun depuis le {0:dd/MM} : ni écran bleu, ni pilote graphique redémarré par Windows.", history.Since)
+            : L.F("{0} depuis le {1:dd/MM}.", count, history.Since) + (count > CrashesShown ? L.F(" Les {0} derniers :", CrashesShown) : "");
+        CrashList.ItemsSource = history.Crashes.Take(CrashesShown).ToList();
+
+        var suspects = CrashSuspects.Find(history, devices, DateTime.Now);
+        SuspectList.ItemsSource = suspects;
+        SuspectCard.Visibility = CrashNotice.Visibility = suspects.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (suspects.Count > 0) CrashNoticeText.Text = L.F("{0} : {1}", suspects[0].Name, suspects[0].Fact);
+    }
+
+    async void OnSuspectRollback(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: CrashSuspect suspect }) await RollBack(suspect.Device);
+    }
+
     async void OnProblemAction(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: ProblemDevice problem }) return;

@@ -31,6 +31,7 @@ public partial class MainWindow
             inventory = await Task.Run(DriverInventory.Scan);
             ShowInventory();
             ShowProblemDevices();
+            ShowCrashes(); // a driver put back or replaced changes what they point to
         }
         catch (Exception e)
         {
@@ -89,17 +90,45 @@ public partial class MainWindow
             SetStatus(L.F("{0} n'a pas de pilote : rien à remettre.", device.Name));
             return;
         }
+        await RollBack(device);
+    }
+
+    async Task RollBack(DeviceDriver device)
+    {
         if (Ask(L.F("Remettre le pilote précédent de « {0} » ?\n\nWindows reprend la version qu'il utilisait avant la dernière ", device.Name) +
                 L.T("mise à jour, s'il l'a gardée. Utile quand un nouveau pilote cause des problèmes.")) != MessageBoxResult.Yes)
             return;
 
-        await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>
+        await RunBusy(L.T("En attente de l'autorisation administrateur…"), () => PutPreviousDriverBack(device));
+    }
+
+    async Task<string> PutPreviousDriverBack(DeviceDriver device)
+    {
+        bool reboot = await RunAdminAsync<bool>(AdminCommand.Rollback, device.DeviceId);
+        await LoadInventory();
+        await LoadHistory();
+        return Logged(Journal.Drivers, L.F("{0} : pilote précédent remis.", device.Name)) + (reboot ? L.T(" Redémarrez l'ordinateur pour terminer.") : "");
+    }
+
+    /// <summary>
+    /// Right after an install: a device that worked before it and no longer does, with its previous
+    /// driver offered at once. Part of the install that is running: its failure is said, and ends nothing.
+    /// </summary>
+    async Task OfferRollback(IReadOnlyList<DeviceDriver> before)
+    {
+        foreach (var device in DeviceProblems.Broken(before, inventory))
         {
-            bool reboot = await RunAdminAsync<bool>(AdminCommand.Rollback, device.DeviceId);
-            await LoadInventory();
-            await LoadHistory();
-            return Logged(Journal.Drivers, L.F("{0} : pilote précédent remis.", device.Name)) + (reboot ? L.T(" Redémarrez l'ordinateur pour terminer.") : "");
-        });
+            if (Ask(L.F("« {0} » ne fonctionne plus depuis cette installation ({1}).\n\nRemettre son pilote précédent ?", device.Name, SystemInfo.ErrorMeaning(device.Problem)),
+                    MessageBoxImage.Warning) != MessageBoxResult.Yes) continue;
+            try
+            {
+                SetStatus(await PutPreviousDriverBack(device));
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show(this, L.T("Erreur : ") + Errors.Describe(e), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
     }
 
     // ---- Driver store ------------------------------------------------------------------

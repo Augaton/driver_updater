@@ -77,6 +77,9 @@ comme Windows.
 - **Inventaire**, périphériques en erreur (avec le sens de chaque code et ce qui le règle),
   anciennes versions que Windows garde (près de 1 Go par pilote graphique), historique de
   Windows Update, et **retour au pilote précédent**.
+- **Plantages reliés aux pilotes** : les écrans bleus et les redémarrages du pilote graphique que
+  Windows a notés, et le pilote installé juste avant qu'ils commencent, avec le retour au
+  précédent. Un périphérique qui ne marche plus après une installation est signalé aussitôt.
 - **Sauvegarde** des pilotes des fabricants, réinstallés en une fois après une réinstallation de
   Windows : la version que chaque périphérique utilise, pour qu'un retour en arrière tienne.
 
@@ -306,7 +309,7 @@ la fenêtre et pour la copie des fichiers.
 |---|---|
 | `Admin/` | Élévation : lancement du module administrateur, canal privé avec la fenêtre, commandes admises et leur vérification |
 | `Drivers/` | Windows Update, catalogue Microsoft Update, NVIDIA, inventaire, magasin de pilotes, sauvegarde, vérification hebdomadaire |
-| `Maintenance/` | Matériel et santé, sécurité, points de restauration, performances, démarrage, réparation, nettoyage, diagnostic |
+| `Maintenance/` | Matériel et santé, sécurité, points de restauration, performances, démarrage, plantages, réparation, nettoyage, diagnostic |
 | `Tuning/` | Réglages de jeu et leur annulation, faux boosts, vérifications du matériel, jeux installés et leurs conseils |
 | `Software/` | winget, programmes installés et désinstallation, composants de jeu |
 | `Common/` | Textes et langue, paramètres, journal, fichiers et PowerShell sûrs en administrateur |

@@ -33,6 +33,7 @@ public static class DriverInventory
                 InfName = driver?.Get("InfName") as string ?? "",
                 HardwareIds = entity.Get("HardwareID") as string[] ?? [],
                 CompatibleIds = DeviceDriver.ChipIds(entity.Get("CompatibleID") as string[] ?? []),
+                InstalledOn = InstallDate.Of(id),
             });
         }
         return devices.OrderBy(d => d.Class, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();

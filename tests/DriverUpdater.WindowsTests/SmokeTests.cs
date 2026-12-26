@@ -55,6 +55,22 @@ public sealed class SmokeTests
                 Assert.Same(window.HomeTab, window.Tabs.SelectedItem);
                 Assert.Equal(((SolidColorBrush)app.Resources["Ink"]).Color, ((SolidColorBrush)window.HomeTab.Foreground).Color);
                 Pump(window.LoadLocalData());
+                // Crashes, and a driver they started with: a build machine has neither.
+                var now = DateTime.Now;
+                window.ShowCrashes(new CrashHistory(now.AddDays(-40),
+                    [
+                        new(now.AddHours(-3), null, Crash.Nvidia), new(now.AddDays(-1), 0x116, Crash.Nvidia),
+                        new(now.AddDays(-2), 0xD1), new(now.AddDays(-20), 0x124),
+                    ]),
+                    [
+                        new DeviceDriver
+                        {
+                            DeviceId = @"PCI\VEN_10DE&DEV_2786\1", Name = "NVIDIA GeForce RTX 4070", Class = "Display", Provider = "NVIDIA",
+                            Version = "32.0.16.2124", Date = now.AddDays(-12), Signed = true, Problem = 0, InfName = "oem12.inf",
+                            HardwareIds = [@"PCI\VEN_10DE&DEV_2786"], InstalledOn = now.AddDays(-4),
+                        },
+                    ]);
+                Assert.Equal(Visibility.Visible, window.CrashNotice.Visibility);
                 // Every device in the report, each state in its color: the chosen-row check below
                 // must meet them on any PC, not only on one with a faulty device.
                 window.ShowUpToDate.IsChecked = true;
@@ -402,6 +418,25 @@ public sealed class SmokeTests
 
     [Fact]
     public void Reads_the_driver_history_without_failing() => WindowsUpdateDrivers.History();
+
+    // The query itself is what this checks: Windows refuses a malformed one, or a log it does not know.
+    [Fact]
+    public void Reads_the_crashes_windows_noted()
+    {
+        var history = CrashLog.Read();
+
+        Assert.InRange(history.Since, DateTime.Now.AddDays(-61), DateTime.Now);
+        Assert.All(history.Crashes, c => Assert.False(string.IsNullOrEmpty(c.Title)));
+    }
+
+    [Fact]
+    public void Knows_when_each_driver_was_installed()
+    {
+        var dates = DriverInventory.Scan().Where(d => d.HasDriver).Select(d => d.InstalledOn).ToList();
+
+        Assert.Contains(dates, d => d is not null);
+        Assert.All(dates.OfType<DateTime>(), d => Assert.InRange(d, new DateTime(2015, 1, 1), DateTime.Now.AddDays(1)));
+    }
 
     // The whole elevation path for real: runas, private pipe, client check, JSON, result.
     // Task.Run and the timeout: should Windows ever show a consent prompt here, nobody would

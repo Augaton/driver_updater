@@ -37,7 +37,8 @@ public partial class MainWindow : Window
             ShowLastScan();
             // The inventory too: new devices are spotted by comparing with it. All of it off the
             // window's thread, so the window answers from the first moment.
-            await Task.WhenAll(LoadWeeklyCheck(), StartDeviceWatch(), LoadHardware(), LoadInventory(), CheckForUpdate(), CheckLocalTiles(), KnownIssues.LoadAsync());
+            await Task.WhenAll(LoadWeeklyCheck(), StartDeviceWatch(), LoadHardware(), LoadInventory(), CheckForUpdate(), CheckLocalTiles(), KnownIssues.LoadAsync(),
+                crashesRead ??= LoadCrashes());
         };
     }
 
@@ -48,7 +49,7 @@ public partial class MainWindow : Window
     internal async Task LoadLocalData()
     {
         await Task.WhenAll(LoadHardware(), LoadInventory(), LoadStartup(), LoadPrograms(), LoadDisks(), LoadBatteries(), LoadHistory(),
-            LoadTuning(), LoadSecurity(askWindowsUpdate: false));
+            LoadTuning(), LoadSecurity(askWindowsUpdate: false), crashesRead ??= LoadCrashes());
         report = DriverReport.Build(inventory, [], new Dictionary<string, DriverOffer>());
         ShowReport();
         LoadSettings();

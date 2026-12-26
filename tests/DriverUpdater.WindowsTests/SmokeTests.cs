@@ -451,7 +451,7 @@ public sealed class SmokeTests
             Selected = offer.Length > 0 && source != DriverOffer.Nvidia,
         };
         window.PcTitle.Text = "LENOVO Legion T5";
-        window.PcSummary.Text = "BIOS M50KT40A (14/05/2026)\nNVIDIA GeForce RTX 4070\n32 Go de mémoire, 20 cœurs logiques";
+        window.PcSummary.Text = "BIOS M50KT40A (14/05/2026)\nNVIDIA GeForce RTX 4070\n32 Go de mémoire, 24 cœurs logiques";
         window.CrashNotice.Visibility = Visibility.Collapsed;
         window.report =
         [
@@ -468,15 +468,25 @@ public sealed class SmokeTests
         window.ScanStatus.Text = "Analyse du 26/12 à 10:30. Tout ce qui est à mettre à jour est coché.";
         (window.TileSoftwareValue.Text, window.TileSoftwareText.Text) = ("4", "logiciels à mettre à jour");
         (window.TileStartupValue.Text, window.TileStartupText.Text) = ("11", "lancés avec Windows");
-        (window.TileSecurityValue.Text, window.TileSecurityText.Text) = ("OK", "antivirus, pare-feu et Windows à jour");
+        (window.TileSecurityValue.Text, window.TileSecurityText.Text) = ("OK", "antivirus et pare-feu actifs");
         (window.TileDisksValue.Text, window.TileDisksText.Text) = ("OK", "2 disques en bon état");
-        window.StatusText.Text = "Analyse terminée : 3 pilotes à mettre à jour.";
+        window.StatusText.Text = "Analyse terminée : 3 pilotes à mettre à jour. Pilote NVIDIA plus récent : il s'installe depuis la page Carte graphique.";
 
         Directory.CreateDirectory(folder);
         foreach (var (page, name) in new[] { (window.HomeTab, "accueil"), (window.TuningTab, "reglages") })
         {
             window.Tabs.SelectedItem = page;
-            Settle(root);
+            // As large as the window opens on a PC: the pipeline's screen has no room for it, and Windows shrinks it there.
+            // Again after each pass, since what changes inside makes the window lay its content out at its own size.
+            var size = new Size(1224, 761);
+            for (int pass = 0; pass < 4; pass++)
+            {
+                Settle(root);
+                root.Measure(size);
+                root.Arrange(new Rect(size));
+            }
+            root.UpdateLayout();
+            Assert.Equal(size, root.RenderSize);
             Save(Render(root, background, scale: 2), Path.Combine(folder, $"{name}-{theme}.png")); // sharp on a dense screen
         }
     }

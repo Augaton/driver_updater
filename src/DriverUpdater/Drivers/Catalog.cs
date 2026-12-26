@@ -28,6 +28,10 @@ public static partial class Catalog
         InfClass(inf) is { } name && CatalogScope.BootCritical.Contains(name)
         || InfVersionValue(inf, "ClassGuid") is { } guid && Guid.TryParse(guid, out var id) && CatalogScope.BootCriticalGuids.Contains(id);
 
+    /// <summary>Whether an INF file writes a firmware, see <see cref="Firmware"/>.</summary>
+    public static bool IsFirmware(string inf) =>
+        Firmware.Is(InfClass(inf), null) || Guid.TryParse(InfVersionValue(inf, "ClassGuid"), out var id) && id == Firmware.ClassGuid;
+
     /// <summary>The device class an INF file installs ("Display", "SCSIAdapter"…), from its [Version] section.</summary>
     public static string? InfClass(string inf) => InfVersionValue(inf, "Class");
 

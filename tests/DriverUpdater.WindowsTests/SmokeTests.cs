@@ -71,6 +71,8 @@ public sealed class SmokeTests
                         },
                     ]);
                 Assert.Equal(Visibility.Visible, window.CrashNotice.Visibility);
+                // A newer BIOS: the longest text its card shows.
+                window.ShowBios(makerKnown: true, new BiosRelease("1.46.0", now.AddDays(-10), BiosVerdict.Update));
                 // Every device in the report, each state in its color: the chosen-row check below
                 // must meet them on any PC, not only on one with a faulty device.
                 window.ShowUpToDate.IsChecked = true;
@@ -534,6 +536,22 @@ public sealed class SmokeTests
         Assert.Contains(devices, d => d.HasDriver);
         Assert.DoesNotContain(devices, d => d.DeviceId == @"HTREE\ROOT\0"); // the tree's root, never a driver
         CatalogScope.Select(devices); // must not fail on real hardware IDs
+    }
+
+    [Fact]
+    public void Reads_what_the_maker_knows_the_pc_by() => Assert.NotEqual("", SystemInfo.Bios().Version);
+
+    // Real lists, the only place the unpacking of Dell's is tried. ASUS is left out: its page is
+    // undocumented, and may refuse a build machine.
+    [Theory]
+    [InlineData("LENOVO", "82WK", "", "KWCN51WW")]
+    [InlineData("Dell Inc.", "Inspiron 15 3520", "0B65", "1.9.0")]
+    public async Task Makers_still_publish_their_bios_versions(string maker, string model, string sku, string installed)
+    {
+        var latest = await BiosCheck.LatestAsync(new BiosIdentity(maker, model, sku, maker, "", installed));
+
+        Assert.Equal(BiosVerdict.Update, latest?.Verdict);
+        Assert.NotNull(latest!.Date);
     }
 
     // Reads the real driver store through Get-WindowsDriver (JSON), deletes nothing.

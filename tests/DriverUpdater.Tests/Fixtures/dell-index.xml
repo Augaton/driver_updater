@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ManifestIndex xmlns="openmanage/cm/dm" baseLocation="downloads.dell.com" creationDateTime="2026-12-24T03:30:56-06:00" version="2026.12.24" baseLocationAccessProtocols="HTTPS" schemaVersion="3.0">
+  <GroupManifest type="MTPDK" id="866e68f1-a7c7-46c4-900f-bf6daaba88a9" latest="dd0698b3-0dbb-48c7-b974-76110d6ccf2c" eol="false" BKCCompliance="false" creationDateTime="2026-12-24T03:30:57-06:00">
+    <Display lang="en"> PDK Catalog for Inspiron Desktop INSPIRON 24-5488</Display>
+    <SupportedSystems>
+      <Brand key="26" prefix="INSDT">
+        <Display lang="en">Inspiron Desktop</Display>
+        <Model systemID="07E8" systemIDType="BIOS">
+          <Display lang="en">INSPIRON 24-5488</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ManifestInformation id="dd0698b3-0dbb-48c7-b974-76110d6ccf2c" releaseID="6MDHD" creationDateTime="2026-08-30T04:46:07-05:00" version="2026.08.30" path="FOLDER14968537M/1/Inspiron_Desktop_07E8.cab" size="77944" inventoryCollectorType="COMPACT">
+      <Cryptography>
+        <Hash algorithm="MD5">5b7b116e48c820201edda11218959f74</Hash>
+        <Hash algorithm="SHA1">96123cdad014e1340d02cb2271eb377d36b4e268</Hash>
+        <Hash algorithm="SHA256">3df43f605b91e22a763a61a369353ac074910129c1580a1ea0d982125f13d3d8</Hash>
+      </Cryptography>
+      <Display lang="en"> PDK Catalog for Inspiron Desktop INSPIRON 24-5488</Display>
+    </ManifestInformation>
+  </GroupManifest>
+  <GroupManifest type="MTPDK" id="2307213a-c4ba-40d5-a20f-2097a478ab3e" latest="ebfce03f-0f5a-4365-a7de-35ac9af21f2a" eol="false" BKCCompliance="true" creationDateTime="2026-12-24T04:00:05-06:00">
+    <Display lang="en"> PDK Catalog for Inspiron Inspiron 15 3520</Display>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65" systemIDType="BIOS">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ManifestInformation id="ebfce03f-0f5a-4365-a7de-35ac9af21f2a" releaseID="7V5N5" creationDateTime="2026-12-23T01:20:03-06:00" version="2026.12.23" path="FOLDER15376027M/1/Inspiron_0B65.cab" size="330540" inventoryCollectorType="COMPACT">
+      <Cryptography>
+        <Hash algorithm="MD5">c7b08310970a7a3082c70bbaba1cab8c</Hash>
+        <Hash algorithm="SHA1">acef536cb0908de2c0fdfad0171952b3f522f50a</Hash>
+        <Hash algorithm="SHA256">f178166a9b5b81409bfcf453fd75bd323b0e0f76e0b03fd4c6a7fe112d34a4f0</Hash>
+      </Cryptography>
+      <Display lang="en"> PDK Catalog for Inspiron Inspiron 15 3520</Display>
+    </ManifestInformation>
+  </GroupManifest>
+</ManifestIndex>

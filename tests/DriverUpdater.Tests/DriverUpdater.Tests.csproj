@@ -40,6 +40,7 @@
     <Compile Include="..\..\src\DriverUpdater\Tuning\GameTips.cs" Link="Tuning\GameTips.cs" />
     <Compile Include="..\..\src\DriverUpdater\Tuning\HardwareRules.cs" Link="Tuning\HardwareRules.cs" />
     <Compile Include="..\..\src\DriverUpdater\Maintenance\DiskRules.cs" Link="Maintenance\DiskRules.cs" />
+    <Compile Include="..\..\src\DriverUpdater\Maintenance\BiosModel.cs" Link="Maintenance\BiosModel.cs" />
     <Compile Include="..\..\src\DriverUpdater\Common\SettingsBackup.cs" Link="Common\SettingsBackup.cs" />
     <Compile Include="..\..\src\DriverUpdater\Maintenance\SecurityModel.cs" Link="Maintenance\SecurityModel.cs" />
     <Compile Include="..\..\src\DriverUpdater\Maintenance\Repair.cs" Link="Maintenance\Repair.cs" />

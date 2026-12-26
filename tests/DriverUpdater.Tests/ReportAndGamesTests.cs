@@ -45,6 +45,34 @@ public sealed class DriverReportTests
         Assert.Equal("Mise à jour facultative", row.VerdictText);
     }
 
+    [Theory]
+    [InlineData("Dell Inc.", "1.9.0", "2022-12-20")]
+    [InlineData("Microsoft", "10.0.26100.1", "2006-06-21")] // Windows' placeholder, before the BIOS's first update
+    [InlineData("", "", null)]                              // no driver at all
+    public void Offers_a_firmware_without_ticking_it(string provider, string version, string? date)
+    {
+        const string Id = @"UEFI\RES_{7ceaf7a8-0611-4480-9e30-64d8de420c7c}";
+        var bios = new DeviceDriver
+        {
+            DeviceId = Id + @"\0", Name = "System Firmware", Class = "Firmware", Provider = provider, Version = version,
+            Date = date is null ? null : DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), Signed = true, Problem = 0,
+            InfName = "oem1.inf", HardwareIds = [Id + "&REV_10900", Id],
+        };
+        var offer = Offer(DriverOffer.WindowsUpdate, "1.46.0") with { IsFirmware = true, Date = new DateTime(2026, 12, 16) };
+
+        var row = Assert.Single(DriverReport.Build([bios], [(Id, offer)], new Dictionary<string, DriverOffer>()));
+
+        Assert.Equal((true, false, "Mise à jour de firmware"), (row.CanInstall, row.Selected, row.VerdictText));
+    }
+
+    [Theory]
+    [InlineData("Firmware", @"USB\VID_17EF&PID_A396", true)]
+    [InlineData("OtherHardware", @"uefi\res_{7ceaf7a8-0611-4480-9e30-64d8de420c7c}", true)]
+    [InlineData("Display", @"PCI\VEN_10DE&DEV_2504", false)]
+    [InlineData(null, null, false)]
+    public void Knows_a_firmware_by_its_class_or_its_id(string? driverClass, string? hardwareId, bool expected) =>
+        Assert.Equal(expected, Firmware.Is(driverClass, hardwareId));
+
     [Fact]
     public void A_device_no_source_answered_for_is_not_up_to_date()
     {

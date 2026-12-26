@@ -11,7 +11,8 @@ public enum Verdict { Update, NoDriver, Problem, Disabled, Unchecked, UpToDate }
 /// One of Windows Update's "optional" drivers: Microsoft only advises it for a known problem,
 /// so it is offered, never ticked.
 /// </param>
-public sealed record DriverOffer(string UpdateId, string Source, Version? Version, DateTime? Date, string Label, bool Optional = false)
+/// <param name="IsFirmware">A BIOS or a part's firmware: offered, never ticked, since nothing here undoes it.</param>
+public sealed record DriverOffer(string UpdateId, string Source, Version? Version, DateTime? Date, string Label, bool Optional = false, bool IsFirmware = false)
 {
     public const string WindowsUpdate = "Windows Update", Catalog = "Fabricant", Nvidia = "Site NVIDIA";
 
@@ -38,6 +39,7 @@ public sealed class ReportRow
     public bool CanInstall => Offer is { InstallsHere: true };
     public string VerdictText => Verdict switch
     {
+        Verdict.Update or Verdict.NoDriver when Offer is { IsFirmware: true } => L.T("Mise à jour de firmware"),
         Verdict.Update => Offer is { Optional: true } ? L.T("Mise à jour facultative") : L.T("Mise à jour"),
         Verdict.NoDriver => Offer is null ? L.T("Aucun pilote") : L.T("Aucun pilote, un trouvé"),
         Verdict.Problem => Device.Status,
@@ -67,7 +69,7 @@ public sealed record ScanSummary(int Devices, int UpToDate, int Updates, int Iss
 /// <summary>
 /// Puts every device and every offer together: for each device, the newest offer from either
 /// source, and a verdict. Updates come first and arrive ticked, as asked: "check everything
-/// outdated at the end".
+/// outdated at the end". Optional drivers and firmware are left for the user to tick.
 /// </summary>
 public static class DriverReport
 {
@@ -114,7 +116,7 @@ public static class DriverReport
                 : device.NeedsAttention ? Verdict.Problem
                 : @unchecked?.Contains(device.DeviceId) == true ? Verdict.Unchecked
                 : Verdict.UpToDate;
-            rows.Add(new ReportRow { Device = device, Verdict = verdict, Offer = best, Selected = best is { InstallsHere: true, Optional: false } });
+            rows.Add(new ReportRow { Device = device, Verdict = verdict, Offer = best, Selected = best is { InstallsHere: true, Optional: false, IsFirmware: false } });
         }
         return rows
             .OrderBy(r => r.Verdict)

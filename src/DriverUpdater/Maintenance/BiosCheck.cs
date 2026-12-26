@@ -5,16 +5,17 @@ using System.Net.Http;
 namespace DriverUpdater.Maintenance;
 
 /// <summary>
-/// Asks the PC's maker for its latest BIOS. The maker is told the model and nothing else, and only
-/// a version and a date come back (<see cref="BiosRules"/>): the BIOS itself is never downloaded.
+/// Asks the PC's maker for its latest BIOS, or Microsoft when the maker has no list to read. They
+/// are told the model, or the firmware's ID, and nothing else; only a version and a date come back
+/// (<see cref="BiosRules"/>): the BIOS itself is never downloaded.
 /// </summary>
 public static class BiosCheck
 {
     const int MaxBytes = 16 << 20; // Dell's lists weigh a few hundred KB
 
     /// <summary>
-    /// The maker's latest BIOS, or null when it is not one of <see cref="BiosMaker"/> or lists none
-    /// for this model. Throws when the maker cannot be reached: that says nothing about the BIOS.
+    /// The latest BIOS, or null when neither the maker nor Microsoft lists one for this model.
+    /// Throws when they cannot be reached: that says nothing about the BIOS.
     /// </summary>
     public static async Task<BiosRelease?> LatestAsync(BiosIdentity pc)
     {
@@ -24,14 +25,18 @@ public static class BiosCheck
             Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = MaxBytes,
         };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("DriverUpdater");
-        return BiosRules.MakerOf(pc) switch
+        var latest = BiosRules.MakerOf(pc) switch
         {
             BiosMaker.Lenovo => await LenovoAsync(http, pc).ConfigureAwait(false),
             BiosMaker.Dell => await DellAsync(http, pc).ConfigureAwait(false),
+            BiosMaker.Hp when BiosRules.HpUrl(pc.Board) is { } url => await HpAsync(http, url, pc).ConfigureAwait(false),
             BiosMaker.Asus when pc.Board.Length > 0 =>
                 BiosRules.AsusBios(await http.GetStringAsync(BiosRules.AsusUrl(pc.Board)).ConfigureAwait(false), pc.Version),
             _ => null,
         };
+        if (latest is null && pc.FirmwareId is { } firmware)
+            latest = BiosRules.MicrosoftBios(await http.GetStringAsync(BiosRules.MicrosoftUrl(firmware)).ConfigureAwait(false), pc);
+        return latest;
     }
 
     static async Task<BiosRelease?> LenovoAsync(HttpClient http, BiosIdentity pc)
@@ -49,6 +54,14 @@ public static class BiosCheck
             return BiosRules.LenovoBios(package, pc.Version);
         }
         return null;
+    }
+
+    static async Task<BiosRelease?> HpAsync(HttpClient http, string url, BiosIdentity pc)
+    {
+        using var response = await http.GetAsync(url).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null; // a consumer PC
+        response.EnsureSuccessStatusCode();
+        return BiosRules.HpBios(await response.Content.ReadAsStreamAsync().ConfigureAwait(false), pc.Version);
     }
 
     static async Task<BiosRelease?> DellAsync(HttpClient http, BiosIdentity pc)

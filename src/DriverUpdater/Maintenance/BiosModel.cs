@@ -7,30 +7,33 @@ using System.Xml.Linq;
 
 namespace DriverUpdater.Maintenance;
 
-/// <summary>The makers whose latest BIOS version can be read; MSI and Gigabyte refuse programs, ASRock has no such list.</summary>
-public enum BiosMaker { Lenovo, Dell, Asus }
+/// <summary>The makers whose own latest BIOS version can be read. Acer, MSI, Gigabyte and ASRock refuse programs: see <see cref="BiosRules.MicrosoftBios"/>.</summary>
+public enum BiosMaker { Lenovo, Dell, Hp, Asus }
 
 /// <summary>Unclear: the two versions could not be compared, so neither "up to date" nor "outdated" is said.</summary>
 public enum BiosVerdict { UpToDate, Update, Unclear }
 
 /// <summary>What the PC's maker knows it by, as the firmware gives it (SMBIOS), and the BIOS it runs.</summary>
 /// <param name="Sku">Dell's system ID ("0B65").</param>
-/// <param name="Board">The motherboard's name ("TUF GAMING B650-PLUS WIFI").</param>
-public sealed record BiosIdentity(string Maker, string Model, string Sku, string BoardMaker, string Board, string Version);
+/// <param name="Board">The motherboard's name ("TUF GAMING B650-PLUS WIFI"); at HP, its system ID ("8730").</param>
+/// <param name="FirmwareId">What the firmware calls itself for updates (UEFI's ESRT), null on a PC without it.</param>
+public sealed record BiosIdentity(string Maker, string Model, string Sku, string BoardMaker, string Board, string Version, Guid? FirmwareId = null);
 
-/// <summary>The maker's latest BIOS for this PC, against the one it runs.</summary>
-public sealed record BiosRelease(string Version, DateTime? Date, BiosVerdict Verdict)
+/// <summary>The latest BIOS published for this PC, against the one it runs.</summary>
+/// <param name="FromMicrosoft">Read in Microsoft's catalog, which may be behind the maker's site.</param>
+public sealed record BiosRelease(string Version, DateTime? Date, BiosVerdict Verdict, bool FromMicrosoft = false)
 {
     public override string ToString() => new InstalledDriver(Version, Date).ToString();
 }
 
 /// <summary>
-/// Reads the makers' own lists of BIOS versions. Nothing in them is ever downloaded or run: a
-/// version and a date are shown, and only if they look like ones. Anything unexpected gives null.
+/// Reads the makers' own lists of BIOS versions, and Microsoft's for the others. Nothing in them is
+/// ever downloaded or run: a version and a date are shown, and only if they look like ones.
+/// Anything unexpected gives null.
 /// </summary>
 public static partial class BiosRules
 {
-    public const string DellHost = "https://downloads.dell.com/", LenovoHost = "https://download.lenovo.com/";
+    public const string DellHost = "https://downloads.dell.com/", LenovoHost = "https://download.lenovo.com/", HpHost = "https://ftp.hp.com/";
     static readonly XNamespace Dell = "openmanage/cm/dm";
 
     /// <summary>
@@ -40,8 +43,13 @@ public static partial class BiosRules
     public static BiosMaker? MakerOf(BiosIdentity pc) =>
         Starts(pc.Maker, "LENOVO") ? BiosMaker.Lenovo
         : Starts(pc.Maker, "DELL") || Starts(pc.Maker, "ALIENWARE") ? BiosMaker.Dell
+        : IsHp(pc) ? BiosMaker.Hp
         : Starts(pc.Maker, "ASUS") || Starts(pc.BoardMaker, "ASUS") ? BiosMaker.Asus
         : null;
+
+    // Not just "HP": that would catch HPE's servers.
+    static bool IsHp(BiosIdentity pc) =>
+        pc.Maker.Equals("HP", StringComparison.OrdinalIgnoreCase) || Starts(pc.Maker, "HP ") || Starts(pc.Maker, "HEWLETT-PACKARD");
 
     static bool Starts(string name, string maker) => name.StartsWith(maker, StringComparison.OrdinalIgnoreCase);
 
@@ -106,6 +114,23 @@ public static partial class BiosRules
         return System.Version.TryParse(a, out var x) && System.Version.TryParse(b, out var y) ? x.CompareTo(y) : null;
     }
 
+    // ---- HP: one list per system ID, for its business PCs only -----------------------------
+
+    /// <summary>The list for this PC, by the system ID its motherboard gives as its name ("8730").</summary>
+    public static string? HpUrl(string board) =>
+        HpSystemId().IsMatch(board) ? $"{HpHost}pub/pcbios/{board.ToUpperInvariant()}/{board.ToUpperInvariant()}.xml" : null;
+
+    /// <summary>The newest BIOS of the list; the PC gives its own after its family ("S79 Ver. 01.25.00").</summary>
+    public static BiosRelease? HpBios(Stream list, string installed)
+    {
+        var latest = Load(list)?.Descendants("Rel")
+            .Select(r => (Version: (string?)r.Attribute("Ver") ?? "", Date: Date((string?)r.Attribute("Date"), "yyyy-MM-dd")))
+            .Where(r => System.Version.TryParse(r.Version, out _))
+            .OrderBy(r => System.Version.Parse(r.Version)).LastOrDefault();
+        return latest is { Version: { } version, Date: var date }
+            ? Release(version, date, Judge(Compare(version, HpInstalled().Match(installed).Groups[1].Value))) : null;
+    }
+
     // ---- ASUS: what its support page asks for, undocumented --------------------------------
 
     public static string AsusUrl(string board) =>
@@ -140,6 +165,51 @@ public static partial class BiosRules
 
     static int? AsusNumber(string? version) =>
         AsusVersion().Match(version ?? "") is { Success: true } match ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : null;
+
+    // ---- The others: Microsoft's catalog, by the firmware's own ID ---------------------------
+
+    /// <summary>The ID alone: with "UEFI\RES_{…}" around it, as Windows writes it, the search finds nothing.</summary>
+    public static string MicrosoftUrl(Guid firmware) => Catalog.SearchUrl + firmware.ToString("D");
+
+    /// <summary>
+    /// The newest BIOS Microsoft has for this firmware ID. Some IDs are shared: one comes with
+    /// Insyde's kit, and Acer, MSI and HONOR all left it as is. Windows Update tells their models
+    /// apart, the catalog does not. So a list with two makers, or whose versions go down as time
+    /// goes by, is taken for several models' and gives null.
+    /// </summary>
+    public static BiosRelease? MicrosoftBios(string page, BiosIdentity pc)
+    {
+        var found = Catalog.ParseSearch(page)
+            .Where(e => e.Version is not null && e.Classification.Contains(Firmware.Class, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(e => e.Date).ThenBy(e => e.Version).ToList();
+        bool oneModel = found.Select(e => e.Title.Split(' ')[0]).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1
+            && found.Zip(found.Skip(1)).All(pair => pair.First.Version <= pair.Second.Version);
+        if (!oneModel) return null;
+
+        var latest = found[^1];
+        // Only a version found in the list proves that it was read the right way.
+        var installed = CatalogVersions(pc).FirstOrDefault(version => found.Any(e => e.Version == version));
+        return Release(latest.Version!.ToString(), latest.Date,
+            Judge(installed is null ? null : latest.Version.CompareTo(installed))) is { } release
+            ? release with { FromMicrosoft = true } : null;
+    }
+
+    /// <summary>
+    /// The PC's BIOS version as its maker writes it in the catalog, going by what they call their
+    /// packages there (December 2026); Acer has two ways. Empty for the others, never compared.
+    /// </summary>
+    static Version[] CatalogVersions(BiosIdentity pc)
+    {
+        static int Hex(Group digit) => Convert.ToInt32(digit.Value, 16);
+        static int Number(Group digits) => int.Parse(digits.Value, CultureInfo.InvariantCulture);
+        if (IsHp(pc) && HpConsumerVersion().Match(pc.Version) is { Success: true } hp) // "F.26": 15.26.0.0
+            return [new(0xF, Number(hp.Groups[1]), 0, 0)];
+        if (Starts(pc.Maker, "Micro-Star") && MsiVersion().Match(pc.Version) is { Success: true } msi) // "E2651IMS.31A": 3.0.1.10
+            return [new(Hex(msi.Groups[1]), 0, Hex(msi.Groups[2]), Hex(msi.Groups[3]))];
+        if (Starts(pc.Maker, "Acer") && AcerVersion().Match(pc.Version) is { Success: true } acer) // "V1.17": 1.0.17.0 or 0.0.1.17
+            return [new(Number(acer.Groups[1]), 0, Number(acer.Groups[2]), 0), new(0, 0, Number(acer.Groups[1]), Number(acer.Groups[2]))];
+        return [];
+    }
 
     // ---- Shared ---------------------------------------------------------------------------
 
@@ -178,6 +248,21 @@ public static partial class BiosRules
 
     [GeneratedRegex(@"^A[0-9]{2}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DellOldVersion();
+
+    [GeneratedRegex(@"^[0-9A-F]{4}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HpSystemId();
+
+    [GeneratedRegex(@"\bVer\. ?([0-9.]+)\z")]
+    private static partial Regex HpInstalled();
+
+    [GeneratedRegex(@"^F\.([0-9]{2})\z")]
+    private static partial Regex HpConsumerVersion();
+
+    [GeneratedRegex(@"\.([0-9A-F])([0-9A-F])([0-9A-F])\z")]
+    private static partial Regex MsiVersion();
+
+    [GeneratedRegex(@"^V?([0-9]{1,2})\.([0-9]{2})\z")]
+    private static partial Regex AcerVersion();
 
     [GeneratedRegex(@"(?:^|\.)([0-9]{3,4})\z")]
     private static partial Regex AsusVersion();

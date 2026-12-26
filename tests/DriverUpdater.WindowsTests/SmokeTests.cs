@@ -472,21 +472,18 @@ public sealed class SmokeTests
         (window.TileDisksValue.Text, window.TileDisksText.Text) = ("OK", "2 disques en bon état");
         window.StatusText.Text = "Analyse terminée : 3 pilotes à mettre à jour. Pilote NVIDIA plus récent : il s'installe depuis la page Carte graphique.";
 
+        // As large as the window opens on a PC: the pipeline's screen has no room for it, and Windows shrinks it there.
+        // A canvas lets what it holds be larger than itself.
+        window.Content = null;
+        (root.Width, root.Height) = (1224, 761);
+        window.Content = new Canvas { Children = { root } };
+
         Directory.CreateDirectory(folder);
         foreach (var (page, name) in new[] { (window.HomeTab, "accueil"), (window.TuningTab, "reglages") })
         {
             window.Tabs.SelectedItem = page;
-            // As large as the window opens on a PC: the pipeline's screen has no room for it, and Windows shrinks it there.
-            // Again after each pass, since what changes inside makes the window lay its content out at its own size.
-            var size = new Size(1224, 761);
-            for (int pass = 0; pass < 4; pass++)
-            {
-                Settle(root);
-                root.Measure(size);
-                root.Arrange(new Rect(size));
-            }
-            root.UpdateLayout();
-            Assert.Equal(size, root.RenderSize);
+            Settle(root);
+            Assert.Equal(new Size(1224, 761), root.RenderSize);
             Save(Render(root, background, scale: 2), Path.Combine(folder, $"{name}-{theme}.png")); // sharp on a dense screen
         }
     }

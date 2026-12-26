@@ -8,9 +8,9 @@ using System.Windows.Markup;
 namespace DriverUpdater.UI;
 
 /// <summary>
-/// English for the texts written in the XAML. French stays the source: a text is translated
-/// when Localization/en.json has it. Texts bound to data are left alone: the code translates
-/// those itself (L.T).
+/// The texts written in the XAML, through L.T like those of the code: in English when
+/// Localization/en.json has them, in French with its non-breaking spaces. Texts bound to data
+/// are left alone: the code passes those through L.T itself.
 /// </summary>
 public static class Translator
 {
@@ -20,13 +20,7 @@ public static class Translator
     /// {local:Translate}. Not done on Loaded: WPF only raises it on elements that have a Loaded
     /// handler of their own.
     /// </summary>
-    public static void Translate(DependencyObject root)
-    {
-        if (L.Language != "en") return;
-        Walk(root);
-    }
-
-    static void Walk(DependencyObject node)
+    public static void Translate(DependencyObject node)
     {
         switch (node)
         {
@@ -38,7 +32,7 @@ public static class Translator
                 break;
         }
         foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
-            Walk(child);
+            Translate(child);
     }
 
     static void TranslateElement(FrameworkElement element)
@@ -47,7 +41,8 @@ public static class Translator
         Swap(element, FrameworkElement.ToolTipProperty);
         switch (element)
         {
-            case TextBlock text:
+            // One made of runs has them translated one by one: setting its Text would replace them all.
+            case TextBlock text when !LogicalTreeHelper.GetChildren(text).OfType<Inline>().Any():
                 Swap(text, TextBlock.TextProperty);
                 break;
             case PageHeader header:
@@ -57,7 +52,7 @@ public static class Translator
                 break;
             case DataGrid grid:
                 foreach (var column in grid.Columns)
-                    if (column.Header is string french && L.TryTranslate(french, out var english)) column.Header = english;
+                    if (column.Header is string french) column.Header = L.T(french);
                 break;
             case HeaderedItemsControl headered:
                 Swap(headered, HeaderedItemsControl.HeaderProperty);
@@ -79,7 +74,7 @@ public static class Translator
     static void Swap(DependencyObject target, DependencyProperty property)
     {
         if (BindingOperations.IsDataBound(target, property)) return;
-        if (target.GetValue(property) is string french && L.TryTranslate(french, out var english)) target.SetCurrentValue(property, english);
+        if (target.GetValue(property) is string french && L.T(french) is var shown && shown != french) target.SetCurrentValue(property, shown);
     }
 }
 
@@ -90,6 +85,5 @@ public static class Translator
 [MarkupExtensionReturnType(typeof(string))]
 public sealed class TranslateExtension(string french) : MarkupExtension
 {
-    public override object ProvideValue(IServiceProvider serviceProvider) =>
-        L.TryTranslate(french, out var english) ? english : french;
+    public override object ProvideValue(IServiceProvider serviceProvider) => L.T(french);
 }

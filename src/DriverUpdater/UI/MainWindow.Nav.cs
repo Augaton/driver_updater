@@ -25,11 +25,13 @@ public partial class MainWindow
         }));
         var section = (Style)FindResource("Section");
         ItemsControl branch = Nav;
+        bool backToRoot = false;
         foreach (var tab in Tabs.Items.OfType<TabItem>())
         {
             if (tab.Style == section && string.IsNullOrEmpty(tab.Header as string))
             {
                 branch = Nav;
+                backToRoot = true;
                 continue;
             }
             if (tab.Style == section)
@@ -62,6 +64,12 @@ public partial class MainWindow
             navBadges[tab] = badge;
             var item = new TreeViewItem { Header = label, Tag = tab, Style = (Style)FindResource("NavPage") };
             System.Windows.Automation.AutomationProperties.SetName(item, (string)tab.Header);
+            if (backToRoot)
+            {
+                // Without a title of its own, a line says these pages are not part of the branch above.
+                (item.Margin, item.Padding, item.BorderThickness) = (new Thickness(0, 12, 0, 0), new Thickness(0, 10, 0, 0), new Thickness(0, 1, 0, 0));
+                backToRoot = false;
+            }
             branch.Items.Add(item);
             navItems[tab] = item;
         }

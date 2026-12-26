@@ -18,9 +18,9 @@ public partial class MainWindow
             .Select(d => new ProblemDevice(d, SystemInfo.ErrorMeaning(d.Problem), DeviceProblems.ActionFor(d.Problem)))
             .ToList();
         ProblemList.ItemsSource = devices;
-        ProblemHeading.Text = L.F("Périphériques en erreur ({0})", devices.Count);
-        ProblemStatus.Text = L.T("Aucun : tous les périphériques fonctionnent.");
-        ProblemStatus.Visibility = devices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ProblemStatus.Text = devices.Count == 0
+            ? L.T("Aucun : tous les périphériques fonctionnent.")
+            : L.F("{0} périphérique(s) à régler.", devices.Count);
     }
 
     async void OnProblemAction(object sender, RoutedEventArgs e)
@@ -179,7 +179,7 @@ public partial class MainWindow
             SetStatus(L.T("Cochez au moins un pilote."));
             return;
         }
-        if (Ask(L.F("Masquer {0} pilote(s) ?\n\nWindows Update ne les proposera plus, ici comme dans les Paramètres. ", selected.Count) +
+        if (Ask(L.F("Masquer {0} pilote(s) ?\n\nWindows Update ne le(s) proposera plus, ici comme dans les Paramètres. ", selected.Count) +
                 L.T("« Réafficher les pilotes masqués » les fait revenir.")) != MessageBoxResult.Yes)
             return;
 
@@ -202,6 +202,6 @@ public partial class MainWindow
         {
             int count = await RunAdminAsync<int>(AdminCommand.Unhide);
             if (count > 0) Journal.Add(Journal.Drivers, L.F("{0} pilote(s) réaffiché(s) dans Windows Update.", count));
-            return count == 0 ? L.T("Aucun pilote masqué.") : L.F("{0} pilote(s) réaffiché(s) : relancez la recherche pour les voir.", count);
+            return count == 0 ? L.T("Aucun pilote masqué.") : L.F("{0} pilote(s) réaffiché(s) : relancez la recherche pour le(s) voir.", count);
         });
 }

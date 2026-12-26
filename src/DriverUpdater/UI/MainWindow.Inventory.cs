@@ -110,7 +110,6 @@ public partial class MainWindow
             var removable = await RunAdminAsync<List<StorePackage>>(AdminCommand.DriverStore);
             storeChoices = removable.Select(p => new StoreChoice(p)).ToList();
             StoreGrid.ItemsSource = storeChoices;
-            StoreGrid.Visibility = storeChoices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             UpdateStoreSummary();
             return storeChoices.Count == 0 ? L.T("Aucune ancienne version à supprimer.") : L.F("{0} ancienne(s) version(s) trouvée(s).", storeChoices.Count);
         });
@@ -120,8 +119,10 @@ public partial class MainWindow
     void UpdateStoreSummary()
     {
         var chosen = storeChoices.Where(c => c.Selected).ToList();
+        StoreGrid.Visibility = storeChoices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        StorePlaceholder.Text = storeChoices.Count > 0 ? "" : L.T("Aucune ancienne version à supprimer : le magasin de pilotes est propre.");
         StoreSummary.Text = storeChoices.Count == 0
-            ? L.T("Aucune ancienne version à supprimer : le magasin de pilotes est propre.")
+            ? ""
             : L.F("{0} sur {1} cochée(s) : {2} à libérer.", chosen.Count, storeChoices.Count, Bytes.Format(chosen.Sum(c => c.Package.Size)));
         UpdateButtons();
     }

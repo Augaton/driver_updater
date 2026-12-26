@@ -84,6 +84,6 @@ public partial class MainWindow
         Settings.CatalogHidden = new HashSet<string>();
         Settings.CatalogKept = new HashSet<string>();
         if (count > 0) Journal.Add(Journal.Drivers, L.F("{0} pilote(s) des fabricants réaffiché(s).", count));
-        SetStatus(count == 0 ? L.T("Aucun pilote masqué.") : L.F("{0} pilote(s) réaffiché(s) : relancez la recherche pour les voir.", count));
+        SetStatus(count == 0 ? L.T("Aucun pilote masqué.") : L.F("{0} pilote(s) réaffiché(s) : relancez la recherche pour le(s) voir.", count));
     }
 }

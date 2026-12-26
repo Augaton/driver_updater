@@ -19,7 +19,8 @@ public sealed class TweakRow
     /// <summary>Applying: a setting not yet set. Undoing: only what this app set (a retired one can only be undone).</summary>
     public bool Applies => State == TweakState.NotApplied && !Tweak.Retired && !Info;
     public bool CanAct => State != TweakState.NotApplicable && (Applies || CanUndo);
-    public bool HasAction => !Info || CanUndo;
+    /// <summary>Nothing to click: the state is said in words, where the button would be.</summary>
+    public bool IsSettled => !CanAct && !Info;
     public string ActionText => State switch
     {
         TweakState.NotApplicable => L.T("Non disponible"),
@@ -27,12 +28,13 @@ public sealed class TweakRow
         _ => CanUndo ? L.T("Annuler") : L.T("Déjà réglé"),
     };
     public string Glyph => Info && State == TweakState.NotApplied ? ""
-        : State == TweakState.Applied ? "" : State == TweakState.NotApplicable ? "" : "";
+        : State == TweakState.Applied ? "" : State == TweakState.NotApplicable ? ""
+        : IsFakeBoost ? "" : ""; // a setting left as Windows has it is a choice, not a fault: a ring, no warning
     /// <summary>The palette key of the state's color (UI/ThemeColor.cs).</summary>
     public string ColorKey => Info && State == TweakState.NotApplied ? "Accent" : State switch
     {
         TweakState.Applied => "Success",
-        TweakState.NotApplied => "Caution",
+        TweakState.NotApplied when IsFakeBoost => "Caution",
         _ => "InkMuted",
     };
     public string Why => Note is null ? Tweak.Why : $"{Tweak.Why} {Note}";
@@ -300,7 +302,6 @@ public partial class MainWindow
             GameTipList.ItemsSource = games.Select(g => new GameRow(g)).ToList();
             GameTipsStatus.Text = games.Count > 0 ? ""
                 : L.T("Aucun de ces jeux n'est installé par Steam sur ce PC : ") + string.Join(", ", GameTips.Known.Select(t => t.Game)) + ".";
-            GameTipsStatus.Visibility = games.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         }
         catch (Exception e)
         {

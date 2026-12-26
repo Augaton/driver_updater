@@ -65,7 +65,7 @@ public partial class MainWindow
                 L.T("Il peut fonctionner encore : sauvegardez ce qui compte avant qu'il ne tombe en panne.");
         }
         int unknown = disks.Count(d => d.State == DiskHealth.Unknown);
-        (TileDisksValue.Text, TileDisksText.Text) = worrying.Count > 0 ? (worrying.Count.ToString(), L.T("disque(s) à surveiller"))
+        (TileDisksValue.Text, TileDisksText.Text) = worrying.Count > 0 ? (worrying.Count.ToString(), L.F("disque(s) à surveiller", worrying.Count))
             : unknown > 0 ? ("OK", L.F("{0} disque(s) en bon état, {1} sans état connu", disks.Count - unknown, unknown))
             : ("OK", L.F("{0} disque(s) en bon état", disks.Count));
     }
@@ -289,7 +289,7 @@ public partial class MainWindow
 
     async void OnEmptyRecycleBin(object sender, RoutedEventArgs e)
     {
-        if (await Task.Run(RecycleBin.Query) is not var (items, bytes) || items == 0 || Ask(L.F("Vider la corbeille ({0} élément(s), {1}) ?\n\nIls ne pourront plus être récupérés.", items, Bytes.Format(bytes))) != MessageBoxResult.Yes)
+        if (await Task.Run(RecycleBin.Query) is not var (items, bytes) || items == 0 || Ask(L.F("Vider la corbeille ({0} élément(s), {1}) ?\n\nSon contenu ne pourra plus être récupéré.", items, Bytes.Format(bytes))) != MessageBoxResult.Yes)
             return;
         await RunBusy(L.T("Vidage de la corbeille…"), async () =>
         {
@@ -313,7 +313,7 @@ public partial class MainWindow
 
     static string Describe(TempCleaner.CleanResult result) =>
         L.F("{0} libérés ({1} fichier(s)). ", Bytes.Format(result.FreedBytes), result.Deleted) +
-        L.F("{0} laissé(s) en place : en cours d'utilisation, modifiés ou protégés.", result.Skipped);
+        L.F("{0} laissé(s) en place : en cours d'utilisation, modifié(s) ou protégé(s).", result.Skipped);
 
     async void OnRepair(object sender, RoutedEventArgs e)
     {
@@ -357,7 +357,7 @@ public partial class MainWindow
         {
             var report = await RunAdminAsync<BackupReport>(AdminCommand.ExportDrivers, dialog.FolderName);
             BackupStatus.Text = L.F("{0} pilote(s) sauvegardé(s) dans {1}", report.Count, report.Folder)
-                                + (report.Failed.Count > 0 ? L.T(". Non sauvegardé(s) : ") + string.Join(", ", report.Failed) : "");
+                                + (report.Failed.Count > 0 ? L.F(". Non sauvegardé(s) : ", report.Failed.Count) + string.Join(", ", report.Failed) : "");
             return report.Failed.Count == 0 ? L.T("Sauvegarde terminée.") : L.F("Sauvegarde terminée, sauf {0} pilote(s).", report.Failed.Count);
         });
     }
@@ -375,7 +375,7 @@ public partial class MainWindow
             return;
         }
         var names = string.Join(", ", drivers.Take(12)) + (drivers.Count > 12 ? L.F(" et {0} autre(s)", drivers.Count - 12) : "");
-        if (Ask(L.F("Installer les {0} pilote(s) de « {1} » ?\n\n{2}\n\nUn point de restauration système sera créé avant.", drivers.Count, dialog.FolderName, names)) != MessageBoxResult.Yes)
+        if (Ask(L.F("Installer {0} pilote(s) de « {1} » ?\n\n{2}\n\nUn point de restauration système sera créé avant.", drivers.Count, dialog.FolderName, names)) != MessageBoxResult.Yes)
             return;
 
         await RunBusy(L.T("En attente de l'autorisation administrateur…"), async () =>

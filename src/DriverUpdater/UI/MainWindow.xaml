@@ -29,8 +29,10 @@
     <DataTemplate x:Key="TweakRowTemplate">
       <Border Style="{StaticResource CardRow}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{Binding ActionText}" Tag="{Binding}" Click="OnTweakAction" IsEnabled="{Binding CanAct}"
-                  VerticalAlignment="Center" MinWidth="120" Margin="12,0,0,0" Visibility="{Binding HasAction, Converter={StaticResource VisibleIf}}" />
+          <Button DockPanel.Dock="Right" Content="{Binding ActionText}" Tag="{Binding}" Click="OnTweakAction"
+                  VerticalAlignment="Center" MinWidth="120" Margin="12,0,0,0" Visibility="{Binding CanAct, Converter={StaticResource VisibleIf}}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding ActionText}" Style="{StaticResource Muted}" TextAlignment="Center"
+                     VerticalAlignment="Center" MinWidth="120" Margin="12,0,0,0" Visibility="{Binding IsSettled, Converter={StaticResource VisibleIf}}" />
           <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" FontSize="18"
                      local:ThemeColor.Foreground="{Binding ColorKey}" VerticalAlignment="Center" Margin="0,0,14,0" />
           <StackPanel>
@@ -160,7 +162,7 @@
                     <TextBlock Grid.Column="1" Text="Démarrage" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock x:Name="TileStartupValue" Text="—" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <TextBlock x:Name="TileStartupText" Text="programmes lancés avec Windows" Style="{StaticResource StatusText}" />
+                      <TextBlock x:Name="TileStartupText" Text="lancés avec Windows" Style="{StaticResource StatusText}" />
                     </DockPanel>
                   </Grid>
                 </Button>
@@ -214,8 +216,8 @@
                             Style="{DynamicResource AccentButtonStyle}" Click="OnUpdateAll" IsEnabled="False" />
                     <CheckBox x:Name="ShowUpToDate" DockPanel.Dock="Right" Content="Afficher aussi les pilotes à jour"
                               Click="OnShowUpToDate" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <TextBlock x:Name="ScanStatus" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource InkMuted}"
-                               Text="« Analyser les pilotes » compare chaque pilote aux dernières versions de Windows Update et des fabricants." />
+                    <TextBlock x:Name="ScanStatus" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource InkMuted}" Margin="0,0,16,0"
+                               Text="Compare vos pilotes à ceux de Windows Update et des fabricants." />
                   </DockPanel>
                 </Border>
                 <Grid>
@@ -233,10 +235,10 @@
                           </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                       </DataGridTemplateColumn>
-                      <DataGridTemplateColumn Header="État" Width="150" MinWidth="150" SortMemberPath="Verdict">
+                      <DataGridTemplateColumn Header="État" Width="160" MinWidth="160" SortMemberPath="Verdict">
                         <DataGridTemplateColumn.CellTemplate>
                           <DataTemplate>
-                            <TextBlock x:Name="State" Text="{Binding VerdictText}" FontWeight="SemiBold" VerticalAlignment="Center"
+                            <TextBlock x:Name="State" Text="{Binding VerdictText}" Style="{StaticResource CellText}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Success}" />
                             <DataTemplate.Triggers>
                               <DataTrigger Binding="{Binding Verdict}" Value="Update">
@@ -289,10 +291,10 @@
                       Click="OnInstall" IsEnabled="False" />
             </StackPanel>
           </local:PageHeader>
-          <WrapPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
-            <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,16,0"
+          <WrapPanel DockPanel.Dock="Bottom" Margin="0,-4,0,8">
+            <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,4,16,4"
                        Text="La vérification hebdomadaire se règle dans Paramètres." />
-            <Button x:Name="UnhideButton" Content="Réafficher les pilotes masqués" Click="OnUnhide" />
+            <Button x:Name="UnhideButton" Content="Réafficher les pilotes masqués" Click="OnUnhide" Margin="0,4" />
           </WrapPanel>
           <Border Style="{StaticResource Card}" Padding="0">
             <Grid>
@@ -337,10 +339,10 @@
                       Click="OnInstallCatalog" IsEnabled="False" />
             </StackPanel>
           </local:PageHeader>
-          <WrapPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
-            <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,16,0"
+          <WrapPanel DockPanel.Dock="Bottom" Margin="0,-4,0,8">
+            <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,4,16,4"
                        Text="Un pilote que Windows a ajouté sans le choisir, parce que l'actuel convient mieux, n'est plus proposé." />
-            <Button x:Name="UnhideCatalogButton" Content="Réafficher les pilotes masqués" Click="OnUnhideCatalog" />
+            <Button x:Name="UnhideCatalogButton" Content="Réafficher les pilotes masqués" Click="OnUnhideCatalog" Margin="0,4" />
           </WrapPanel>
           <Border Style="{StaticResource Card}" Padding="0">
             <Grid>
@@ -362,7 +364,7 @@
                   <DataGridTemplateColumn Header="Version à installer" Width="1.3*" MinWidth="200">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
-                        <ComboBox ItemsSource="{Binding Versions}" DisplayMemberPath="Label"
+                        <ComboBox ItemsSource="{Binding Versions}" DisplayMemberPath="Label" Margin="8,2,4,2"
                                   SelectedItem="{Binding Entry, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                   AutomationProperties.Name="{local:Translate 'Version à installer'}" />
                       </DataTemplate>
@@ -392,7 +394,7 @@
                         Click="OnGpuInstall" IsEnabled="False" />
               </StackPanel>
             </local:PageHeader>
-            <ItemsControl x:Name="GpuDriverList" Margin="0,10,0,0">
+            <ItemsControl x:Name="GpuDriverList">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Style="{StaticResource ListCard}">
@@ -431,8 +433,8 @@
                               Description="Windows Update livre les BIOS avec des mois de retard, ou pas du tout : l'outil ou le site du fabricant est la bonne source. Un BIOS à jour corrige des failles de sécurité et la stabilité de la mémoire ; mettez-le à jour depuis l'outil du fabricant, branché sur secteur." />
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock x:Name="HardwareStatus" Style="{StaticResource Muted}" />
-                <ItemsControl x:Name="HardwareList" Margin="0,8,0,0">
+                <TextBlock x:Name="HardwareStatus" Style="{StaticResource MutedResult}" />
+                <ItemsControl x:Name="HardwareList" Margin="0,-4">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <DockPanel Margin="0,4">
@@ -499,14 +501,15 @@
                   </Style.Triggers>
                 </Style>
               </DataGrid.Resources>
+              <!-- Together they fit the narrowest window: short of room, a DataGrid would cut one of the fixed columns. -->
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Périphérique" Binding="{Binding Name}" Width="1.6*" MinWidth="160" ElementStyle="{StaticResource AttentionText}" />
-                <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="100" />
-                <DataGridTextColumn Header="Fournisseur" Binding="{Binding Provider}" Width="*" MinWidth="110" />
-                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="125" />
-                <DataGridTextColumn Header="Date" Binding="{Binding DateText}" SortMemberPath="Date" Width="90" />
-                <DataGridTextColumn Header="Signé" Binding="{Binding SignedText}" Width="55" />
-                <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="110" ElementStyle="{StaticResource AttentionText}" />
+                <DataGridTextColumn Header="Périphérique" Binding="{Binding Name}" Width="1.6*" MinWidth="150" ElementStyle="{StaticResource AttentionText}" />
+                <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="92" />
+                <DataGridTextColumn Header="Fournisseur" Binding="{Binding Provider}" Width="*" MinWidth="96" />
+                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
+                <DataGridTextColumn Header="Date" Binding="{Binding DateText}" SortMemberPath="Date" Width="80" />
+                <DataGridTextColumn Header="Signé" Binding="{Binding SignedText}" Width="68" />
+                <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="96" ElementStyle="{StaticResource AttentionText}" />
               </DataGrid.Columns>
             </DataGrid>
           </Border>
@@ -525,9 +528,8 @@
             </local:PageHeader>
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock x:Name="ProblemHeading" Text="Périphériques en erreur" Style="{StaticResource Heading}" FontSize="16" />
                 <TextBlock x:Name="ProblemStatus" Style="{StaticResource Muted}" Text="Chargement…" />
-                <ItemsControl x:Name="ProblemList" Margin="0,8,0,0">
+                <ItemsControl x:Name="ProblemList" Style="{StaticResource CardRows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <Border Style="{StaticResource CardRow}">
@@ -561,30 +563,33 @@
                       Click="OnStoreDelete" IsEnabled="False" />
             </StackPanel>
           </local:PageHeader>
-          <TextBlock DockPanel.Dock="Top" x:Name="StoreSummary" Margin="0,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource InkMuted}"
-                     Text="Cliquez sur « Chercher les anciennes versions » : la liste vient de Windows lui-même." />
+          <TextBlock DockPanel.Dock="Top" x:Name="StoreSummary" Style="{StaticResource MutedResult}" Margin="0,0,0,10" />
           <Border Style="{StaticResource Card}" Padding="0">
-            <DataGrid x:Name="StoreGrid" AutomationProperties.Name="Anciennes versions de pilotes"
-                      AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Visibility="Collapsed"
-                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
-              <DataGrid.Columns>
-                <DataGridTemplateColumn Width="44">
-                  <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate>
-                      <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Click="OnStoreChoiceChanged"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                AutomationProperties.Name="{Binding Package.OriginalName}" />
-                    </DataTemplate>
-                  </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Pilote" Binding="{Binding Package.OriginalName}" Width="*" />
-                <DataGridTextColumn Header="Fournisseur" Binding="{Binding Package.Provider}" Width="160" />
-                <DataGridTextColumn Header="Classe" Binding="{Binding Package.Class}" Width="100" />
-                <DataGridTextColumn Header="Version" Binding="{Binding Package.VersionText}" Width="130" />
-                <DataGridTextColumn Header="Date" Binding="{Binding Package.DateText}" Width="90" />
-                <DataGridTextColumn Header="Taille" Binding="{Binding Package.SizeText}" SortMemberPath="Package.Size" Width="80" />
-              </DataGrid.Columns>
-            </DataGrid>
+            <Grid>
+              <DataGrid x:Name="StoreGrid" AutomationProperties.Name="Anciennes versions de pilotes"
+                        AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Visibility="Collapsed"
+                        GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Width="44">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Click="OnStoreChoiceChanged"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{Binding Package.OriginalName}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Pilote" Binding="{Binding Package.OriginalName}" Width="*" />
+                  <DataGridTextColumn Header="Fournisseur" Binding="{Binding Package.Provider}" Width="160" />
+                  <DataGridTextColumn Header="Classe" Binding="{Binding Package.Class}" Width="100" />
+                  <DataGridTextColumn Header="Version" Binding="{Binding Package.VersionText}" Width="130" />
+                  <DataGridTextColumn Header="Date" Binding="{Binding Package.DateText}" Width="90" />
+                  <DataGridTextColumn Header="Taille" Binding="{Binding Package.SizeText}" SortMemberPath="Package.Size" Width="80" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock x:Name="StorePlaceholder" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16"
+                         Text="Lancez une recherche : la liste vient de Windows lui-même." />
+            </Grid>
           </Border>
         </DockPanel>
       </TabItem>
@@ -597,12 +602,11 @@
                               Description="Copie dans un dossier tous les pilotes installés par les fabricants, ceux que Windows ne fournit pas lui-même. Après une réinstallation de Windows, « Restaurer » les remet en une fois."
                               Note="Windows demandera l'autorisation administrateur pour ces actions.">
               <StackPanel Orientation="Horizontal">
-                <Button x:Name="BackupButton" Content="Sauvegarder…" Style="{DynamicResource AccentButtonStyle}"
-                        Click="OnBackup" Margin="0,0,8,0" />
-                <Button x:Name="RestoreBackupButton" Content="Restaurer une sauvegarde…" Click="OnRestoreBackup" />
+                <Button x:Name="RestoreBackupButton" Content="Restaurer une sauvegarde…" Click="OnRestoreBackup" Margin="0,0,8,0" />
+                <Button x:Name="BackupButton" Content="Sauvegarder…" Style="{DynamicResource AccentButtonStyle}" Click="OnBackup" />
               </StackPanel>
             </local:PageHeader>
-            <TextBlock x:Name="BackupStatus" Margin="0,10,0,0" TextWrapping="Wrap" />
+            <TextBlock x:Name="BackupStatus" Style="{StaticResource Result}" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -662,9 +666,9 @@
               <StackPanel>
                 <TextBlock Text="À vérifier sur votre matériel" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Ce qu'aucun réglage ne corrige d'ici, mais qui coûte le plus en jeu." />
-                <ItemsControl x:Name="CheckList" ItemTemplate="{StaticResource CheckRowTemplate}" Margin="0,10,0,0" />
-                <Expander x:Name="CheckOkExpander" Visibility="Collapsed" Margin="0,2,0,0">
-                  <ItemsControl x:Name="CheckListOk" ItemTemplate="{StaticResource CheckRowTemplate}" Margin="0,8,0,0" />
+                <ItemsControl x:Name="CheckList" ItemTemplate="{StaticResource CheckRowTemplate}" Style="{StaticResource CardRows}" />
+                <Expander x:Name="CheckOkExpander" Visibility="Collapsed" Margin="0,12,0,0">
+                  <ItemsControl x:Name="CheckListOk" ItemTemplate="{StaticResource CheckRowTemplate}" />
                 </Expander>
               </StackPanel>
             </Border>
@@ -673,7 +677,7 @@
               <StackPanel>
                 <TextBlock Text="Performances en jeu" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Ce qui fait gagner des images ou de la latence, mesuré ou documenté par Microsoft, NVIDIA et AMD. Le compteur en haut ne compte qu'eux." />
-                <ItemsControl x:Name="TweakListGame" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
+                <ItemsControl x:Name="TweakListGame" ItemTemplate="{StaticResource TweakRowTemplate}" Style="{StaticResource CardRows}" />
               </StackPanel>
             </Border>
 
@@ -681,7 +685,7 @@
               <StackPanel>
                 <TextBlock Text="Confort de jeu" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}" Text="Pratique en jeu, sans gain d'images : c'est dit tel quel." />
-                <ItemsControl x:Name="TweakListComfort" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
+                <ItemsControl x:Name="TweakListComfort" ItemTemplate="{StaticResource TweakRowTemplate}" Style="{StaticResource CardRows}" />
               </StackPanel>
             </Border>
 
@@ -690,7 +694,7 @@
                 <TextBlock Text="Dans les réglages de Windows" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Le « Game Boost » des boosters arrête des programmes pour libérer de la mémoire : le Mode jeu de Windows le fait déjà, proprement, à chaque partie. Pour voir ce qui consomme vraiment : Performances." />
-                <WrapPanel Margin="0,10,0,0">
+                <WrapPanel Margin="0,10,0,-8">
                   <Button Content="Mode jeu" Tag="ms-settings:gaming-gamemode" Click="OnOpenSetting" Margin="0,0,8,8" />
                   <Button Content="Graphiques et planification GPU" Tag="ms-settings:display-advancedgraphics" Click="OnOpenSetting" Margin="0,0,8,8" />
                   <Button Content="Xbox Game Bar" Tag="ms-settings:gaming-gamebar" Click="OnOpenSetting" Margin="0,0,8,8" />
@@ -714,24 +718,28 @@
             </StackPanel>
           </local:PageHeader>
           <Border Style="{StaticResource Card}" Padding="0">
-            <DataGrid x:Name="ComponentGrid" AutomationProperties.Name="Composants de jeu" Visibility="Collapsed"
-                      AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
-              <DataGrid.Columns>
-                <DataGridTemplateColumn Width="44">
-                  <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate>
-                      <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanInstall}"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                AutomationProperties.Name="{Binding Component.Name}" />
-                    </DataTemplate>
-                  </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Composant" Binding="{Binding Component.Name}" Width="230" />
-                <DataGridTextColumn Header="Utile pour" Binding="{Binding Component.Why}" Width="*" />
-                <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="140" />
-              </DataGrid.Columns>
-            </DataGrid>
+            <Grid>
+              <DataGrid x:Name="ComponentGrid" AutomationProperties.Name="Composants de jeu" Visibility="Collapsed"
+                        AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Width="44">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanInstall}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{Binding Component.Name}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Composant" Binding="{Binding Component.Name}" Width="230" />
+                  <DataGridTextColumn Header="Utile pour" Binding="{Binding Component.Why}" Width="*" />
+                  <DataGridTextColumn Header="État" Binding="{Binding Status}" Width="150" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock x:Name="ComponentPlaceholder" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Text="Vérification des composants de jeu…" />
+            </Grid>
           </Border>
         </DockPanel>
       </TabItem>
@@ -742,8 +750,8 @@
           <StackPanel>
             <local:PageHeader Title="Conseils par jeu"
                               Description="Les réglages que les communautés recommandent, pour les jeux Steam installés sur ce PC. Le cfg ajouté se retire d'un clic, vos propres lignes restent." />
-            <TextBlock x:Name="GameTipsStatus" Style="{StaticResource Muted}" Margin="0,8,0,0" />
-            <ItemsControl x:Name="GameTipList" Margin="0,8,0,0">
+            <TextBlock x:Name="GameTipsStatus" Style="{StaticResource MutedResult}" />
+            <ItemsControl x:Name="GameTipList">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Style="{StaticResource ListCard}">
@@ -797,7 +805,7 @@
           </local:PageHeader>
 
           <WrapPanel Grid.Row="1" x:Name="UsagePanel" Visibility="Collapsed">
-            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Padding="14">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="14">
               <Grid Width="150" Height="150">
                 <local:Gauge x:Name="CpuGauge" Thickness="10" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -807,7 +815,7 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Padding="14">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="14">
               <Grid Width="150" Height="150">
                 <local:Gauge x:Name="MemoryGauge" Thickness="10" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -817,7 +825,7 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Padding="14">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="14">
               <Grid Width="150" Height="150">
                 <local:Gauge x:Name="DiskGauge" Thickness="10" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -827,7 +835,7 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Padding="14">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="14">
               <Grid Width="150" Height="150">
                 <local:Gauge x:Name="GpuGauge" Thickness="10" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -837,7 +845,7 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Width="200">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Width="200">
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource InkMuted}" />
                 <TextBlock Text="Alimentation" Style="{StaticResource Caption}" Margin="0,10,0,2" />
@@ -846,7 +854,17 @@
             </Border>
           </WrapPanel>
 
-          <ItemsControl Grid.Row="2" x:Name="FindingList" Margin="0,0,0,12">
+          <ItemsControl Grid.Row="2" x:Name="FindingList">
+            <ItemsControl.Style>
+              <Style TargetType="ItemsControl">
+                <Setter Property="Margin" Value="0,0,0,12" />
+                <Style.Triggers>
+                  <Trigger Property="HasItems" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </ItemsControl.Style>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
@@ -864,8 +882,8 @@
                   <DataGridTextColumn Header="Processeur" Binding="{Binding CpuText}" SortMemberPath="Cpu" Width="100" />
                   <DataGridTextColumn Header="Mémoire" Binding="{Binding MemoryText}" SortMemberPath="Memory" Width="100" />
                   <DataGridTextColumn Header="Disque" Binding="{Binding DiskText}" SortMemberPath="DiskBytesPerSecond" Width="100" />
-                  <DataGridTextColumn Header="Carte graphique" Binding="{Binding GpuText}" SortMemberPath="Gpu" Width="120" />
-                  <DataGridTextColumn Header="Processus" Binding="{Binding Processes}" Width="80" />
+                  <DataGridTextColumn Header="Carte graphique" Binding="{Binding GpuText}" SortMemberPath="Gpu" Width="130" />
+                  <DataGridTextColumn Header="Processus" Binding="{Binding Processes}" Width="92" />
                 </DataGrid.Columns>
               </DataGrid>
               <TextBlock x:Name="UsagePlaceholder" Style="{StaticResource Muted}"
@@ -904,7 +922,7 @@
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                       <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Click="OnStartupToggle" IsEnabled="{Binding CanSwitch}"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Center"
                                 AutomationProperties.Name="{Binding Title}" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
@@ -912,7 +930,7 @@
                 <DataGridTextColumn Header="Programme" Binding="{Binding Title}" Width="*" MinWidth="150" />
                 <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="0.8*" MinWidth="105" />
                 <DataGridTextColumn Header="Ralentit le démarrage" Binding="{Binding Impact}" Width="160" MinWidth="160" />
-                <DataGridTextColumn Header="Pour" Binding="{Binding Scope}" Width="125" />
+                <DataGridTextColumn Header="Pour" Binding="{Binding Scope}" Width="130" />
                 <DataGridTextColumn Header="Commande" Binding="{Binding Command}" Width="1.2*" MinWidth="100" />
               </DataGrid.Columns>
             </DataGrid>
@@ -995,7 +1013,7 @@
               </StackPanel>
             </local:PageHeader>
             <Border Style="{StaticResource Card}">
-              <ItemsControl x:Name="TweakListPrivacy" ItemTemplate="{StaticResource TweakRowTemplate}" />
+              <ItemsControl x:Name="TweakListPrivacy" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,-12" />
             </Border>
           </StackPanel>
         </ScrollViewer>
@@ -1013,8 +1031,12 @@
                 <Button x:Name="FakeBoostsAllButton" Content="Tout rétablir" Tag="Faux boosts" Style="{DynamicResource AccentButtonStyle}" Click="OnTuneAll" />
               </StackPanel>
             </local:PageHeader>
-            <TextBlock x:Name="FakeBoostsStatus" Foreground="{DynamicResource InkMuted}" Margin="0,0,0,10" Text="Analyse en cours…" />
-            <ItemsControl x:Name="FakeBoostList" ItemTemplate="{StaticResource TweakRowTemplate}" />
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock x:Name="FakeBoostsStatus" Style="{StaticResource Muted}" Text="Analyse en cours…" />
+                <ItemsControl x:Name="FakeBoostList" ItemTemplate="{StaticResource TweakRowTemplate}" Style="{StaticResource CardRows}" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -1065,15 +1087,15 @@
               </StackPanel>
             </local:PageHeader>
             <!-- Whether points can be made at all (MainWindow.Health.cs, ShowRestoreProtection). -->
-            <DockPanel Margin="0,0,0,12">
+            <DockPanel>
               <Button x:Name="EnableRestoreButton" DockPanel.Dock="Right" Content="Activer la protection" Style="{DynamicResource AccentButtonStyle}"
-                      Click="OnEnableRestore" Visibility="Collapsed" Margin="12,0,0,0" />
-              <TextBlock x:Name="RestoreProtectionText" Style="{StaticResource Muted}" VerticalAlignment="Center" Visibility="Collapsed" />
+                      Click="OnEnableRestore" Visibility="Collapsed" Margin="12,0,0,12" />
+              <TextBlock x:Name="RestoreProtectionText" Style="{StaticResource Muted}" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,12" />
             </DockPanel>
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock x:Name="RestorePointsHint" Style="{StaticResource Muted}" Text="« Afficher » lit la liste des points que Windows garde." />
-                <ItemsControl x:Name="RestorePointList" Margin="0,8,0,0">
+                <ItemsControl x:Name="RestorePointList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <TextBlock Margin="0,2">
@@ -1119,10 +1141,10 @@
                     <DataGridTextColumn Header="Taille" Binding="{Binding Size}" Width="90" />
                     <DataGridTextColumn Header="État" Binding="{Binding Health}" Width="110" />
                     <DataGridTextColumn Header="Usure" Binding="{Binding Wear}" Width="70" />
-                    <DataGridTextColumn Header="Température" Binding="{Binding Temperature}" Width="100" />
+                    <DataGridTextColumn Header="Température" Binding="{Binding Temperature}" Width="110" />
                   </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock x:Name="DiskStatus" Style="{StaticResource Muted}" />
+                <TextBlock x:Name="DiskStatus" Style="{StaticResource MutedResult}" Margin="0,8,0,0" />
               </StackPanel>
             </Border>
             <Border x:Name="BatteryCard" Style="{StaticResource Card}" Visibility="Collapsed">
@@ -1162,14 +1184,14 @@
                 <TextBlock Text="Fichiers temporaires" Style="{StaticResource CardHeading}" />
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Fichiers de plus de 2 jours dans votre dossier temporaire. Les fichiers en cours d'utilisation sont laissés en place. Le dossier temporaire de Windows (C:\Windows\Temp) demande l'autorisation administrateur." />
-                <WrapPanel Margin="0,10,0,0">
+                <WrapPanel Margin="0,10,0,-8">
                   <Button x:Name="ScanTempButton" Content="Analyser" Click="OnScanTemp" Margin="0,0,8,8" />
                   <Button x:Name="CleanTempButton" Content="Supprimer" Style="{DynamicResource AccentButtonStyle}"
                           Click="OnCleanTemp" IsEnabled="False" Margin="0,0,8,8" />
                   <Button x:Name="CleanWindowsTempButton" Content="Nettoyer aussi C:\Windows\Temp…"
                           Click="OnCleanWindowsTemp" Margin="0,0,8,8" />
                 </WrapPanel>
-                <TextBlock x:Name="TempStatus" TextWrapping="Wrap" />
+                <TextBlock x:Name="TempStatus" Style="{StaticResource Result}" Margin="0,10,0,0" />
               </StackPanel>
             </Border>
 
@@ -1179,10 +1201,9 @@
                 <TextBlock Style="{StaticResource Muted}"
                            Text="Windows garde les anciennes versions de ses composants après chaque mise à jour. Le nettoyage de Microsoft (DISM) les supprime et libère souvent plusieurs Go ; les mises à jour déjà installées ne pourront plus être désinstallées. Comptez 10 à 30 minutes." />
                 <TextBlock Style="{StaticResource AdminNote}" />
-                <WrapPanel Margin="0,10,0,0">
-                  <Button x:Name="DismCleanupButton" Content="Nettoyer les composants Windows" Tag="dism-cleanup" Click="OnRepair" Margin="0,0,8,8" />
-                </WrapPanel>
-                <TextBlock x:Name="ComponentCleanupStatus" TextWrapping="Wrap" />
+                <Button x:Name="DismCleanupButton" Content="Nettoyer les composants Windows" Tag="dism-cleanup" Click="OnRepair"
+                        HorizontalAlignment="Left" Margin="0,10,0,0" />
+                <TextBlock x:Name="ComponentCleanupStatus" Style="{StaticResource Result}" Margin="0,10,0,0" />
               </StackPanel>
             </Border>
 
@@ -1206,7 +1227,7 @@
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="Espace réservé par Windows" Style="{StaticResource CardHeading}" />
-                <ItemsControl x:Name="TweakListSpace" ItemTemplate="{StaticResource TweakRowTemplate}" Margin="0,8,0,0" />
+                <ItemsControl x:Name="TweakListSpace" ItemTemplate="{StaticResource TweakRowTemplate}" Style="{StaticResource CardRows}" />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -1288,13 +1309,16 @@
           <local:PageHeader DockPanel.Dock="Top" Title="Programmes installés"
                             Description="Désinstaller lance le désinstalleur du programme. Ensuite, « Chercher les restes » propose les dossiers qu'il a laissés ; ils partent à la corbeille, donc rien n'est perdu. Le registre n'est pas « nettoyé » : ça ne fait rien gagner et c'est la cause de casse n° 1.">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="Rechercher" Foreground="{DynamicResource InkMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <TextBox x:Name="ProgramFilter" Width="200" Margin="0,0,8,0" VerticalContentAlignment="Center"
-                       TextChanged="OnProgramFilterChanged" AutomationProperties.Name="Filtrer les programmes" />
               <Button x:Name="UninstallButton" Content="Désinstaller…" Click="OnUninstall" Margin="0,0,8,0" />
               <Button x:Name="FindLeftoversButton" Content="Chercher les restes" Click="OnFindLeftovers" />
             </StackPanel>
           </local:PageHeader>
+          <!-- Above its list, as in the inventory: beside the title, it left that one two lines in a narrow window. -->
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Rechercher" Foreground="{DynamicResource InkMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="ProgramFilter" Width="240" VerticalContentAlignment="Center"
+                     TextChanged="OnProgramFilterChanged" AutomationProperties.Name="Filtrer les programmes" />
+          </StackPanel>
           <Border x:Name="LeftoverCard" DockPanel.Dock="Bottom" Style="{StaticResource Card}" Visibility="Collapsed">
             <StackPanel>
               <DockPanel>
@@ -1330,7 +1354,7 @@
                 <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="180" />
                 <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
                 <DataGridTextColumn Header="Taille" Binding="{Binding SizeText}" SortMemberPath="Size" Width="80" />
-                <DataGridTextColumn Header="Installé le" Binding="{Binding InstalledOn, StringFormat=dd/MM/yyyy}" Width="90" />
+                <DataGridTextColumn Header="Installé le" Binding="{Binding InstalledOn, StringFormat=dd/MM/yyyy}" Width="102" />
               </DataGrid.Columns>
             </DataGrid>
           </Border>
@@ -1390,7 +1414,7 @@
                            Text="Chaque mercredi, l'application cherche en silence, sans droits administrateur, et ne vous prévient que s'il y a du nouveau." />
                 <CheckBox x:Name="WeeklyCheckBox" Content="Vérifier chaque semaine les pilotes de Windows Update et me prévenir"
                           Click="OnWeeklyCheckClick" Margin="0,10,0,0" />
-                <TextBlock x:Name="WeeklyCheckNote" Style="{StaticResource Muted}" />
+                <TextBlock x:Name="WeeklyCheckNote" Style="{StaticResource MutedResult}" Margin="28,0,0,0" />
                 <CheckBox x:Name="WeeklyNvidiaBox" Content="…et un nouveau pilote NVIDIA" Click="OnSettingChanged" Margin="28,6,0,0" />
                 <CheckBox x:Name="WeeklySoftwareBox" Content="…et des mises à jour de logiciels" Click="OnSettingChanged" Margin="28,6,0,0" />
               </StackPanel>
@@ -1440,7 +1464,7 @@
               <StackPanel>
                 <TextBlock Text="À propos" Style="{StaticResource CardHeading}" />
                 <TextBlock x:Name="AboutText" Style="{StaticResource Muted}" />
-                <WrapPanel Margin="0,10,0,0">
+                <WrapPanel Margin="0,10,0,-8">
                   <Button Content="Page du projet" Tag="https://github.com/Augaton/driver_updater" Click="OnOpenLink" Margin="0,0,8,8" />
                   <Button Content="Nouveautés des versions" Tag="https://github.com/Augaton/driver_updater/releases" Click="OnOpenLink" Margin="0,0,8,8" />
                 </WrapPanel>

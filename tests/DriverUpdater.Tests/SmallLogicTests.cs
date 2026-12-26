@@ -78,7 +78,7 @@ public sealed class PerfVerdictTests
         Assert.Contains(PerfVerdict.Findings(Calm with { PowerSaver = true, PowerPlan = "Économie d'énergie" }, Apps),
             f => f.Contains("Économie d'énergie"));
         Assert.Contains(PerfVerdict.Findings(Calm with { Cpu = 60, CpuPerformance = 40 }, Apps),
-            f => f.Contains("40 % de sa vitesse"));
+            f => f.Contains("40\u00A0% de sa vitesse"));
     }
 
     [Fact]

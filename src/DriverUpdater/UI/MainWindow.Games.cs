@@ -199,6 +199,7 @@ public partial class MainWindow
                 .ToList();
             ComponentGrid.ItemsSource = componentRows;
             ComponentGrid.Visibility = Visibility.Visible;
+            ComponentPlaceholder.Text = "";
             int missing = componentRows.Count(r => r.CanInstall);
             SetStatus(searchError is not null ? L.F("Composants de jeu : {0} à installer. Leurs mises à jour ne sont pas vérifiées : {1}", missing, searchError)
                 : missing == 0 ? L.T("Composants de jeu : tout est en place.")
@@ -206,6 +207,7 @@ public partial class MainWindow
         }
         catch (Exception e)
         {
+            ComponentPlaceholder.Text = componentRows.Count > 0 ? "" : L.T("Vérification impossible.");
             SetStatus(L.T("Vérification des composants impossible : ") + Errors.Describe(e));
         }
         UpdateButtons();
@@ -253,7 +255,7 @@ public partial class MainWindow
                     ? L.F("{0} composant(s) installé(s).", i)
                     : L.F("{0} sur {1} installé(s). Échec : {2}.", i - failed.Count, chosen.Count, string.Join(", ", failed)))
                    + (restart ? L.T(" Redémarrez le PC pour terminer.") : "")
-                   + (i < chosen.Count ? L.F(" Arrêté avant les {0} autre(s).", chosen.Count - i) : "");
+                   + (i < chosen.Count ? L.F(" Arrêté : {0} restant(s).", chosen.Count - i) : "");
         });
     }
 }

@@ -103,9 +103,11 @@ public sealed class LocalizationTests
     public void Text_calls_use_plain_literals()
     {
         // L.T($"…"), L.T("…" + x) or L.T(variable) would look up a key no scan can see: it would
-        // stay French without this test noticing.
+        // stay French without this test noticing. Translator.cs passes on the XAML's texts, which
+        // are scanned on their own.
         var risky = new Regex(@"L\.[TF]\(\s*[^""\s]|L\.[TF]\(\s*""(?:[^""\\]|\\.)*""\s*\+");
         var found = SourceFiles("*.cs")
+            .Where(f => Path.GetFileName(f) != "Translator.cs")
             .SelectMany(f => File.ReadLines(f).Where(line => risky.IsMatch(line)).Select(line => $"{Path.GetFileName(f)}: {line.Trim()}"))
             .ToList();
         Assert.True(found.Count == 0, string.Join("\n", found));
@@ -118,12 +120,30 @@ public sealed class LocalizationTests
         try
         {
             Assert.Equal("Ready.", L.T("Prêt."));
-            Assert.Equal("3 driver(s) of 4 installed.", L.F("{0} pilote(s) sur {1} installé(s).", 3, 4));
+            Assert.Equal("3 drivers of 4 installed.", L.F("{0} pilote(s) sur {1} installé(s).", 3, 4));
+            Assert.Equal("0 drivers hidden.", L.F("{0} pilote(s) masqué(s).", 0)); // plural, unlike in French
             Assert.Equal("texte inconnu", L.T("texte inconnu"));
         }
         finally { L.Use("fr"); }
         Assert.Equal("Prêt.", L.T("Prêt."));
     }
+
+    [Theory]
+    [InlineData("0 pilote masqué.", "{0} pilote(s) masqué(s).", 0)]
+    [InlineData("1 pilote masqué.", "{0} pilote(s) masqué(s).", 1)]
+    [InlineData("2 pilotes masqués.", "{0} pilote(s) masqué(s).", 2)]
+    [InlineData("1 pilote sur 3 installé.", "{0} pilote(s) sur {1} installé(s).", 1, 3)] // the count, not the total
+    [InlineData("Moyenne sur 5 démarrages", "Moyenne sur {0} démarrage(s)", 5)]
+    [InlineData("2 pilotes masqués, 1 n'était plus proposé", "{0} pilote(s) masqué(s), {1} n'étai(en)t plus proposé(s)", 2, 1)]
+    [InlineData("disques à surveiller", "disque(s) à surveiller", 2)] // the count is shown apart
+    [InlineData("Appliquer 1 réglage", "{0} {1} réglage(s)", "Appliquer", 1)]
+    [InlineData("Intel(R) (s) : 2 jeux", "{0} : {1} jeu(x)", "Intel(R) (s)", 2)] // a value is left as it is
+    public void Endings_agree_with_the_count(string expected, string french, params object[] values) =>
+        Assert.Equal(expected, L.F(french, values).Replace('\u00A0', ' '));
+
+    [Fact]
+    public void French_punctuation_stays_with_its_word() =>
+        Assert.Equal("«\u00A0Analyser\u00A0»\u00A0: prêt\u00A0?", L.T("« Analyser » : prêt ?"));
 
     [Theory]
     [InlineData("fr", "en-US", "fr")]

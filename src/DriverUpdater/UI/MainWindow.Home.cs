@@ -50,7 +50,7 @@ public partial class MainWindow
                 var devices = await LoadInventory(required: true);
                 ReportTotal.Text = devices.Count.ToString();
                 // Not waited for: the report and its button need none of them, and each tile shows its own failure.
-                _ = Task.WhenAll(CheckSoftwareTile(), CheckStartupTile(), CheckDisksTile(), SecurityAfterDrivers());
+                _ = Task.WhenAll(CheckSoftwareTile(), CheckStartupTile(), CheckDisksTile(), SecurityAfterDrivers(), LoadCrashes());
 
                 ScanStatus.Text = L.T("Comparaison avec Windows Update et les fabricants : une à deux minutes…");
                 var unreached = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -242,11 +242,16 @@ public partial class MainWindow
         windowsUpdateOffers = windowsUpdateOffers.Where(w => !done.Contains(w.Offer.UpdateId)).ToList();
         catalogOffers = catalogOffers.Where(c => !done.Contains(c.Value.UpdateId)).ToDictionary(StringComparer.OrdinalIgnoreCase);
         vendorOffers = vendorOffers.Where(v => !done.Contains(v.Value.UpdateId)).ToDictionary(StringComparer.OrdinalIgnoreCase);
-        var devices = rescan ? await LoadInventory() : inventory;
+        if (rescan)
+        {
+            var before = inventory;
+            await LoadInventory();
+            await OfferRollback(before);
+        }
         await ShowUpdates(drivers.Where(d => !done.Contains(d.UpdateId)).ToList());
         ShowCatalog(catalogDrivers.Where(d => !done.Contains(d.Entry.UpdateId)).ToList());
         if (report.Count == 0) return; // no analysis yet
-        report = DriverReport.Build(devices, windowsUpdateOffers, catalogOffers, vendorOffers, uncheckedDevices);
+        report = DriverReport.Build(inventory, windowsUpdateOffers, catalogOffers, vendorOffers, uncheckedDevices);
         ShowReport();
         SaveLastScan(Settings.LastScan?.When ?? DateTime.Now); // same analysis, fewer updates left
     }

@@ -83,6 +83,7 @@
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -101,8 +102,18 @@
               </StackPanel>
             </DockPanel>
 
+            <!-- Only while crashes point to a driver (MainWindow.Drivers.cs). -->
+            <Border x:Name="CrashNotice" Grid.Row="1" Style="{StaticResource Card}" Padding="18,12" Visibility="Collapsed">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Voir les plantages" Tag="ProblemsTab" Click="OnTile" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{StaticResource Icons}" FontSize="18"
+                           Foreground="{DynamicResource Caution}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock x:Name="CrashNoticeText" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+
             <!-- The report in one sentence, and the rest of the PC checked by the same scan: a row per page. -->
-            <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid Grid.Row="2" Margin="0,0,0,12">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="5*" />
                 <ColumnDefinition Width="12" />
@@ -205,7 +216,7 @@
             </Grid>
 
             <!-- The report itself: one line per device, updates first and ticked. -->
-            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
               <DockPanel>
                 <!-- While the scan runs, along the top of the report. -->
                 <ProgressBar x:Name="ScanProgress" DockPanel.Dock="Top" Height="3" IsIndeterminate="True" Visibility="Collapsed"
@@ -516,16 +527,38 @@
         </DockPanel>
       </TabItem>
 
-      <!-- Devices Windows reports in error, with what the code means -->
+      <!-- Devices Windows reports in error, with what the code means; then its crashes, and the driver they started with -->
       <TabItem x:Name="ProblemsTab" Header="Périphériques en erreur" Tag="&#xE7BA;">
         <ScrollViewer Style="{StaticResource PageScroll}">
           <StackPanel>
             <local:PageHeader Title="Périphériques en erreur"
-                              Description="Ce que le Gestionnaire de périphériques signale, avec le sens de chaque code d'erreur. Le plus souvent, un pilote manquant (pages Fabricants ou Windows Update) ou un périphérique désactivé.">
+                              Description="Ce que le Gestionnaire de périphériques signale, avec le sens de chaque code d'erreur. Le plus souvent, un pilote manquant (pages Fabricants ou Windows Update) ou un périphérique désactivé. Et les plantages de Windows, avec le pilote installé juste avant qu'ils commencent.">
               <StackPanel Orientation="Horizontal">
                 <Button Content="Gestionnaire de périphériques" Tag="devmgmt.msc" Click="OnOpenSetting" />
               </StackPanel>
             </local:PageHeader>
+            <Border x:Name="SuspectCard" Style="{StaticResource Card}" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="Plantages depuis un nouveau pilote" Style="{StaticResource CardHeading}" />
+                <ItemsControl x:Name="SuspectList" Style="{StaticResource CardRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource CardRow}">
+                        <DockPanel>
+                          <Button DockPanel.Dock="Right" Content="{local:Translate 'Revenir au pilote précédent'}" Click="OnSuspectRollback"
+                                  VerticalAlignment="Center" Margin="12,0,0,0" />
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Fact}" Foreground="{DynamicResource Caution}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Muted}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock x:Name="ProblemStatus" Style="{StaticResource Muted}" Text="Chargement…" />
@@ -538,6 +571,27 @@
                                   Margin="12,0,0,0" Visibility="{Binding HasAction, Converter={StaticResource VisibleIf}}" />
                           <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Meaning}" Style="{StaticResource Muted}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Plantages de Windows" Style="{StaticResource CardHeading}" />
+                <TextBlock x:Name="CrashStatus" Style="{StaticResource Muted}" Text="Chargement…" />
+                <ItemsControl x:Name="CrashList" Style="{StaticResource CardRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource CardRow}">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding WhenText}" Style="{StaticResource Muted}" Margin="12,0,0,0" />
+                          <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Meaning}" Style="{StaticResource Muted}" />
                           </StackPanel>
                         </DockPanel>

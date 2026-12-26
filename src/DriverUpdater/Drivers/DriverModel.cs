@@ -15,6 +15,8 @@ public sealed class DeviceDriver
     public required int Problem { get; init; }
     public required string InfName { get; init; }
     public required IReadOnlyList<string> HardwareIds { get; init; }
+    /// <summary>When Windows last put a driver on it, see <see cref="InstallDate"/>; <see cref="Date"/> is the maker's.</summary>
+    public DateTime? InstalledOn { get; init; }
     /// <summary>
     /// The compatible IDs that still name this very chip ("PCI\VEN_10EC&amp;DEV_8168", which
     /// Realtek's driver targets), see <see cref="ChipIds"/>: Windows Update may give one of them
@@ -226,6 +228,16 @@ public static class DeviceProblems
         22 => ProblemAction.DeviceManager,
         _ => ProblemAction.None,
     };
+
+    /// <summary>
+    /// The devices that worked before an install and no longer do. One that waits for a restart (14, 38),
+    /// that is being removed or reset (21, 47, 54) or was unplugged meanwhile (45) is not broken.
+    /// </summary>
+    public static List<DeviceDriver> Broken(IEnumerable<DeviceDriver> before, IEnumerable<DeviceDriver> after)
+    {
+        var working = before.Where(d => d.HasDriver && d.Problem == 0).Select(d => d.DeviceId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return after.Where(d => d.NeedsAttention && d.Problem is not (14 or 21 or 38 or 45 or 47 or 54) && working.Contains(d.DeviceId)).ToList();
+    }
 }
 
 /// <summary>

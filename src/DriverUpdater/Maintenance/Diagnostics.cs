@@ -51,6 +51,7 @@ public static class Diagnostics
         Section(text, L.T("Disques"), () => SystemInfo.Disks().Select(d => L.F("{0} ({1}, {2}) : {3}", d.Name, d.Type, d.Size, d.Health)));
         Section(text, L.T("Périphériques en erreur"), () => DriverInventory.Scan().Where(d => d.NeedsAttention)
             .Select(d => L.F("{0} : {1}", d.Name, SystemInfo.ErrorMeaning(d.Problem))));
+        Section(text, L.T("Plantages de Windows"), () => CrashLog.Read().Crashes.Take(20).Select(c => $"{c.WhenText} {c.Title}"));
         Section(text, L.T("Journal"), () => log);
         Section(text, L.T("Erreurs inattendues"), () =>
         {

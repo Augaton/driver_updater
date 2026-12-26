@@ -3,6 +3,20 @@
 Chaque version a sa Release, avec l'installateur et le zip portable. La CI met la section de la
 version en tête des notes de la Release.
 
+## Prochaine version
+
+Les plantages reliés aux pilotes. La CI vérifie la lecture du journal de Windows et des dates d'installation ;
+pas encore essayé sur un PC qui plante vraiment.
+
+- Périphériques en erreur : la page liste les écrans bleus et les redémarrages du pilote graphique des 60 derniers
+  jours, avec ce que Windows met en cause : le pilote graphique, le matériel, ou rien de précis.
+- Quand les plantages ont commencé dans la semaine qui suit l'installation d'un pilote, sans aucun avant, l'accueil
+  le signale et la page propose « Revenir au pilote précédent ». Si Windows ne nomme pas le pilote en cause, c'est
+  écrit : la date en fait une piste, pas une preuve.
+- Après une installation, un périphérique qui marchait et ne marche plus est signalé aussitôt, avec le retour à son
+  pilote précédent.
+- « Copier le diagnostic » joint les 20 derniers plantages.
+
 ## 0.15.2 — 26 décembre 2026
 
 Finitions de l'interface, faites et vérifiées sur les captures de la CI. Pas encore vues sur un vrai PC.

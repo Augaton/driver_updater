@@ -22,6 +22,8 @@ public static class DriverRollback
             var device = new DeviceInfoData { Size = (uint)Marshal.SizeOf<DeviceInfoData>() };
             if (!SetupDiOpenDeviceInfoW(set, deviceInstanceId, IntPtr.Zero, 0, ref device))
                 throw new InvalidOperationException(L.T("Périphérique introuvable : il a peut-être été débranché."));
+            if (device.ClassGuid == Firmware.ClassGuid)
+                throw new InvalidOperationException(L.T("Un firmware ne revient pas à sa version précédente d'ici : voyez le site du fabricant."));
             if (!DiRollbackDriver(set, ref device, IntPtr.Zero, NoUi, out bool reboot))
             {
                 int error = Marshal.GetLastWin32Error();

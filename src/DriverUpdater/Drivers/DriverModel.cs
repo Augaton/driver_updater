@@ -94,6 +94,22 @@ public static class InstalledDrivers
     }
 }
 
+/// <summary>
+/// The BIOS and the firmware of the PC's parts, which Windows handles as drivers of their own class.
+/// Unlike a driver, one written to its chip stays there: neither a restore point nor the previous
+/// driver takes it back, and a power cut while it is written can leave the PC unable to start.
+/// </summary>
+public static class Firmware
+{
+    public const string Class = "Firmware";
+    public static readonly Guid ClassGuid = new("f2e7dd72-6468-4e36-b6f1-6488f42c1b52"); // devguid.h
+
+    /// <param name="hardwareId">What the PC's own firmware lists for Windows to update starts with "UEFI\RES_".</param>
+    public static bool Is(string? driverClass, string? hardwareId) =>
+        Class.Equals(driverClass, StringComparison.OrdinalIgnoreCase)
+        || hardwareId?.StartsWith(@"UEFI\RES_", StringComparison.OrdinalIgnoreCase) == true;
+}
+
 /// <summary>Which devices are worth a search in the Microsoft Update Catalog.</summary>
 public static class CatalogScope
 {
@@ -109,11 +125,11 @@ public static class CatalogScope
         { "Display", "Net", "Media", "Bluetooth", "Camera", "Image", "Biometric" };
 
     /// <summary>
-    /// Storage controllers and processors are left alone: a wrong driver there stops Windows
+    /// Storage controllers, processors and firmware are left alone: a wrong one there stops Windows
     /// from starting at all, which no restore point can fix from inside Windows.
     /// </summary>
     public static readonly HashSet<string> BootCritical = new(StringComparer.OrdinalIgnoreCase)
-        { "SCSIAdapter", "HDC", "DiskDrive", "Volume", "VolumeSnapshot", "Processor", "Computer" };
+        { "SCSIAdapter", "HDC", "DiskDrive", "Volume", "VolumeSnapshot", "Processor", "Computer", Firmware.Class };
 
     /// <summary>The same classes by GUID (devguid.h), for INF files that only give that.</summary>
     public static readonly HashSet<Guid> BootCriticalGuids =
@@ -125,6 +141,7 @@ public static class CatalogScope
         new("533c5b84-ec70-11d2-9505-00c04f79deaf"), // VolumeSnapshot
         new("50127dc3-0f36-415e-a6cc-4cb3be910b65"), // Processor
         new("4d36e966-e325-11ce-bfc1-08002be10318"), // Computer
+        Firmware.ClassGuid,
     ];
 
     public static bool ShouldSearch(DeviceDriver device) =>
@@ -133,9 +150,12 @@ public static class CatalogScope
         && !BootCritical.Contains(device.Class)
         && (!device.HasDriver || !device.IsMicrosoft || WorthReplacingGeneric.Contains(device.Class));
 
-    /// <summary>On Windows' own driver, in a class where a maker's beats it.</summary>
+    /// <summary>
+    /// On Windows' own driver, in a class where a maker's beats it. Firmware too: until its first
+    /// update, a BIOS is on Windows' placeholder, numbered 10.0 like Windows and not 1.25 like the BIOS.
+    /// </summary>
     public static bool OnGenericDriver(DeviceDriver device) =>
-        device.HasDriver && device.IsMicrosoft && WorthReplacingGeneric.Contains(device.Class);
+        device.HasDriver && device.IsMicrosoft && (WorthReplacingGeneric.Contains(device.Class) || Firmware.Is(device.Class, null));
 
     /// <summary>The devices to search, one per hardware ID (identical twins need one search).</summary>
     public static List<DeviceDriver> Select(IEnumerable<DeviceDriver> devices) =>

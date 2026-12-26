@@ -88,7 +88,7 @@ public partial class MainWindow
             var memory = new Microsoft.VisualBasic.Devices.ComputerInfo();
             PcSummary.Text = string.Join("\n", new[]
             {
-                computer.Detail,
+                computer.Detail + (bios is { Verdict: BiosVerdict.Update } ? L.F(" (version {0} disponible, voir Carte mère)", bios.Version) : ""),
                 string.Join(" + ", gpus.Select(g => g.Name)),
                 L.F("{0} de mémoire, {1} cœurs logiques", Bytes.Format((long)memory.TotalPhysicalMemory), Environment.ProcessorCount),
             }.Where(part => part.Length > 0));
@@ -98,6 +98,42 @@ public partial class MainWindow
             HardwareStatus.Text = PcSummary.Text = L.T("Lecture du matériel impossible : ") + Errors.Describe(e);
         }
     }
+
+    BiosRelease? bios; // the maker's latest, once asked
+
+    async void OnBiosCheck(object sender, RoutedEventArgs e) => await CheckBios();
+
+    /// <summary>
+    /// The maker's latest BIOS against the PC's own, with each analysis or on request: never at
+    /// start-up, since the maker is told the PC's model. Read-only, so it waits for no other operation.
+    /// </summary>
+    async Task CheckBios()
+    {
+        BiosCheckButton.IsEnabled = false;
+        BiosStatus.Text = L.T("Recherche du dernier BIOS chez le fabricant…");
+        try
+        {
+            var pc = await Task.Run(SystemInfo.Bios);
+            bios = await BiosCheck.LatestAsync(pc);
+            ShowBios(BiosRules.MakerOf(pc) is not null, bios);
+            await LoadHardware(); // the dashboard names the version waiting
+        }
+        catch (Exception e)
+        {
+            BiosStatus.Text = L.T("Dernier BIOS non vérifié : ") + Errors.Describe(e);
+        }
+        BiosCheckButton.IsEnabled = true;
+    }
+
+    internal void ShowBios(bool makerKnown, BiosRelease? latest) => BiosStatus.Text = latest switch
+    {
+        null when !makerKnown => L.T("L'appli ne sait pas lire la dernière version chez ce fabricant : comparez avec celle de son site."),
+        null => L.T("Le fabricant n'indique pas de BIOS pour ce modèle là où l'appli sait lire : comparez avec celui de son site."),
+        { Verdict: BiosVerdict.UpToDate } => L.F("BIOS à jour. Dernière version publiée : {0}.", latest),
+        { Verdict: BiosVerdict.Update } => L.F("Nouveau BIOS disponible : {0}.", latest)
+            + L.T("\n\nIl s'installe avec l'outil ou le site du fabricant, pas depuis l'appli. Branchez le PC et ne l'éteignez pas avant la fin : un BIOS ne s'annule pas. Si le disque est chiffré (BitLocker), ayez d'abord votre clé de récupération : aka.ms/myrecoverykey"),
+        _ => L.F("Dernière version publiée : {0}. L'appli ne sait pas la comparer à la vôtre : voyez le site du fabricant.", latest),
+    };
 
     async Task LoadHistory()
     {
@@ -184,6 +220,24 @@ public partial class MainWindow
         if (status is not null) SetStatus(status);
     }
 
+    /// <summary>
+    /// The question before an install. With firmware in it, the question says what cannot be undone;
+    /// on battery it is not even asked: a PC that dies while its BIOS is written may never start again.
+    /// </summary>
+    bool ConfirmInstall(string question, int firmware)
+    {
+        if (firmware == 0) return Ask(question) == MessageBoxResult.Yes;
+        if (Machine.OnBattery)
+        {
+            MessageBox.Show(this, L.T("Le PC est sur batterie. Branchez-le pour installer un firmware : une coupure pendant son écriture peut l'empêcher de démarrer.\n\nPour installer seulement les pilotes, décochez le firmware."),
+                Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        return Ask(question + L.F("\n\nATTENTION : {0} firmware(s) dans la sélection (BIOS ou composant). Ni le point de restauration ni « Revenir au pilote précédent » n'annulent un firmware.", firmware)
+            + L.T("\n\nLaissez le PC branché et ne l'éteignez pas, même si le redémarrage est long. Si le disque est chiffré (BitLocker), ayez d'abord votre clé de récupération : aka.ms/myrecoverykey"),
+            MessageBoxImage.Warning) == MessageBoxResult.Yes;
+    }
+
     async void OnInstall(object sender, RoutedEventArgs e)
     {
         var selected = drivers.Where(d => d.Selected).ToList();
@@ -192,7 +246,7 @@ public partial class MainWindow
             SetStatus(L.T("Cochez au moins un pilote."));
             return;
         }
-        if (Ask(L.F("Installer {0} pilote(s) ?\n\nUn point de restauration système sera créé avant.", selected.Count)) != MessageBoxResult.Yes)
+        if (!ConfirmInstall(L.F("Installer {0} pilote(s) ?\n\nUn point de restauration système sera créé avant.", selected.Count), selected.Count(d => d.IsFirmware)))
             return;
 
         await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>

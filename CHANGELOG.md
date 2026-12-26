@@ -5,7 +5,7 @@ version en tête des notes de la Release.
 
 ## Prochaine version
 
-Pilotes et logiciels en même temps, et un installateur plus léger. Pas encore essayé sur un vrai PC.
+Pilotes et logiciels en même temps, BIOS et firmwares, et un installateur plus léger. Pas encore essayé sur un vrai PC.
 
 - Mettre à jour les pilotes ne bloque plus les logiciels, et inversement : recherche, mise à jour, désinstallation et
   composants de jeu continuent pendant l'installation d'un pilote. Chaque opération a sa ligne en bas de la fenêtre,
@@ -15,8 +15,17 @@ Pilotes et logiciels en même temps, et un installateur plus léger. Pas encore 
 - Quand un pilote ou un logiciel demande un redémarrage, l'appli dit d'attendre si l'autre opération n'est pas finie.
 - Un logiciel écarté ne revient plus dans la liste quand une analyse suit dans les deux minutes.
 - Accueil : « Analyser les pilotes » reste lisible pendant une opération, au lieu d'un texte noir sur gris.
+- Carte mère : « Vérifier le BIOS » donne la dernière version publiée par Lenovo, Dell ou ASUS et la compare à celle
+  du PC, comme chaque analyse des pilotes. L'appli ne l'installe jamais elle-même. Quand les deux versions ne se
+  comparent pas, elle le dit au lieu de deviner. Le fabricant reçoit le modèle du PC, rien d'autre.
+- Windows Update : un firmware (BIOS, composant) arrivait coché comme un pilote. Il est maintenant signalé comme
+  firmware, décoché, refusé sur batterie, et la confirmation prévient que rien ne l'annule.
+- Un BIOS encore sur le pilote d'attente de Windows (10.0) voit maintenant sa mise à jour dans l'analyse.
+- Un firmware n'est plus jamais installé par un paquet du catalogue, par la restauration d'une sauvegarde, ni par
+  « Revenir au pilote précédent ».
+- Carte mère : un PC Alienware a le lien vers l'assistance de Dell.
 - L'installateur se sert du .NET Framework déjà présent dans Windows au lieu d'emporter un second .NET, et l'appli y
-  est compressée d'un bloc. L'appli installée est la même.
+  est compressée d'un bloc : 49 Mo à télécharger au lieu de 119. L'appli installée est la même.
 - Mise à jour depuis l'appli : elle verrouille aussi le fichier de configuration que Windows lit à côté de
   l'installateur, pour qu'aucun autre programme ne s'y glisse avant l'autorisation administrateur.
 

@@ -52,6 +52,7 @@ public partial class MainWindow
                 // Not waited for: the report and its button need none of them, and each tile shows its own failure.
                 // The software's is left to an update already running: it shows what is left when it ends.
                 _ = Task.WhenAll(IsFree(Lane.Software) ? CheckSoftwareTile() : Task.CompletedTask, CheckStartupTile(), CheckDisksTile(), SecurityAfterDrivers(), LoadCrashes());
+                _ = CheckBios();
 
                 ScanStatus.Text = L.T("Comparaison avec Windows Update et les fabricants : une à deux minutes…");
                 var unreached = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -106,7 +107,8 @@ public partial class MainWindow
                 reportGaps = failures.Count == 0 ? null : L.T("Analyse incomplète, ") + string.Join(" ; ", failures);
                 ShowReport();
                 SaveLastScan(DateTime.Now);
-                ScanStatus.Text = reportGaps ?? L.F("Analyse du {0:dd/MM à HH:mm}. Tout ce qui est à mettre à jour est coché.", DateTime.Now);
+                ScanStatus.Text = reportGaps ?? L.F("Analyse du {0:dd/MM à HH:mm}. Tout ce qui est à mettre à jour est coché.", DateTime.Now)
+                    + (report.Any(r => r.Offer is { IsFirmware: true }) ? L.T(" Sauf les firmwares (BIOS, composants), à cocher vous-même : ils ne s'annulent pas.") : "");
                 // A source out of reach says nothing about the drivers it would have checked.
                 if (reportGaps is not null) return reportGaps;
                 int updates = report.Count(r => r.Offer is not null);
@@ -132,7 +134,7 @@ public partial class MainWindow
     {
         var version = Catalog.VersionOf("", update.Title);
         var label = version is null ? update.Title : $"{version}" + (update.Date is { } d ? $" — {d:dd/MM/yyyy}" : "");
-        return new DriverOffer(update.UpdateId, DriverOffer.WindowsUpdate, version, update.Date, label, update.Optional);
+        return new DriverOffer(update.UpdateId, DriverOffer.WindowsUpdate, version, update.Date, label, update.Optional, update.IsFirmware);
     }
 
     static DriverOffer OfferOf(CatalogEntry entry) =>
@@ -191,8 +193,8 @@ public partial class MainWindow
     {
         var offers = report.Where(r => r.Selected && r.CanInstall).Select(r => r.Offer!).DistinctBy(o => o.UpdateId).ToList();
         if (offers.Count == 0) return;
-        if (Ask(L.F("Installer {0} pilote(s) ?\n\nUn point de restauration système sera créé avant. ", offers.Count) +
-                L.T("Windows garde un pilote actuel s'il est plus adapté à votre PC.")) != MessageBoxResult.Yes)
+        if (!ConfirmInstall(L.F("Installer {0} pilote(s) ?\n\nUn point de restauration système sera créé avant. ", offers.Count) +
+                L.T("Windows garde un pilote actuel s'il est plus adapté à votre PC."), offers.Count(o => o.IsFirmware)))
             return;
 
         await RunBusy(Lane.Drivers, L.T("En attente de l'autorisation administrateur…"), async () =>

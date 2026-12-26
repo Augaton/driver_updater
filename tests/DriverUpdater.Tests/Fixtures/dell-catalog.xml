@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Manifest xmlns="openmanage/cm/dm" baseLocation="downloads.dell.com" dateTime="2026-12-23T01:20:03-06:00" identifier="ebfce03f-0f5a-4365-a7de-35ac9af21f2a" releaseID="D0T8G" version="2026.12.23">
+  <SoftwareComponent schemaVersion="3.0" releaseID="3Y57X" releaseDate="December 01, 2021" vendorVersion="4.5.5.1" dellVersion="A02" packageType="LWXP" path="FOLDER07706084M/3/Genesys-Memory-Card-Reader-Driver_3Y57X_WIN_4.5.5.1_A02_01.EXE" packageID="3Y57X" dateTime="2021-09-01T07:26:07-05:00" size="12967912" identifier="8e9577f8-463f-44f6-b964-18aaa5f76030">
+    <Name>
+      <Display lang="en">Genesys Memory Card Reader Driver</Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en">Driver</Display>
+    </ComponentType>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="G66G8" releaseDate="December 20, 2022" vendorVersion="1.9.0" dellVersion="1.9.0" packageType="LWXP" path="FOLDER09256220M/1/Inspiron_Vostro_3420_3520_1.9.0.exe" packageID="G66G8" dateTime="2022-09-08T04:49:55-05:00" size="104414544" identifier="ad5a1340-0fa2-47bd-a44f-90acb79be06d">
+    <Name>
+      <Display lang="en">Dell Inspiron 15 3520 and Vostro 3420/3520 System BIOS</Display>
+    </Name>
+    <ComponentType value="BIOS">
+      <Display lang="en">BIOS</Display>
+    </ComponentType>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="311V6" releaseDate="July 23, 2026" vendorVersion="1.34.0" dellVersion="1.34.0" packageType="LWXP" path="FOLDER13357506M/1/Inspiron_Vostro_3420_3520_1.34.0.exe" packageID="311V6" dateTime="2025-07-04T02:31:07-05:00" size="121647984" identifier="ee3a956d-4b9f-422f-9d7b-2fcb9a779b62">
+    <Name>
+      <Display lang="en">Dell Inspiron 15 3520 and Vostro 3420/3520 System BIOS</Display>
+    </Name>
+    <ComponentType value="BIOS">
+      <Display lang="en">BIOS</Display>
+    </ComponentType>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="59RCK" releaseDate="September 16, 2025" vendorVersion="1.35.0" dellVersion="1.35.0" packageType="LWXP" path="FOLDER13533941M/1/Inspiron_Vostro_3420_3520_1.35.0.exe" packageID="59RCK" dateTime="2025-08-03T12:51:35-05:00" size="121679744" identifier="9fd1b328-1368-4a24-8721-dd5f1ebc7f54">
+    <Name>
+      <Display lang="en">Dell Inspiron 15 3520 and Vostro 3420/3520 System BIOS</Display>
+    </Name>
+    <ComponentType value="BIOS">
+      <Display lang="en">BIOS</Display>
+    </ComponentType>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="VV1C3" releaseDate="December 16, 2026" vendorVersion="1.46.0" dellVersion="1.46.0" packageType="LWXP" path="FOLDER15186856M/1/Inspiron_Vostro_3420_3520_1.46.0.exe" packageID="VV1C3" dateTime="2026-10-15T06:15:29-05:00" size="123010752" identifier="201671f8-d672-4691-9caf-a8a609b832fb">
+    <Name>
+      <Display lang="en">Dell Inspiron 15 3520 and Vostro 3420/3520 System BIOS</Display>
+    </Name>
+    <ComponentType value="BIOS">
+      <Display lang="en">BIOS</Display>
+    </ComponentType>
+    <SupportedSystems>
+      <Brand key="25" prefix="INS">
+        <Display lang="en">Inspiron</Display>
+        <Model systemID="0B65">
+          <Display lang="en">Inspiron 15 3520</Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+  </SoftwareComponent>
+</Manifest>
